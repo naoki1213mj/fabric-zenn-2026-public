@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p03_v09_col_cat_rates",
+  "position": {
+    "x": 16,
+    "y": 458,
+    "z": 1000,
+    "width": 452,
+    "height": 248,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "category_label"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.category_label",
+              "nativeQueryRef": "category_label",
+              "displayName": "設問類型"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "Axis A Numeric Match Rate"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.Axis A Numeric Match Rate",
+              "nativeQueryRef": "Axis A Numeric Match Rate",
+              "displayName": "数値一致率"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "Axis A Overall Pass Rate"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.Axis A Overall Pass Rate",
+              "nativeQueryRef": "Axis A Overall Pass Rate",
+              "displayName": "総合合格率"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_axis_a_eval_results"
+                  }
+                },
+                "Property": "category_label"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'設問類型別（A/B/C）数値一致率・総合合格率'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

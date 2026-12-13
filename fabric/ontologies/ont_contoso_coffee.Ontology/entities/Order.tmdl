@@ -1,0 +1,72 @@
+/// POS and EC customer order header including completion status and delivery delay flag.
+entity Order
+	lineageTag: c12ca980-fc60-5fc4-99e0-dc6009c2881b
+	backingTable: fact_pos_orders
+	keyProperty: order_id
+
+	property order_id
+		dataType: string
+		lineageTag: d91bb3f7-bd51-5018-9529-d6d36db62280
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.order_id
+
+	property order_date
+		dataType: string
+		lineageTag: 24aa19c1-185d-52cf-8e83-40594cc5ff01
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.order_date
+
+	property channel
+		dataType: string
+		lineageTag: d33e1b46-2547-59fe-907d-bd19782acf47
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.channel
+
+	property store_id
+		dataType: string
+		lineageTag: cd4b2c0f-c123-59d9-b4fc-4fba226da9bd
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.store_id
+
+	property total_incl_tax
+		dataType: double
+		lineageTag: a1ee4400-bee5-5b2c-bb68-fb1be1ff6f56
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.total_incl_tax
+
+	property subtotal_excl_tax
+		dataType: double
+		lineageTag: 39aa9e44-ddba-5c31-8a64-343d4bb92ab0
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.subtotal_excl_tax
+
+	property order_status
+		dataType: string
+		lineageTag: 922d2880-d488-51b2-b2aa-7ffa3fbfc4d8
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.order_status
+
+	property is_completed
+		dataType: boolean
+		lineageTag: 06e0f219-8450-534c-8940-36dbeaaa680b
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.is_completed
+
+	property is_delivery_delayed
+		dataType: boolean
+		lineageTag: 132208e6-b51c-5e2a-bec8-fdcf83d56a45
+
+		backingConfiguration
+			valueColumn: fact_pos_orders.is_delivery_delayed
+
+	synonym 注文
+	synonym POS売上
+	synonym レシート

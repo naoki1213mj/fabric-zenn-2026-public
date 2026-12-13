@@ -1,0 +1,30 @@
+table gold_spike_inquiry
+	lineageTag: 11111111-0003-4000-8000-000000000003
+
+	column inquiry_id
+		dataType: string
+		lineageTag: 11111111-0003-4000-8000-000000000301
+		sourceColumn: inquiry_id
+
+	column store_id
+		dataType: string
+		lineageTag: 11111111-0003-4000-8000-000000000302
+		sourceColumn: store_id
+
+	column category
+		dataType: string
+		lineageTag: 11111111-0003-4000-8000-000000000303
+		sourceColumn: category
+
+	column created_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 11111111-0003-4000-8000-000000000304
+		sourceColumn: created_date
+
+	partition gold_spike_inquiry = entity
+		mode: directLake
+		source
+			entityName: gold_spike_inquiry
+			schemaName: dbo
+			expressionSource: DatabaseQuery

@@ -1,0 +1,79 @@
+entityRelationship 'Order At Store'
+	lineageTag: 333df3a6-aa8d-536a-b208-8ea6f478ea2b
+	fromEntity: Order
+	toEntity: Store
+
+	backingConfiguration
+		relationship: rel_ont_order_store
+
+entityRelationship 'Lot Produces Product'
+	lineageTag: dd20e829-9715-51e6-8a0a-5d5248109886
+	fromEntity: ProductionLot
+	toEntity: Product
+
+	backingConfiguration
+		relationship: rel_ont_lot_product
+
+entityRelationship 'Lot Uses Equipment'
+	lineageTag: 23fdd356-35bc-52f3-b37d-259027eee754
+	fromEntity: ProductionLot
+	toEntity: Equipment
+
+	backingConfiguration
+		relationship: rel_ont_lot_equipment
+
+entityRelationship 'Failure On Equipment'
+	lineageTag: aef1f3f9-0a6a-5306-9375-3e66372ebb74
+	fromEntity: EquipmentFailure
+	toEntity: Equipment
+
+	backingConfiguration
+		relationship: rel_ont_failure_equipment
+
+entityRelationship 'Inquiry For Store'
+	lineageTag: 0540f73c-a8e9-5155-99ae-b88f158778e2
+	fromEntity: Inquiry
+	toEntity: Store
+
+	backingConfiguration
+		relationship: rel_ont_inquiry_store
+
+entityRelationship 'Inquiry For Product'
+	lineageTag: ff57cd78-a758-583e-a0cc-dfaeee6a28aa
+	fromEntity: Inquiry
+	toEntity: Product
+
+	backingConfiguration
+		relationship: rel_ont_inquiry_product
+
+entityRelationship 'Link From Inquiry'
+	lineageTag: 56037a9b-d6b7-5efc-bd54-5264ce6e93e1
+	fromEntity: TextEntityLink
+	toEntity: Inquiry
+
+	backingConfiguration
+		relationship: rel_ont_link_inquiry
+
+entityRelationship 'Reconciliation For Store'
+	lineageTag: 78437c38-7f36-59ea-9153-89ae074fa444
+	fromEntity: StoreDailyReconciliation
+	toEntity: Store
+
+	backingConfiguration
+		relationship: rel_ont_recon_store
+
+entityRelationship 'Residual For Store'
+	lineageTag: f1ac0f72-8a90-5024-aafe-2fc84dbcee33
+	fromEntity: WeatherSalesResidual
+	toEntity: Store
+
+	backingConfiguration
+		relationship: rel_ont_residual_store
+
+entityRelationship 'Report For Store'
+	lineageTag: e55d5e6f-938e-5f2e-9d08-73c6a60e186d
+	fromEntity: DailyStoreReport
+	toEntity: Store
+
+	backingConfiguration
+		relationship: rel_ont_report_store

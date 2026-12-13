@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p02_v01_kpi_actual_sales",
+  "position": {
+    "x": 16,
+    "y": 72,
+    "z": 200,
+    "width": 198,
+    "height": 110,
+    "tabOrder": 200
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "Total Actual Store Sales"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.Total Actual Store Sales",
+              "nativeQueryRef": "Total Actual Store Sales",
+              "displayName": "実店舗 実績売上計(円)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'実店舗 実績売上計(円)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,65 @@
+/// CMMS failure and maintenance work order with downtime, root cause, and repair cost.
+entity EquipmentFailure
+	lineageTag: 7623c607-2ba8-5c7e-8c12-da3c8692f8ed
+	backingTable: fact_equipment_failures
+	keyProperty: work_order_id
+
+	property work_order_id
+		dataType: string
+		lineageTag: 2809475b-7f82-5bc5-a265-5538f26b0bea
+
+		backingConfiguration
+			valueColumn: fact_equipment_failures.work_order_id
+
+	property equipment_id
+		dataType: string
+		lineageTag: a5566a95-d0de-574e-b3cc-fc30fd12e737
+
+		backingConfiguration
+			valueColumn: fact_equipment_failures.equipment_id
+
+	property event_type
+		dataType: string
+		lineageTag: c26cff80-c62f-5344-8a7b-f12e44298363
+
+		backingConfiguration
+			valueColumn: fact_equipment_failures.event_type
+
+	property occurred_date
+		dataType: string
+		lineageTag: 37d2fd59-1ee1-5cf1-8e64-ac471cf324ed
+
+		backingConfiguration
+			valueColumn: fact_equipment_failures.occurred_date
+
+	property downtime_minutes
+		dataType: int64
+		lineageTag: 6e496591-0734-5f2c-9e80-e043c96f2662
+
+		backingConfiguration
+			valueColumn: fact_equipment_failures.downtime_minutes
+
+	property failure_mode
+		dataType: string
+		lineageTag: 34675e1b-95fe-531b-acc5-df07dd7b5c5f
+
+		backingConfiguration
+			valueColumn: fact_equipment_failures.failure_mode
+
+	property root_cause
+		dataType: string
+		lineageTag: 3a3df1ec-6cd9-561a-afac-d2e15d881357
+
+		backingConfiguration
+			valueColumn: fact_equipment_failures.root_cause
+
+	property repair_cost_jpy
+		dataType: double
+		lineageTag: a728b015-abf9-51a6-9d8d-b37d68ae78b1
+
+		backingConfiguration
+			valueColumn: fact_equipment_failures.repair_cost_jpy
+
+	synonym 設備故障
+	synonym 保全記録
+	synonym ワークオーダー

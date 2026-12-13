@@ -1,0 +1,4 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/stageConfiguration/1.0.0/schema.json",
+  "aiInstructions": "Use sm_contoso_coffee governed DAX measures and Gold Delta tables. Check fact_store_daily_reconciliation.conflict_flag on shortened-hours closure days."
+}

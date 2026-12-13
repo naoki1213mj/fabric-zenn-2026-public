@@ -1,0 +1,4 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/publishInfo/1.0.0/schema.json",
+  "description": "G0-cloud Spike 1 3-table Data Agent (Store, SalesRecord, Inquiry + ont_spike_g0)."
+}

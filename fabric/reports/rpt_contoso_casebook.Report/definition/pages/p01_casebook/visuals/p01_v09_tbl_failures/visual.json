@@ -1,0 +1,154 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p01_v09_tbl_failures",
+  "position": {
+    "x": 16,
+    "y": 454,
+    "z": 1000,
+    "width": 618,
+    "height": 252,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_equipment_failures"
+                    }
+                  },
+                  "Property": "work_order_id"
+                }
+              },
+              "queryRef": "fact_equipment_failures.work_order_id",
+              "nativeQueryRef": "work_order_id",
+              "displayName": "保全WO"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_equipment_failures"
+                    }
+                  },
+                  "Property": "equipment_id"
+                }
+              },
+              "queryRef": "fact_equipment_failures.equipment_id",
+              "nativeQueryRef": "equipment_id",
+              "displayName": "設備ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_equipment_failures"
+                    }
+                  },
+                  "Property": "occurred_date"
+                }
+              },
+              "queryRef": "fact_equipment_failures.occurred_date",
+              "nativeQueryRef": "occurred_date",
+              "displayName": "発生日"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_equipment_failures"
+                    }
+                  },
+                  "Property": "failure_mode"
+                }
+              },
+              "queryRef": "fact_equipment_failures.failure_mode",
+              "nativeQueryRef": "failure_mode",
+              "displayName": "故障モード"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_equipment_failures"
+                    }
+                  },
+                  "Property": "downtime_minutes"
+                }
+              },
+              "queryRef": "fact_equipment_failures.downtime_minutes",
+              "nativeQueryRef": "downtime_minutes",
+              "displayName": "停止分"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_equipment_failures"
+                    }
+                  },
+                  "Property": "repair_cost_jpy"
+                }
+              },
+              "queryRef": "fact_equipment_failures.repair_cost_jpy",
+              "nativeQueryRef": "repair_cost_jpy",
+              "displayName": "修理費(円)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_equipment_failures"
+                  }
+                },
+                "Property": "downtime_minutes"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'主要設備故障・保全履歴（RST-02 / GRD-01 / CHL-01 / CMP-01）'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

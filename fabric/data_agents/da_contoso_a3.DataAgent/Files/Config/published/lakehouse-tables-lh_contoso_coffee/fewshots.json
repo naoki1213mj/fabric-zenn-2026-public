@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/fewShots/1.0.0/schema.json",
+  "fewShots": [
+    {
+      "id": "1a4fbcfb-fafc-5beb-a3df-101bc4f0eefb",
+      "question": "指定された休業ID（closure_id）の4系統突合状況と当日降水量を確認する SQL パターン",
+      "query": "SELECT r.store_id, r.date, r.closure_id, r.closure_reason, r.post_close_order_count, r.last_order_time, r.last_post_close_order_id, r.evening_energy_kwh, r.evening_energy_ratio, r.first_hvac_stop_time, r.late_shift_count, r.evidence_status, r.conflict_flag, w.precipitation_mm FROM dbo.fact_store_daily_reconciliation r LEFT JOIN dbo.fact_weather_sales_residual w ON r.store_id = w.store_id AND r.date = w.sales_date WHERE r.conflict_flag = 1 ORDER BY r.date DESC"
+    },
+    {
+      "id": "a422395c-631f-55aa-973c-060b08db89e5",
+      "question": "回収対象ロットに対する構造化lot_noとtext_entity_link本文復元件数の合算パターン",
+      "query": "WITH target_lots AS (SELECT lot_id, produced_qty FROM dbo.fact_production_lots WHERE is_recall_target = 1), struct_inq AS (SELECT DISTINCT inquiry_id FROM dbo.fact_inquiries i JOIN target_lots t ON i.lot_no = t.lot_id), text_inq AS (SELECT DISTINCT l.inquiry_id FROM dbo.text_entity_link l JOIN target_lots t ON l.entity_id = t.lot_id WHERE l.entity_type = 'lot' AND l.was_missing_in_structured = 1) SELECT (SELECT COUNT(*) FROM target_lots) AS lot_count, (SELECT SUM(produced_qty) FROM target_lots) AS total_produced_qty, (SELECT COUNT(*) FROM struct_inq) AS structured_inquiry_count, (SELECT COUNT(*) FROM text_inq) AS text_recovered_inquiry_count"
+    }
+  ]
+}

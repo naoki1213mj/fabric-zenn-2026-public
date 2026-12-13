@@ -1,0 +1,107 @@
+table fact_app_checkout_funnel
+	lineageTag: 3621f832-1ed3-5f81-a534-6bd2309c4de9
+
+	measure 'App Payment Info Sessions' = SUM(fact_app_checkout_funnel[payment_info_sessions])
+		formatString: #,##0
+		lineageTag: e5b9887b-74e9-5ad6-9a23-8e8794fe7edd
+
+	measure 'App Completed Payment Sessions' = SUM(fact_app_checkout_funnel[completed_payment_sessions])
+		formatString: #,##0
+		lineageTag: bde1b466-4cf5-5e52-85b8-5b729eb8323d
+
+	measure 'App Payment Completion Rate' = DIVIDE([App Completed Payment Sessions], [App Payment Info Sessions])
+		formatString: 0.0%
+		lineageTag: 1e693979-2475-5dc7-9d40-a9d6eb2d2997
+
+	column funnel_key
+		dataType: string
+		lineageTag: ee25387a-29f8-5a9e-b447-995b9ed4ddaa
+		summarizeBy: none
+		sourceColumn: funnel_key
+
+	column event_date
+		dataType: string
+		lineageTag: 3e05bbb5-0045-5f0e-a204-21a1d76e753e
+		summarizeBy: none
+		sourceColumn: event_date
+
+	column os_family
+		dataType: string
+		lineageTag: 0c731349-7980-5e3d-b220-fe3958249b85
+		summarizeBy: none
+		sourceColumn: os_family
+
+	column app_version
+		dataType: string
+		lineageTag: 0a090ea6-6c8b-5611-97d4-d02321117d12
+		summarizeBy: none
+		sourceColumn: app_version
+
+	column payment_info_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 96ee4349-d486-548d-adbc-58e650ae12f1
+		summarizeBy: none
+		sourceColumn: payment_info_sessions
+
+	column error_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: dcf7da10-8048-5435-a00c-a38cca0cd167
+		summarizeBy: none
+		sourceColumn: error_sessions
+
+	column purchase_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 21d26e2b-dd05-5a2f-b965-45b934324771
+		summarizeBy: none
+		sourceColumn: purchase_sessions
+
+	column completed_payment_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 41451567-e785-5d96-ac15-c818af83913a
+		summarizeBy: none
+		sourceColumn: completed_payment_sessions
+
+	column payment_completion_rate
+		dataType: double
+		lineageTag: 56b4092e-ad55-5106-ab2c-cf745f8aaf61
+		summarizeBy: none
+		sourceColumn: payment_completion_rate
+
+	column add_payment_events
+		dataType: int64
+		formatString: 0
+		lineageTag: dd484b05-27db-5910-9d4a-d47a211c27b8
+		summarizeBy: none
+		sourceColumn: add_payment_events
+
+	column error_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f6ff7fa-97f4-5958-a2b6-cb0133e6919d
+		summarizeBy: none
+		sourceColumn: error_events
+
+	column timeout_error_events
+		dataType: int64
+		formatString: 0
+		lineageTag: e66b6062-d3dc-537a-b2c2-acb9950755d8
+		summarizeBy: none
+		sourceColumn: timeout_error_events
+
+	column purchase_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 69df8c56-b2c3-5783-b7f0-7b6cebb69b55
+		summarizeBy: none
+		sourceColumn: purchase_events
+
+	partition fact_app_checkout_funnel = entity
+		mode: directLake
+		source
+			entityName: fact_app_checkout_funnel
+			schemaName: dbo
+			expressionSource: DatabaseQuery

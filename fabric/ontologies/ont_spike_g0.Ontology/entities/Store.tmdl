@@ -1,0 +1,29 @@
+/// A direct-managed Contoso Coffee retail store.
+entity Store
+	lineageTag: 22222222-0001-4000-8000-000000000001
+	backingTable: gold_spike_store
+	keyProperty: store_id
+
+	property store_id
+		dataType: string
+		lineageTag: 22222222-0001-4000-8000-000000000101
+
+		backingConfiguration
+			valueColumn: gold_spike_store.store_id
+
+	property store_name
+		dataType: string
+		lineageTag: 22222222-0001-4000-8000-000000000102
+
+		backingConfiguration
+			valueColumn: gold_spike_store.store_name
+
+	property region_name
+		dataType: string
+		lineageTag: 22222222-0001-4000-8000-000000000103
+
+		backingConfiguration
+			valueColumn: gold_spike_store.region_name
+
+	synonym 店舗
+	synonym 直営店

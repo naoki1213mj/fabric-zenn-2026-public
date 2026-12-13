@@ -1,0 +1,15 @@
+entityRelationship 'Sales At Store'
+	lineageTag: 33333333-0001-4000-8000-000000000001
+	fromEntity: SalesRecord
+	toEntity: Store
+
+	backingConfiguration
+		relationship: rel_spike_sales_store
+
+entityRelationship 'Inquiry For Store'
+	lineageTag: 33333333-0002-4000-8000-000000000002
+	fromEntity: Inquiry
+	toEntity: Store
+
+	backingConfiguration
+		relationship: rel_spike_inquiry_store

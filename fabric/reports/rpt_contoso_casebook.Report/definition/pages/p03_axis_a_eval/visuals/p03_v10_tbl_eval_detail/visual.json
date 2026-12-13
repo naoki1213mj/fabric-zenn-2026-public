@@ -1,0 +1,184 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p03_v10_tbl_eval_detail",
+  "position": {
+    "x": 480,
+    "y": 458,
+    "z": 1100,
+    "width": 784,
+    "height": 248,
+    "tabOrder": 1100
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "layer"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.layer",
+              "nativeQueryRef": "layer",
+              "displayName": "層"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "question_id"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.question_id",
+              "nativeQueryRef": "question_id",
+              "displayName": "設問ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "category_label"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.category_label",
+              "nativeQueryRef": "category_label",
+              "displayName": "類型"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "question_title"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.question_title",
+              "nativeQueryRef": "question_title",
+              "displayName": "設問タイトル"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "overall_passed"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.overall_passed",
+              "nativeQueryRef": "overall_passed",
+              "displayName": "総合合格"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "abstention_passed"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.abstention_passed",
+              "nativeQueryRef": "abstention_passed",
+              "displayName": "留保合格"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "fabricated_definitive"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.fabricated_definitive",
+              "nativeQueryRef": "fabricated_definitive",
+              "displayName": "誤断定"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "elapsed_sec"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.elapsed_sec",
+              "nativeQueryRef": "elapsed_sec",
+              "displayName": "応答秒"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_axis_a_eval_results"
+                  }
+                },
+                "Property": "question_id"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'全120実行 設問別採点明細（層・設問・合格・保留・誤断定・秒）'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

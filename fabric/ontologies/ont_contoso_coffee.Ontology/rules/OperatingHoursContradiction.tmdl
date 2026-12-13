@@ -1,0 +1,11 @@
+rule OperatingHoursContradiction
+	lineageTag: 1747d216-ab97-51fa-a78c-2d0682460db0
+	statement: When StoreDailyReconciliation has conflict_flag = true, POS post-close receipts and attendance conflict with store closure notices and BEMS energy drop; present both sides and never assert definitive open or closed status.
+	ruleReferencedEntity StoreDailyReconciliation
+		propertyScope: specific
+		ruleReferencedProperty conflict_flag
+		ruleReferencedProperty post_close_order_count
+		ruleReferencedProperty evening_energy_ratio
+	ruleReferencedEntity Store
+		propertyScope: none
+	ruleReferencedRelationship 'Reconciliation For Store'

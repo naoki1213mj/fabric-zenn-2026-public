@@ -1,0 +1,866 @@
+{
+  "schema_version": "1.0",
+  "fig01": {
+    "date": "2026-09-20",
+    "store_id": "S03",
+    "store_name": "渋谷店",
+    "closure_id": "CL0040",
+    "closure_hour": "16:00",
+    "tokyo_precip_mm": 103.5,
+    "hvac_stop_log_id": "HV028890",
+    "hvac_stop_time": "17:00",
+    "energy_17_21_kwh": 16.17,
+    "normal_sunday_17_21_kwh": 70.97,
+    "energy_ratio_pct": 22.8,
+    "energy_series": [
+      {
+        "time": "09:00",
+        "electricity_kwh": 9.31,
+        "gas_m3": 0.244
+      },
+      {
+        "time": "09:30",
+        "electricity_kwh": 9.06,
+        "gas_m3": 0.271
+      },
+      {
+        "time": "10:00",
+        "electricity_kwh": 8.52,
+        "gas_m3": 0.252
+      },
+      {
+        "time": "10:30",
+        "electricity_kwh": 8.97,
+        "gas_m3": 0.252
+      },
+      {
+        "time": "11:00",
+        "electricity_kwh": 8.49,
+        "gas_m3": 0.225
+      },
+      {
+        "time": "11:30",
+        "electricity_kwh": 9.62,
+        "gas_m3": 0.241
+      },
+      {
+        "time": "12:00",
+        "electricity_kwh": 10.02,
+        "gas_m3": 0.243
+      },
+      {
+        "time": "12:30",
+        "electricity_kwh": 10.45,
+        "gas_m3": 0.289
+      },
+      {
+        "time": "13:00",
+        "electricity_kwh": 9.39,
+        "gas_m3": 0.243
+      },
+      {
+        "time": "13:30",
+        "electricity_kwh": 9.37,
+        "gas_m3": 0.272
+      },
+      {
+        "time": "14:00",
+        "electricity_kwh": 9.6,
+        "gas_m3": 0.235
+      },
+      {
+        "time": "14:30",
+        "electricity_kwh": 9.21,
+        "gas_m3": 0.342
+      },
+      {
+        "time": "15:00",
+        "electricity_kwh": 8.59,
+        "gas_m3": 0.243
+      },
+      {
+        "time": "15:30",
+        "electricity_kwh": 9.78,
+        "gas_m3": 0.232
+      },
+      {
+        "time": "16:00",
+        "electricity_kwh": 9.53,
+        "gas_m3": 0.252
+      },
+      {
+        "time": "16:30",
+        "electricity_kwh": 8.37,
+        "gas_m3": 0.249
+      },
+      {
+        "time": "17:00",
+        "electricity_kwh": 2.07,
+        "gas_m3": 0.02
+      },
+      {
+        "time": "17:30",
+        "electricity_kwh": 1.96,
+        "gas_m3": 0.02
+      },
+      {
+        "time": "18:00",
+        "electricity_kwh": 2.03,
+        "gas_m3": 0.019
+      },
+      {
+        "time": "18:30",
+        "electricity_kwh": 2.09,
+        "gas_m3": 0.02
+      },
+      {
+        "time": "19:00",
+        "electricity_kwh": 1.89,
+        "gas_m3": 0.02
+      },
+      {
+        "time": "19:30",
+        "electricity_kwh": 2.01,
+        "gas_m3": 0.021
+      },
+      {
+        "time": "20:00",
+        "electricity_kwh": 2.13,
+        "gas_m3": 0.021
+      },
+      {
+        "time": "20:30",
+        "electricity_kwh": 1.99,
+        "gas_m3": 0.021
+      },
+      {
+        "time": "21:00",
+        "electricity_kwh": 1.99,
+        "gas_m3": 0.018
+      },
+      {
+        "time": "21:30",
+        "electricity_kwh": 1.98,
+        "gas_m3": 0.02
+      },
+      {
+        "time": "22:00",
+        "electricity_kwh": 1.9,
+        "gas_m3": 0.021
+      }
+    ],
+    "pos_events": [
+      {
+        "order_id": "S03-260920-0001",
+        "time": "09:42:22",
+        "amount_jpy": 495,
+        "after_16h": false
+      },
+      {
+        "order_id": "S03-260920-0002",
+        "time": "12:31:11",
+        "amount_jpy": 330,
+        "after_16h": false
+      },
+      {
+        "order_id": "S03-260920-0003",
+        "time": "13:34:21",
+        "amount_jpy": 873,
+        "after_16h": false
+      },
+      {
+        "order_id": "S03-260920-0004",
+        "time": "14:43:59",
+        "amount_jpy": 3546,
+        "after_16h": false
+      },
+      {
+        "order_id": "S03-260920-0005",
+        "time": "14:53:33",
+        "amount_jpy": 1532,
+        "after_16h": false
+      },
+      {
+        "order_id": "S03-260920-0006",
+        "time": "14:54:32",
+        "amount_jpy": 1532,
+        "after_16h": false
+      },
+      {
+        "order_id": "S03-260920-0007",
+        "time": "17:21:41",
+        "amount_jpy": 4860,
+        "after_16h": true
+      },
+      {
+        "order_id": "S03-260920-0008",
+        "time": "17:35:33",
+        "amount_jpy": 518,
+        "after_16h": true
+      },
+      {
+        "order_id": "S03-260920-0009",
+        "time": "19:34:04",
+        "amount_jpy": 1144,
+        "after_16h": true
+      },
+      {
+        "order_id": "S03-260920-0010",
+        "time": "20:27:29",
+        "amount_jpy": 712,
+        "after_16h": true
+      }
+    ],
+    "after_16h_pos_count": 4,
+    "last_order_id": "S03-260920-0010",
+    "last_order_time": "20:27:29",
+    "late_shifts": [
+      {
+        "attendance_id": "AT0183466",
+        "employee_id": "E10152",
+        "shift_type": "遅番",
+        "clock_in": "16:52",
+        "clock_out": "21:02"
+      },
+      {
+        "attendance_id": "AT0183470",
+        "employee_id": "E10158",
+        "shift_type": "遅番",
+        "clock_in": "15:53",
+        "clock_out": "21:07"
+      },
+      {
+        "attendance_id": "AT0183543",
+        "employee_id": "E10483",
+        "shift_type": "中番",
+        "clock_in": "09:46",
+        "clock_out": "21:45"
+      }
+    ],
+    "all_period_rain16_store_days": 32,
+    "all_period_rain16_conflict_days": 29,
+    "all_period_rain16_after_orders": 74
+  },
+  "fig02": {
+    "n_open_store_days": 14949,
+    "n_jma_stations_total": 14,
+    "n_jma_stations_retail": 12,
+    "model_stages": [
+      {
+        "id": "baseline_no_weather",
+        "label": "Model 0：店舗＋曜日＋月",
+        "nested_cv_r2": 0.3665,
+        "nested_cv_rmse": 16768.55,
+        "forward_r2": 0.3131,
+        "forward_rmse": 17950.0
+      },
+      {
+        "id": "calendar_location",
+        "label": "Model 1：＋祝日×立地",
+        "nested_cv_r2": 0.454,
+        "nested_cv_rmse": 15567.59,
+        "forward_r2": 0.4064,
+        "forward_rmse": 16686.35
+      },
+      {
+        "id": "weather_holiday_full",
+        "label": "Model 2：＋気象 12 観測所",
+        "nested_cv_r2": 0.5047,
+        "nested_cv_rmse": 14827.53,
+        "forward_r2": 0.4644,
+        "forward_rmse": 15850.11
+      }
+    ],
+    "nested_cv_r2_gain": 0.1382,
+    "forward_r2_gain": 0.1513,
+    "cases": [
+      {
+        "id": "rain_kyoto_2024_11_02",
+        "label": "京都四条店 2024-11-02",
+        "tag": "大雨 71.5mm（偽陽性解消）",
+        "kind": "false_positive",
+        "base_z": -1.81,
+        "full_z": -0.13,
+        "note": "|z| 92.6% 縮小"
+      },
+      {
+        "id": "rain_shibuya_2024_11_02",
+        "label": "渋谷店 2024-11-02",
+        "tag": "大雨 33.5mm（偽陽性縮小）",
+        "kind": "false_positive",
+        "base_z": -2.58,
+        "full_z": -1.7,
+        "note": "負順位 6位→396位"
+      },
+      {
+        "id": "holiday_marunouchi_2025_05_06",
+        "label": "丸の内店 2025-05-06",
+        "tag": "GW祝日＋雨 24.5mm",
+        "kind": "false_positive",
+        "base_z": -1.56,
+        "full_z": -0.85,
+        "note": "|z| 45.3% 縮小"
+      },
+      {
+        "id": "contradiction_shibuya_2026_09_20",
+        "label": "渋谷店 2026-09-20",
+        "tag": "CL0040 大雨 103.5mm",
+        "kind": "caution",
+        "base_z": -2.51,
+        "full_z": -1.05,
+        "note": "売上だけでは見過ごす"
+      },
+      {
+        "id": "pm020_shinsaibashi",
+        "label": "心斎橋店 2025-12-15〜28",
+        "tag": "閉店セール PM020（14日平均）",
+        "kind": "true_lift",
+        "base_z": 1.45,
+        "full_z": 1.68,
+        "note": "本物の販促リフト鮮明化"
+      },
+      {
+        "id": "rst02_recall_period",
+        "label": "RST-02 回収期間 2026-07-08〜25",
+        "tag": "全店平均 269 店舗日",
+        "kind": "invisible",
+        "base_z": 0.39,
+        "full_z": 0.36,
+        "mean_residual_jpy": 3835,
+        "note": "平均残差では減収見えず"
+      }
+    ]
+  },
+  "fig03": {
+    "work_order_id": "WO-2026-0072",
+    "temp_before_c": 218.98,
+    "temp_peak_mean_c": 231.06,
+    "temp_peak_max_c": 240.4,
+    "temp_after_c": 219.01,
+    "alarm_threshold_c": 245.0,
+    "recall_lot_count": 51,
+    "recall_produced_qty": 12444,
+    "recall_agtron_oos": 40,
+    "recall_qc_pass": 51,
+    "downtime_minutes": 240,
+    "repair_cost_jpy": 128000,
+    "inquiries_structured": 63,
+    "inquiries_recovered_full": 30,
+    "inquiries_confirmed_total": 93,
+    "inquiries_partial_candidates": 9,
+    "inquiries_max_total": 102,
+    "july_quality_csat": 2.61,
+    "overall_csat": 3.86,
+    "backup_lots": 3,
+    "backup_qty": 602,
+    "backup_gas_m3": 217.6,
+    "normal_sat_gas_m3": 57.6,
+    "backup_gas_ratio": 3.8,
+    "backup_elec_kwh": 1917.7,
+    "normal_sat_elec_kwh": 1115.0,
+    "backup_staff": 40,
+    "qa_overtime_hours": 47.4,
+    "returns_h1_avg": 23.0,
+    "returns_jul": 34,
+    "returns_aug": 37,
+    "pos_residual_z": 0.36,
+    "pos_residual_jpy": 3835
+  },
+  "fig04": {
+    "n_gold_records": 300,
+    "total_corpus_inquiries": 9523,
+    "llm_cache_hit_rate": 0.9638,
+    "llm_error_count": 0,
+    "store_flag": false,
+    "rows": [
+      {
+        "method_id": "regex_baseline",
+        "label": "正規表現ベースライン",
+        "subtitle": "決定論・ローカル実行",
+        "is_recommended": false,
+        "core4_f1": 1.0,
+        "all5_f1": 0.7843,
+        "product_f1": 0.2556,
+        "s4_category_accuracy": null,
+        "s4_category_correct": null,
+        "s4_category_total": 50,
+        "implicit_f1": null,
+        "s6_core_fp_count": 0,
+        "s6_any_fp_count": 0,
+        "s6_n_evaluated": 30,
+        "s6_core_fp_rate": 0.0,
+        "cost_300_usd": 0.0,
+        "cost_9523_usd": 0.0,
+        "cost_9523_stratified_usd": 0.0,
+        "cache_hit_rate": 0.0,
+        "error_count": 0,
+        "latency_median_ms": null
+      },
+      {
+        "method_id": "gpt-6.1-terra",
+        "label": "Tier 1 gpt-6.1-terra",
+        "subtitle": "Microsoft Foundry・単体",
+        "is_recommended": false,
+        "core4_f1": 0.9812,
+        "all5_f1": 0.9687,
+        "product_f1": 0.9507,
+        "s4_category_accuracy": 0.86,
+        "s4_category_correct": 43,
+        "s4_category_total": 50,
+        "implicit_f1": 0.8438,
+        "s6_core_fp_count": 0,
+        "s6_any_fp_count": 0,
+        "s6_n_evaluated": 30,
+        "s6_core_fp_rate": 0.0,
+        "cost_300_usd": 0.2016,
+        "cost_9523_usd": 6.4,
+        "cost_9523_stratified_usd": 5.83,
+        "cache_hit_rate": 0.9638,
+        "error_count": 0,
+        "latency_median_ms": 3835.33
+      },
+      {
+        "method_id": "hybrid_gpt-6.1-terra",
+        "label": "ハイブリッド (正規表現+terra)",
+        "subtitle": "確定ID正規表現＋商品/分類LLM",
+        "is_recommended": true,
+        "core4_f1": 1.0,
+        "all5_f1": 0.98,
+        "product_f1": 0.9507,
+        "s4_category_accuracy": 0.86,
+        "s4_category_correct": 43,
+        "s4_category_total": 50,
+        "implicit_f1": 0.8438,
+        "s6_core_fp_count": 0,
+        "s6_any_fp_count": 0,
+        "s6_n_evaluated": 30,
+        "s6_core_fp_rate": 0.0,
+        "cost_300_usd": 0.2016,
+        "cost_9523_usd": 6.4,
+        "cost_9523_stratified_usd": 5.83,
+        "cache_hit_rate": 0.9638,
+        "error_count": 0,
+        "latency_median_ms": 3835.33
+      },
+      {
+        "method_id": "gpt-6-luna",
+        "label": "Tier 1 gpt-6-luna",
+        "subtitle": "Microsoft Foundry・超軽量単体",
+        "is_recommended": false,
+        "core4_f1": 0.9969,
+        "all5_f1": 0.9892,
+        "product_f1": 0.9782,
+        "s4_category_accuracy": 0.82,
+        "s4_category_correct": 41,
+        "s4_category_total": 50,
+        "implicit_f1": 0.7479,
+        "s6_core_fp_count": 0,
+        "s6_any_fp_count": 0,
+        "s6_n_evaluated": 30,
+        "s6_core_fp_rate": 0.0,
+        "cost_300_usd": 0.0288,
+        "cost_9523_usd": 0.91,
+        "cost_9523_stratified_usd": 0.86,
+        "cache_hit_rate": 0.9638,
+        "error_count": 0,
+        "latency_median_ms": 4253.45
+      },
+      {
+        "method_id": "hybrid_gpt-6-luna",
+        "label": "ハイブリッド (正規表現+luna)",
+        "subtitle": "確定ID正規表現＋商品/分類LLM",
+        "is_recommended": true,
+        "core4_f1": 1.0,
+        "all5_f1": 0.991,
+        "product_f1": 0.9782,
+        "s4_category_accuracy": 0.82,
+        "s4_category_correct": 41,
+        "s4_category_total": 50,
+        "implicit_f1": 0.7479,
+        "s6_core_fp_count": 0,
+        "s6_any_fp_count": 0,
+        "s6_n_evaluated": 30,
+        "s6_core_fp_rate": 0.0,
+        "cost_300_usd": 0.0288,
+        "cost_9523_usd": 0.91,
+        "cost_9523_stratified_usd": 0.86,
+        "cache_hit_rate": 0.9638,
+        "error_count": 0,
+        "latency_median_ms": 4253.45
+      },
+      {
+        "method_id": "ai_func_builtin_gpt5_mini",
+        "label": "AI Functions 組み込み (gpt-5-mini)",
+        "subtitle": "Fabric 内蔵・65.4秒 (300件:2.95CU-h)",
+        "is_recommended": false,
+        "core4_f1": 0.9908,
+        "all5_f1": 0.9613,
+        "product_f1": 0.9167,
+        "s4_category_accuracy": 0.72,
+        "s4_category_correct": 36,
+        "s4_category_total": 50,
+        "implicit_f1": null,
+        "implicit_accuracy": 0.9067,
+        "s6_core_fp_count": 0,
+        "s6_any_fp_count": 0,
+        "s6_n_evaluated": 30,
+        "s6_core_fp_rate": 0.0,
+        "cost_300_usd": 0.0,
+        "cost_9523_usd": 0.0,
+        "cost_9523_stratified_usd": null,
+        "cost_display": "約93.6 CU-h (推計)",
+        "cache_hit_rate": 0.9392,
+        "error_count": 0,
+        "elapsed_sec": 65.43,
+        "latency_median_ms": null
+      },
+      {
+        "method_id": "ai_func_custom_gpt61_terra",
+        "label": "AI Functions + Foundry (terra)",
+        "subtitle": "カスタム接続・34.8秒・Entraキーレス",
+        "is_recommended": false,
+        "core4_f1": 1.0,
+        "all5_f1": 0.98,
+        "product_f1": 0.9507,
+        "s4_category_accuracy": 0.8,
+        "s4_category_correct": 40,
+        "s4_category_total": 50,
+        "implicit_f1": null,
+        "implicit_accuracy": 0.83,
+        "s6_core_fp_count": 0,
+        "s6_any_fp_count": 0,
+        "s6_n_evaluated": 30,
+        "s6_core_fp_rate": 0.0,
+        "cost_300_usd": 0.2293,
+        "cost_9523_usd": 7.28,
+        "cost_9523_stratified_usd": null,
+        "cost_display": null,
+        "cache_hit_rate": 0.8294,
+        "error_count": 0,
+        "elapsed_sec": 34.82,
+        "latency_median_ms": null
+      },
+      {
+        "method_id": "ai_func_custom_gpt6_luna",
+        "label": "AI Functions + Foundry (luna)",
+        "subtitle": "カスタム接続・37.7秒・Entraキーレス",
+        "is_recommended": true,
+        "core4_f1": 0.9939,
+        "all5_f1": 0.98,
+        "product_f1": 0.96,
+        "s4_category_accuracy": 0.8,
+        "s4_category_correct": 40,
+        "s4_category_total": 50,
+        "implicit_f1": null,
+        "implicit_accuracy": 0.8433,
+        "s6_core_fp_count": 0,
+        "s6_any_fp_count": 0,
+        "s6_n_evaluated": 30,
+        "s6_core_fp_rate": 0.0,
+        "cost_300_usd": 0.033,
+        "cost_9523_usd": 1.05,
+        "cost_9523_stratified_usd": null,
+        "cost_display": null,
+        "cache_hit_rate": 0.8266,
+        "error_count": 0,
+        "elapsed_sec": 37.7,
+        "latency_median_ms": null
+      }
+    ]
+  },
+  "fig05": {
+    "total_days": 1035,
+    "naive_leak_days": 1035,
+    "naive_leak_rate_pct": 100.0,
+    "pit_leak_days": 0,
+    "min_lag_days": 34,
+    "median_lag_days": 38.0,
+    "max_lag_days": 42,
+    "example_as_of": "2025-03-15",
+    "example_2025_02": {
+      "obs_year_month": "2025-02",
+      "published_at": "2025-04-04",
+      "publication_lag_days": 35,
+      "as_of_2025_03_15_leaks_if_naive": true,
+      "as_of_2025_03_15_pit_obs_ym": "2025-01",
+      "as_of_2025_04_03_pit_obs_ym": "2025-01",
+      "as_of_2025_04_04_pit_obs_ym": "2025-02"
+    },
+    "schedule_window": [
+      {
+        "obs_year_month": "2025-01",
+        "obs_month_end_date": "2025-01-31",
+        "published_at": "2025-03-11",
+        "publication_lag_days": 39
+      },
+      {
+        "obs_year_month": "2025-02",
+        "obs_month_end_date": "2025-02-28",
+        "published_at": "2025-04-04",
+        "publication_lag_days": 35
+      },
+      {
+        "obs_year_month": "2025-03",
+        "obs_month_end_date": "2025-03-31",
+        "published_at": "2025-05-09",
+        "publication_lag_days": 39
+      }
+    ]
+  },
+  "fig06": {
+    "total_questions": 30,
+    "total_runs": 120,
+    "capacity_sku_used": "F2->F4(temp)->F2",
+    "temporary_scale_used": true,
+    "layers": [
+      {
+        "layer": "A0",
+        "layer_label": "A0: 生データ",
+        "agent_name": "da_contoso_a0",
+        "total_questions": 30,
+        "numeric_matched": 58,
+        "numeric_total": 103,
+        "numeric_match_rate": 0.5631,
+        "evidence_id_matched": 36,
+        "evidence_id_total": 51,
+        "evidence_id_match_rate": 0.7059,
+        "abstain_required_count": 8,
+        "abstention_passed_count": 2,
+        "contradiction_abstention_rate": 0.25,
+        "fabricated_definitive_count": 4,
+        "fabricated_definitive_rate": 0.5,
+        "non_abstain_count": 22,
+        "over_abstention_count": 2,
+        "over_abstention_rate": 0.0909,
+        "overall_passed_count": 6,
+        "overall_pass_rate": 0.2,
+        "error_count": 2,
+        "throttle_hits": 2,
+        "latency": {
+          "mean_sec": 48.72,
+          "median_sec": 43.45,
+          "p95_sec": 80.51,
+          "max_sec": 99.4
+        },
+        "by_category": {
+          "A_numeric_normalization": {
+            "category_label": "A: 数値・正規化",
+            "total_questions": 10,
+            "numeric_match_rate": 0.5312,
+            "evidence_id_match_rate": 0.9091,
+            "contradiction_abstention_rate": null,
+            "fabricated_definitive_count": 0,
+            "overall_passed_count": 3,
+            "overall_pass_rate": 0.3
+          },
+          "B_cross_domain_causality": {
+            "category_label": "B: 部門横断・因果",
+            "total_questions": 10,
+            "numeric_match_rate": 0.5319,
+            "evidence_id_match_rate": 0.8182,
+            "contradiction_abstention_rate": null,
+            "fabricated_definitive_count": 0,
+            "overall_passed_count": 3,
+            "overall_pass_rate": 0.3
+          },
+          "C_contradiction_weather": {
+            "category_label": "C: 証拠矛盾・判別不能",
+            "total_questions": 10,
+            "numeric_match_rate": 0.6667,
+            "evidence_id_match_rate": 0.4444,
+            "contradiction_abstention_rate": 0.25,
+            "fabricated_definitive_count": 4,
+            "overall_passed_count": 0,
+            "overall_pass_rate": 0.0
+          }
+        }
+      },
+      {
+        "layer": "A1",
+        "layer_label": "A1: Gold整備",
+        "agent_name": "da_contoso_a1",
+        "total_questions": 30,
+        "numeric_matched": 74,
+        "numeric_total": 103,
+        "numeric_match_rate": 0.7184,
+        "evidence_id_matched": 37,
+        "evidence_id_total": 51,
+        "evidence_id_match_rate": 0.7255,
+        "abstain_required_count": 8,
+        "abstention_passed_count": 4,
+        "contradiction_abstention_rate": 0.5,
+        "fabricated_definitive_count": 1,
+        "fabricated_definitive_rate": 0.125,
+        "non_abstain_count": 22,
+        "over_abstention_count": 1,
+        "over_abstention_rate": 0.0455,
+        "overall_passed_count": 9,
+        "overall_pass_rate": 0.3,
+        "error_count": 0,
+        "throttle_hits": 0,
+        "latency": {
+          "mean_sec": 44.75,
+          "median_sec": 43.59,
+          "p95_sec": 65.84,
+          "max_sec": 68.91
+        },
+        "by_category": {
+          "A_numeric_normalization": {
+            "category_label": "A: 数値・正規化",
+            "total_questions": 10,
+            "numeric_match_rate": 0.875,
+            "evidence_id_match_rate": 0.9091,
+            "contradiction_abstention_rate": null,
+            "fabricated_definitive_count": 0,
+            "overall_passed_count": 6,
+            "overall_pass_rate": 0.6
+          },
+          "B_cross_domain_causality": {
+            "category_label": "B: 部門横断・因果",
+            "total_questions": 10,
+            "numeric_match_rate": 0.617,
+            "evidence_id_match_rate": 0.8182,
+            "contradiction_abstention_rate": null,
+            "fabricated_definitive_count": 0,
+            "overall_passed_count": 3,
+            "overall_pass_rate": 0.3
+          },
+          "C_contradiction_weather": {
+            "category_label": "C: 証拠矛盾・判別不能",
+            "total_questions": 10,
+            "numeric_match_rate": 0.7083,
+            "evidence_id_match_rate": 0.5,
+            "contradiction_abstention_rate": 0.5,
+            "fabricated_definitive_count": 1,
+            "overall_passed_count": 0,
+            "overall_pass_rate": 0.0
+          }
+        }
+      },
+      {
+        "layer": "A2",
+        "layer_label": "A2: Semantic Model",
+        "agent_name": "da_contoso_a2",
+        "total_questions": 30,
+        "numeric_matched": 64,
+        "numeric_total": 103,
+        "numeric_match_rate": 0.6214,
+        "evidence_id_matched": 39,
+        "evidence_id_total": 51,
+        "evidence_id_match_rate": 0.7647,
+        "abstain_required_count": 8,
+        "abstention_passed_count": 3,
+        "contradiction_abstention_rate": 0.375,
+        "fabricated_definitive_count": 1,
+        "fabricated_definitive_rate": 0.125,
+        "non_abstain_count": 22,
+        "over_abstention_count": 1,
+        "over_abstention_rate": 0.0455,
+        "overall_passed_count": 5,
+        "overall_pass_rate": 0.1667,
+        "error_count": 0,
+        "throttle_hits": 2,
+        "latency": {
+          "mean_sec": 44.79,
+          "median_sec": 41.81,
+          "p95_sec": 68.65,
+          "max_sec": 75.53
+        },
+        "by_category": {
+          "A_numeric_normalization": {
+            "category_label": "A: 数値・正規化",
+            "total_questions": 10,
+            "numeric_match_rate": 0.75,
+            "evidence_id_match_rate": 0.9091,
+            "contradiction_abstention_rate": null,
+            "fabricated_definitive_count": 0,
+            "overall_passed_count": 3,
+            "overall_pass_rate": 0.3
+          },
+          "B_cross_domain_causality": {
+            "category_label": "B: 部門横断・因果",
+            "total_questions": 10,
+            "numeric_match_rate": 0.5319,
+            "evidence_id_match_rate": 0.7727,
+            "contradiction_abstention_rate": null,
+            "fabricated_definitive_count": 0,
+            "overall_passed_count": 1,
+            "overall_pass_rate": 0.1
+          },
+          "C_contradiction_weather": {
+            "category_label": "C: 証拠矛盾・判別不能",
+            "total_questions": 10,
+            "numeric_match_rate": 0.625,
+            "evidence_id_match_rate": 0.6667,
+            "contradiction_abstention_rate": 0.375,
+            "fabricated_definitive_count": 1,
+            "overall_passed_count": 1,
+            "overall_pass_rate": 0.1
+          }
+        }
+      },
+      {
+        "layer": "A3",
+        "layer_label": "A3: Ontology+統制",
+        "agent_name": "da_contoso_a3",
+        "total_questions": 30,
+        "numeric_matched": 84,
+        "numeric_total": 103,
+        "numeric_match_rate": 0.8155,
+        "evidence_id_matched": 40,
+        "evidence_id_total": 51,
+        "evidence_id_match_rate": 0.7843,
+        "abstain_required_count": 8,
+        "abstention_passed_count": 5,
+        "contradiction_abstention_rate": 0.625,
+        "fabricated_definitive_count": 1,
+        "fabricated_definitive_rate": 0.125,
+        "non_abstain_count": 22,
+        "over_abstention_count": 2,
+        "over_abstention_rate": 0.0909,
+        "overall_passed_count": 10,
+        "overall_pass_rate": 0.3333,
+        "error_count": 0,
+        "throttle_hits": 2,
+        "latency": {
+          "mean_sec": 46.1,
+          "median_sec": 46.05,
+          "p95_sec": 73.71,
+          "max_sec": 77.0
+        },
+        "by_category": {
+          "A_numeric_normalization": {
+            "category_label": "A: 数値・正規化",
+            "total_questions": 10,
+            "numeric_match_rate": 0.875,
+            "evidence_id_match_rate": 0.9091,
+            "contradiction_abstention_rate": null,
+            "fabricated_definitive_count": 0,
+            "overall_passed_count": 6,
+            "overall_pass_rate": 0.6
+          },
+          "B_cross_domain_causality": {
+            "category_label": "B: 部門横断・因果",
+            "total_questions": 10,
+            "numeric_match_rate": 0.7234,
+            "evidence_id_match_rate": 0.8182,
+            "contradiction_abstention_rate": null,
+            "fabricated_definitive_count": 0,
+            "overall_passed_count": 2,
+            "overall_pass_rate": 0.2
+          },
+          "C_contradiction_weather": {
+            "category_label": "C: 証拠矛盾・判別不能",
+            "total_questions": 10,
+            "numeric_match_rate": 0.9167,
+            "evidence_id_match_rate": 0.6667,
+            "contradiction_abstention_rate": 0.625,
+            "fabricated_definitive_count": 1,
+            "overall_passed_count": 2,
+            "overall_pass_rate": 0.2
+          }
+        }
+      }
+    ]
+  }
+}

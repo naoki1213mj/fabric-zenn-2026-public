@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p02_v03_kpi_residual_z",
+  "position": {
+    "x": 436,
+    "y": 72,
+    "z": 400,
+    "width": 198,
+    "height": 110,
+    "tabOrder": 400
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "Avg Weather Residual Z"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.Avg Weather Residual Z",
+              "nativeQueryRef": "Avg Weather Residual Z",
+              "displayName": "平均 天気補正残差 z"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'平均 天気補正残差 z'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

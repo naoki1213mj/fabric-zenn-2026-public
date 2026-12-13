@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "p02_weather_excel",
+  "displayName": "天気補正残差＆Excel 8書式監査",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

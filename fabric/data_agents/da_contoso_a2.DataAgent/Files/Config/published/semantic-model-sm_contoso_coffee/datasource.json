@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/dataSource/1.0.0/schema.json",
+  "artifactId": "{{SEMANTIC_MODEL_ID}}",
+  "workspaceId": "{{WORKSPACE_ID}}",
+  "displayName": "sm_contoso_coffee",
+  "type": "semantic_model",
+  "userDescription": "Governed Direct Lake Semantic Model with DAX measures."
+}

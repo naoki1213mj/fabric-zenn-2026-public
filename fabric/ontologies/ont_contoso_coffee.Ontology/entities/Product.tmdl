@@ -1,0 +1,50 @@
+/// Contoso Coffee SKU catalog including beans, drip bags, drinks, and lot management flag.
+entity Product
+	lineageTag: 66abb290-ce08-5fb5-a436-9d2c49d619bc
+	backingTable: dim_product
+	keyProperty: product_id
+
+	property product_id
+		dataType: string
+		lineageTag: b148fce8-f392-5236-bf0b-8281fb005542
+
+		backingConfiguration
+			valueColumn: dim_product.product_id
+
+	property product_name
+		dataType: string
+		lineageTag: ac4b313f-afe7-5e4f-b26b-8605773b9a4f
+
+		backingConfiguration
+			valueColumn: dim_product.product_name
+
+	property category
+		dataType: string
+		lineageTag: ce1ed985-917f-50d8-9559-5817b5edeae7
+
+		backingConfiguration
+			valueColumn: dim_product.category
+
+	property subcategory
+		dataType: string
+		lineageTag: 97a64daf-5238-58da-8957-76537a97b630
+
+		backingConfiguration
+			valueColumn: dim_product.subcategory
+
+	property current_price
+		dataType: double
+		lineageTag: 5f5a4e99-6bf1-550d-8c41-ae9f1754883f
+
+		backingConfiguration
+			valueColumn: dim_product.current_price
+
+	property lot_managed
+		dataType: boolean
+		lineageTag: 0f52656f-edf5-56c2-9c4b-4d4a8b22a4ea
+
+		backingConfiguration
+			valueColumn: dim_product.lot_managed
+
+	synonym 商品
+	synonym SKU

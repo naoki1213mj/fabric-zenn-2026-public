@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="fig05-estat-pit-leak-title fig05-estat-pit-leak-desc">
+  <title id="fig05-estat-pit-leak-title">e-Stat 家計調査の公表遅延（34〜42 日）と未来情報リークの防止</title>
+  <desc id="fig05-estat-pit-leak-desc">e-Stat家計調査の2025年2月分が2025年4月4日（35日遅延）に公表されるタイムライン上で、基準日2025年3月15日の単純結合による未来リークとpoint-in-time結合による安全な2025年1月分参照を比較する図。</desc>
+  <defs>
+    <marker id="fig05-estat-pit-leak-arrow-muted" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <polygon points="0 0, 10 4, 0 8" fill="#475569"/>
+    </marker>
+    <marker id="fig05-estat-pit-leak-arrow-coral" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <polygon points="0 0, 10 4, 0 8" fill="#c2410c"/>
+    </marker>
+    <marker id="fig05-estat-pit-leak-arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <polygon points="0 0, 10 4, 0 8" fill="#1d4ed8"/>
+    </marker>
+    <marker id="fig05-estat-pit-leak-arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <polygon points="0 0, 10 4, 0 8" fill="#0f766e"/>
+    </marker>
+    <marker id="fig05-estat-pit-leak-arrow-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <polygon points="0 0, 10 4, 0 8" fill="#b91c1c"/>
+    </marker>
+    <marker id="fig05-estat-pit-leak-arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <polygon points="0 0, 10 4, 0 8" fill="#b45309"/>
+    </marker>
+
+  </defs>
+  <rect x="0" y="0" width="1200" height="680" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1200" height="8" rx="4" fill="#b91c1c"/>
+  <text x="36" y="46" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="22" font-weight="700" fill="#0f172a">e-Stat 家計調査の公表遅延（34〜42 日）と未来情報リークの防止</text>
+  <text x="36" y="72" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#475569">調査月（YYYY-MM）の単純結合は全 1,035 日中 1,035 日（100.0%）で未来リーク。published_at &lt;= as_of_date で 0 日へ</text>
+  <line x1="36" y1="88" x2="1164" y2="88" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="180.0" y="144" width="216.7" height="200" fill="#f8fafc"/>
+  <line x1="180.0" y1="118" x2="180.0" y2="344" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="288.4" y="136" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">2025-01</text>
+  <rect x="403.9" y="144" width="195.0" height="200" fill="#ffffff"/>
+  <line x1="403.9" y1="118" x2="403.9" y2="344" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="501.5" y="136" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">2025-02</text>
+  <rect x="606.2" y="144" width="216.7" height="200" fill="#f8fafc"/>
+  <line x1="606.2" y1="118" x2="606.2" y2="344" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="714.6" y="136" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">2025-03</text>
+  <rect x="830.1" y="144" width="209.5" height="200" fill="#ffffff"/>
+  <line x1="830.1" y1="118" x2="830.1" y2="344" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="934.9" y="136" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">2025-04</text>
+  <rect x="1046.9" y="144" width="101.1" height="200" fill="#f8fafc"/>
+  <line x1="1046.9" y1="118" x2="1046.9" y2="344" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1097.4" y="136" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">2025-05</text>
+  <rect x="180" y="144" width="968" height="200" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="707.3" y1="140" x2="707.3" y2="360" stroke="#b91c1c" stroke-width="3" stroke-dasharray="7,4"/>
+  <text x="40" y="212" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="15" font-weight="700" fill="#0f172a">2025-01 分</text>
+  <rect x="180.0" y="186" width="216.7" height="40" rx="6" fill="#0f766e"/>
+  <text x="288.4" y="211" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">調査対象月</text>
+  <rect x="396.7" y="190" width="281.7" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="537.6" y="211" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">未公表ラグ 39 日</text>
+  <circle cx="678.4" cy="206" r="8" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+  <rect x="524.4" y="152" width="160" height="28" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="604.4" y="171" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">2025-03-11 公表</text>
+  <text x="40" y="292" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="15" font-weight="700" fill="#0f172a">2025-02 分</text>
+  <rect x="403.9" y="266" width="195.0" height="40" rx="6" fill="#c2410c"/>
+  <text x="501.5" y="291" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">調査対象月</text>
+  <rect x="599.0" y="270" width="252.8" height="32" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <rect x="719.6" y="274" width="128" height="24" rx="4" fill="#fffbeb"/>
+  <text x="783.6" y="291" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#b45309" text-anchor="middle">未公表ラグ 35 日</text>
+  <circle cx="851.8" cy="286" r="8" fill="#c2410c" stroke="#ffffff" stroke-width="2"/>
+  <rect x="865.8" y="270" width="160" height="32" rx="6" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="945.8" y="291" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#c2410c" text-anchor="middle">2025-04-04 公表</text>
+  <rect x="589.3" y="360" width="236" height="30" rx="6" fill="#b91c1c"/>
+  <text x="707.3" y="380" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">分析基準日 as_of = 2025-03-15</text>
+  <rect x="36" y="406" width="552" height="108" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="54" y="434" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#b91c1c">× NG：調査月（YYYY-MM）単純一致結合</text>
+  <text x="54" y="462" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">2025-03-15 時点でまだ存在しない 2025-02 分（2025-04-04 公表）を参照</text>
+  <text x="54" y="488" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#b91c1c">→ 全 1,035 日中 1,035 日（100.0%）が未来情報リーク！</text>
+  <rect x="612" y="406" width="552" height="108" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="630" y="434" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#0f766e">○ OK：point-in-time 結合（published_at &lt;= as_of_date）</text>
+  <text x="630" y="462" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">2025-03-15 時点は公表済みの 2025-01 分（2025-03-11 公表）のみ結合</text>
+  <text x="630" y="488" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f766e">→ 未来リーク 0 日（0.0%）。2025-04-04 に初めて 2025-02 分を反映</text>
+  <rect x="36" y="534" width="620" height="88" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="54" y="562" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="15" font-weight="700" fill="#0f172a">全 34 か月（2024-01〜2026-10）公表遅延の実測分布</text>
+  <text x="54" y="588" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">最小 34 日 ／ 中央値 38.0 日 ／ 最大 42 日（翌々月上旬公表）</text>
+  <text x="54" y="610" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="13" fill="#475569">2025-04-03 まで 2025-01 結合 → 2025-04-04 から 2025-02 結合へ自動切替</text>
+  <rect x="676" y="534" width="488" height="88" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="694" y="562" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="15" font-weight="700" fill="#0f172a">粒度不一致の鉄則（日次店舗割付の禁止）</text>
+  <text x="694" y="588" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">家計調査は「二人以上世帯・月次・市区町村」標本統計。</text>
+  <text x="694" y="610" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#475569">日次 POS には混ぜず、月次マクロ文脈テーブルとして保持。</text>
+  <line x1="36" y1="642" x2="1164" y2="642" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="36" y="664" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="12" fill="#64748b">出典：総務省統計局「家計調査（家計収支編・二人以上の世帯）」公表日程（2024-01〜2026-10）を加工して作成。</text>
+</svg>

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p03_v08_bar_layer_latency",
+  "position": {
+    "x": 748,
+    "y": 194,
+    "z": 900,
+    "width": 516,
+    "height": 252,
+    "tabOrder": 900
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "layer_label"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.layer_label",
+              "nativeQueryRef": "layer_label",
+              "displayName": "整備度層"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "Axis A Avg Latency Sec"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.Axis A Avg Latency Sec",
+              "nativeQueryRef": "Axis A Avg Latency Sec",
+              "displayName": "平均秒"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_axis_a_eval_results"
+                  }
+                },
+                "Property": "layer_label"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'整備度層別（A0〜A3）平均応答時間（秒）'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

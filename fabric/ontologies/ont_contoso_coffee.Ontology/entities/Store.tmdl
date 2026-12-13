@@ -1,0 +1,64 @@
+/// Contoso Coffee retail or EC store with area type, open/close lifecycle, and JMA station mapping.
+entity Store
+	lineageTag: 6b00b33d-258a-5c42-8497-744814439802
+	backingTable: dim_store
+	keyProperty: store_id
+
+	property store_id
+		dataType: string
+		lineageTag: 4667ad85-2f36-549d-b1dd-e073a3a259c9
+
+		backingConfiguration
+			valueColumn: dim_store.store_id
+
+	property store_name
+		dataType: string
+		lineageTag: 4f95190f-3d0e-55c2-bf3a-2a0281c4aade
+
+		backingConfiguration
+			valueColumn: dim_store.store_name
+
+	property store_type
+		dataType: string
+		lineageTag: 4d1d99c2-f0af-5abd-8c3a-b400f82a9aa9
+
+		backingConfiguration
+			valueColumn: dim_store.store_type
+
+	property area_type
+		dataType: string
+		lineageTag: 44c3861d-ca3a-560d-87dd-4be2373d787a
+
+		backingConfiguration
+			valueColumn: dim_store.area_type
+
+	property prefecture
+		dataType: string
+		lineageTag: 6015518f-d145-59a5-a90a-84f846a229b7
+
+		backingConfiguration
+			valueColumn: dim_store.prefecture
+
+	property open_date
+		dataType: string
+		lineageTag: acc51f2e-21d7-531e-aabc-8df48335e481
+
+		backingConfiguration
+			valueColumn: dim_store.open_date
+
+	property close_date
+		dataType: string
+		lineageTag: 58551a03-69c8-58f4-a3d7-b8ac9ce2b270
+
+		backingConfiguration
+			valueColumn: dim_store.close_date
+
+	property jma_station_name
+		dataType: string
+		lineageTag: 61ebcdcd-c90b-545e-bb6a-f291fb03a72a
+
+		backingConfiguration
+			valueColumn: dim_store.jma_station_name
+
+	synonym 店舗
+	synonym 直営店

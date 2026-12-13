@@ -1,0 +1,120 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/dataSource/1.0.0/schema.json",
+  "artifactId": "{{LAKEHOUSE_ID}}",
+  "workspaceId": "{{WORKSPACE_ID}}",
+  "displayName": "lh_contoso_coffee",
+  "type": "lakehouse_tables",
+  "userDescription": "G0-cloud Spike 1 3-table Data Agent (Store, SalesRecord, Inquiry + ont_spike_g0).",
+  "dataSourceInstructions": "Aggregate gold_spike_sales and gold_spike_inquiry in separate CTEs before LEFT JOINing to gold_spike_store so sales totals are never multiplied by inquiries.",
+  "elements": [
+    {
+      "id": "3c11acd6-c720-50be-8964-807d88bc9f08",
+      "is_selected": true,
+      "display_name": "dbo",
+      "type": "lakehouse_tables.schema",
+      "children": [
+        {
+          "id": "e628ed4d-01b2-524c-8797-e4e6a659ad8c",
+          "is_selected": true,
+          "display_name": "gold_spike_store",
+          "type": "lakehouse_tables.table",
+          "children": [
+            {
+              "id": "29094eb4-9ee3-5115-ac88-f7894f9652c5",
+              "is_selected": true,
+              "display_name": "store_id",
+              "type": "lakehouse_tables.column",
+              "data_type": "varchar"
+            },
+            {
+              "id": "25be0e21-0fa6-57aa-8e3e-59cd329b90bb",
+              "is_selected": true,
+              "display_name": "store_name",
+              "type": "lakehouse_tables.column",
+              "data_type": "varchar"
+            },
+            {
+              "id": "70bbabe2-7268-5b70-935c-f5598f4c4787",
+              "is_selected": true,
+              "display_name": "region_name",
+              "type": "lakehouse_tables.column",
+              "data_type": "varchar"
+            }
+          ]
+        },
+        {
+          "id": "20950af7-e5cd-5312-be5d-1a831113a83a",
+          "is_selected": true,
+          "display_name": "gold_spike_sales",
+          "type": "lakehouse_tables.table",
+          "children": [
+            {
+              "id": "4145c5c9-5196-5647-a68b-80b88bb409df",
+              "is_selected": true,
+              "display_name": "sale_id",
+              "type": "lakehouse_tables.column",
+              "data_type": "varchar"
+            },
+            {
+              "id": "88e93eaa-be49-58ab-8cf6-2a0c0b21c0c8",
+              "is_selected": true,
+              "display_name": "store_id",
+              "type": "lakehouse_tables.column",
+              "data_type": "varchar"
+            },
+            {
+              "id": "08bf72f6-a1f5-59e5-8228-75afdaa94dd7",
+              "is_selected": true,
+              "display_name": "sale_date",
+              "type": "lakehouse_tables.column",
+              "data_type": "date"
+            },
+            {
+              "id": "29de3f29-9db2-5584-9ca2-fa0c00e84f3c",
+              "is_selected": true,
+              "display_name": "revenue_jpy",
+              "type": "lakehouse_tables.column",
+              "data_type": "float"
+            }
+          ]
+        },
+        {
+          "id": "4afa49ff-b77c-57e3-bdd4-b477869dbca5",
+          "is_selected": true,
+          "display_name": "gold_spike_inquiry",
+          "type": "lakehouse_tables.table",
+          "children": [
+            {
+              "id": "7d2fc623-0a12-5e8b-bb23-b530ef9ad3d8",
+              "is_selected": true,
+              "display_name": "inquiry_id",
+              "type": "lakehouse_tables.column",
+              "data_type": "varchar"
+            },
+            {
+              "id": "7430705c-04f5-574e-820b-6643c5a854e5",
+              "is_selected": true,
+              "display_name": "store_id",
+              "type": "lakehouse_tables.column",
+              "data_type": "varchar"
+            },
+            {
+              "id": "67fc4eb9-86cd-5d77-a42c-16e67e3b4788",
+              "is_selected": true,
+              "display_name": "category",
+              "type": "lakehouse_tables.column",
+              "data_type": "varchar"
+            },
+            {
+              "id": "22dd6e95-94c8-5682-bc57-5026de57d99c",
+              "is_selected": true,
+              "display_name": "created_date",
+              "type": "lakehouse_tables.column",
+              "data_type": "date"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

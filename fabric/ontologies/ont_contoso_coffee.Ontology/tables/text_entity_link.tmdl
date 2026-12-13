@@ -1,0 +1,49 @@
+table text_entity_link
+	lineageTag: a3eee98e-52b9-5b81-839a-aa86e3b5e383
+
+	column link_id
+		dataType: string
+		lineageTag: 88f8f4c5-418f-5168-b594-9a9c3920e335
+		sourceColumn: link_id
+
+	column inquiry_id
+		dataType: string
+		lineageTag: 597d5b56-85a6-5ee9-a726-88ad76faa167
+		sourceColumn: inquiry_id
+
+	column entity_type
+		dataType: string
+		lineageTag: ee73a295-aafe-5b64-86db-011a037c44a9
+		sourceColumn: entity_type
+
+	column entity_id
+		dataType: string
+		lineageTag: 9990d9a8-5324-54e0-97a5-46c264baf879
+		sourceColumn: entity_id
+
+	column extraction_method
+		dataType: string
+		lineageTag: 3b9ca60b-08c0-534d-a1b2-977a281d4a8c
+		sourceColumn: extraction_method
+
+	column match_type
+		dataType: string
+		lineageTag: 348f18a2-06d0-5e63-adf4-701573d41314
+		sourceColumn: match_type
+
+	column match_confidence
+		dataType: double
+		lineageTag: 951e0b46-c7db-51e4-86bd-603479000d49
+		sourceColumn: match_confidence
+
+	column was_missing_in_structured
+		dataType: boolean
+		lineageTag: beefd8b4-a505-5a1c-874e-b581853a1b6c
+		sourceColumn: was_missing_in_structured
+
+	partition text_entity_link = entity
+		mode: directLake
+		source
+			entityName: text_entity_link
+			schemaName: dbo
+			expressionSource: DatabaseQuery

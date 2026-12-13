@@ -1,0 +1,128 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p03_v07_col_layer_metrics",
+  "position": {
+    "x": 16,
+    "y": 194,
+    "z": 800,
+    "width": 720,
+    "height": 252,
+    "tabOrder": 800
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "layer_label"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.layer_label",
+              "nativeQueryRef": "layer_label",
+              "displayName": "整備度層"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "Axis A Numeric Match Rate"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.Axis A Numeric Match Rate",
+              "nativeQueryRef": "Axis A Numeric Match Rate",
+              "displayName": "数値一致率"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "Axis A Evidence ID Match Rate"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.Axis A Evidence ID Match Rate",
+              "nativeQueryRef": "Axis A Evidence ID Match Rate",
+              "displayName": "根拠ID一致率"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "Axis A Conflict Abstention Rate"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.Axis A Conflict Abstention Rate",
+              "nativeQueryRef": "Axis A Conflict Abstention Rate",
+              "displayName": "矛盾時非捏造保留率"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_axis_a_eval_results"
+                  }
+                },
+                "Property": "layer_label"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'整備度層別（A0〜A3）主要3指標比較'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

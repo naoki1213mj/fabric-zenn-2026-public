@@ -1,0 +1,169 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p02_v08_tbl_residual_rank",
+  "position": {
+    "x": 576,
+    "y": 194,
+    "z": 900,
+    "width": 688,
+    "height": 252,
+    "tabOrder": 900
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "sales_date"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.sales_date",
+              "nativeQueryRef": "sales_date",
+              "displayName": "売上日"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "store_name"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.store_name",
+              "nativeQueryRef": "store_name",
+              "displayName": "店舗名"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "actual_sales_jpy"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.actual_sales_jpy",
+              "nativeQueryRef": "actual_sales_jpy",
+              "displayName": "実績売上"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "residual_jpy"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.residual_jpy",
+              "nativeQueryRef": "residual_jpy",
+              "displayName": "残差(円)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "residual_z"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.residual_z",
+              "nativeQueryRef": "residual_z",
+              "displayName": "残差z"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "precipitation_mm"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.precipitation_mm",
+              "nativeQueryRef": "precipitation_mm",
+              "displayName": "降水量mm"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "operating_status"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.operating_status",
+              "nativeQueryRef": "operating_status",
+              "displayName": "営業状態"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_weather_sales_residual"
+                  }
+                },
+                "Property": "residual_z"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'天気補正残差 異常店舗日ランキング（zスコア降順）'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

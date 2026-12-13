@@ -1,0 +1,36 @@
+/// Customer support inquiry linked to a retail store (2026-09).
+entity Inquiry
+	lineageTag: 22222222-0003-4000-8000-000000000003
+	backingTable: gold_spike_inquiry
+	keyProperty: inquiry_id
+
+	property inquiry_id
+		dataType: string
+		lineageTag: 22222222-0003-4000-8000-000000000301
+
+		backingConfiguration
+			valueColumn: gold_spike_inquiry.inquiry_id
+
+	property store_id
+		dataType: string
+		lineageTag: 22222222-0003-4000-8000-000000000302
+
+		backingConfiguration
+			valueColumn: gold_spike_inquiry.store_id
+
+	property category
+		dataType: string
+		lineageTag: 22222222-0003-4000-8000-000000000303
+
+		backingConfiguration
+			valueColumn: gold_spike_inquiry.category
+
+	property created_date
+		dataType: dateTime
+		lineageTag: 22222222-0003-4000-8000-000000000304
+
+		backingConfiguration
+			valueColumn: gold_spike_inquiry.created_date
+
+	synonym 問い合わせ
+	synonym カスタマーサポート

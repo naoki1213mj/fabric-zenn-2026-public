@@ -1,0 +1,7 @@
+relationship rel_spike_sales_store
+	fromColumn: gold_spike_sales.store_id
+	toColumn: gold_spike_store.store_id
+
+relationship rel_spike_inquiry_store
+	fromColumn: gold_spike_inquiry.store_id
+	toColumn: gold_spike_store.store_id

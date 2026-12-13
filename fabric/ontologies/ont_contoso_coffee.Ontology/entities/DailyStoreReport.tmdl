@@ -1,0 +1,71 @@
+/// Normalized multi-format store daily report audited against POS totals.
+entity DailyStoreReport
+	lineageTag: 292287ea-511c-5844-a39f-9adc9b0a68b8
+	backingTable: fact_daily_store_reports
+	keyProperty: daily_report_key
+
+	property daily_report_key
+		dataType: string
+		lineageTag: 1e531b5c-2747-557e-a4cf-1fbd7671aa15
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.daily_report_key
+
+	property store_id
+		dataType: string
+		lineageTag: 21cffd27-3166-58c3-b347-db57f9d54b1f
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.store_id
+
+	property report_date
+		dataType: string
+		lineageTag: b5ed318b-c5ba-507d-9d05-ae6d633bb0c7
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.report_date
+
+	property report_status
+		dataType: string
+		lineageTag: a926e4ae-eb67-5d86-b195-afe99c3267f1
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.report_status
+
+	property audit_status
+		dataType: string
+		lineageTag: f87de92c-6126-5e07-8e6a-aa15213d7d96
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.audit_status
+
+	property sales_jpy_normalized
+		dataType: double
+		lineageTag: ea393f25-88cc-5f39-b364-f3a121cfb499
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.sales_jpy_normalized
+
+	property pos_sales_incl_tax
+		dataType: double
+		lineageTag: b35c7f13-4409-58e3-ae39-bd9681d6252f
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.pos_sales_incl_tax
+
+	property pos_diff_jpy
+		dataType: double
+		lineageTag: 3917ac64-570e-51b1-8b6e-b2f0b6f86bca
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.pos_diff_jpy
+
+	property customer_count
+		dataType: int64
+		lineageTag: ee815410-6b34-5f67-9b4f-cddea1068972
+
+		backingConfiguration
+			valueColumn: fact_daily_store_reports.customer_count
+
+	synonym 店舗日報
+	synonym 正規化日報

@@ -1,0 +1,4 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/stageConfiguration/1.0.0/schema.json",
+  "aiInstructions": "Answer questions about Contoso Coffee September 2026 store sales and inquiry counts using gold_spike_store, gold_spike_sales, gold_spike_inquiry, and ont_spike_g0. Always return exact store_name, SUM(revenue_jpy), and COUNT(inquiry_id)."
+}

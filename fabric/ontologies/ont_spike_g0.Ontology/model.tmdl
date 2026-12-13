@@ -1,0 +1,11 @@
+model Model
+
+ref table gold_spike_store
+ref table gold_spike_sales
+ref table gold_spike_inquiry
+
+ref entity Store
+ref entity SalesRecord
+ref entity Inquiry
+
+ref namespace default

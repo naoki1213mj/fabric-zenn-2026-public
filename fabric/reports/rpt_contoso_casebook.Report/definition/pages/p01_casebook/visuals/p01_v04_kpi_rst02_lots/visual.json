@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p01_v04_kpi_rst02_lots",
+  "position": {
+    "x": 646,
+    "y": 72,
+    "z": 500,
+    "width": 198,
+    "height": 110,
+    "tabOrder": 500
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production_lots"
+                    }
+                  },
+                  "Property": "Recall Lot Count"
+                }
+              },
+              "queryRef": "fact_production_lots.Recall Lot Count",
+              "nativeQueryRef": "Recall Lot Count",
+              "displayName": "RST-02 回収対象ロット"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'RST-02 回収対象ロット'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

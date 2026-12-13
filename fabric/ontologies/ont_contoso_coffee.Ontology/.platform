@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Ontology",
+    "displayName": "ont_contoso_coffee",
+    "description": "Axis A (A3) production Fabric IQ Ontology unifying retail, manufacturing IoT, support text links, weather residuals, and 4-source contradiction rules."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "00000000-0000-0000-0000-00000000a300"
+  }
+}

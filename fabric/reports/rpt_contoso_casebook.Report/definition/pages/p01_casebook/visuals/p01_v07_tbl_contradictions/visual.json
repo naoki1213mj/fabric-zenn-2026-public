@@ -1,0 +1,169 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p01_v07_tbl_contradictions",
+  "position": {
+    "x": 16,
+    "y": 194,
+    "z": 800,
+    "width": 618,
+    "height": 248,
+    "tabOrder": 800
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_store"
+                    }
+                  },
+                  "Property": "store_name"
+                }
+              },
+              "queryRef": "dim_store.store_name",
+              "nativeQueryRef": "store_name",
+              "displayName": "店舗名"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_store_daily_reconciliation"
+                    }
+                  },
+                  "Property": "date"
+                }
+              },
+              "queryRef": "fact_store_daily_reconciliation.date",
+              "nativeQueryRef": "date",
+              "displayName": "日付"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_store_daily_reconciliation"
+                    }
+                  },
+                  "Property": "closure_id"
+                }
+              },
+              "queryRef": "fact_store_daily_reconciliation.closure_id",
+              "nativeQueryRef": "closure_id",
+              "displayName": "休業ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_store_daily_reconciliation"
+                    }
+                  },
+                  "Property": "evidence_status"
+                }
+              },
+              "queryRef": "fact_store_daily_reconciliation.evidence_status",
+              "nativeQueryRef": "evidence_status",
+              "displayName": "証拠状態"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_store_daily_reconciliation"
+                    }
+                  },
+                  "Property": "post_close_order_count"
+                }
+              },
+              "queryRef": "fact_store_daily_reconciliation.post_close_order_count",
+              "nativeQueryRef": "post_close_order_count",
+              "displayName": "閉店後注文"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_store_daily_reconciliation"
+                    }
+                  },
+                  "Property": "evening_energy_kwh"
+                }
+              },
+              "queryRef": "fact_store_daily_reconciliation.evening_energy_kwh",
+              "nativeQueryRef": "evening_energy_kwh",
+              "displayName": "夕方電力kWh"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_store_daily_reconciliation"
+                    }
+                  },
+                  "Property": "late_shift_count"
+                }
+              },
+              "queryRef": "fact_store_daily_reconciliation.late_shift_count",
+              "nativeQueryRef": "late_shift_count",
+              "displayName": "遅番人数"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_store_daily_reconciliation"
+                  }
+                },
+                "Property": "post_close_order_count"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'4系統矛盾 店舗日一覧（CL0040含む・16時超注文降順）'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

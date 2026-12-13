@@ -1,0 +1,78 @@
+/// Weather-, weekday-, and holiday-by-location-adjusted store daily sales residual.
+entity WeatherSalesResidual
+	lineageTag: 00c22143-82dd-58d4-8585-06bb57cf94cf
+	backingTable: fact_weather_sales_residual
+	keyProperty: store_sales_date_id
+
+	property store_sales_date_id
+		dataType: string
+		lineageTag: 54827521-c263-5965-b975-2f070516e9eb
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.store_sales_date_id
+
+	property store_id
+		dataType: string
+		lineageTag: 1cf9bd51-6ef6-512f-86aa-721d1d263a9f
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.store_id
+
+	property sales_date
+		dataType: string
+		lineageTag: aa248eb8-246e-576a-8aed-f8cf442f4f4a
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.sales_date
+
+	property operating_status
+		dataType: string
+		lineageTag: a0194db2-ed5d-5fef-b69d-7a1f7c898028
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.operating_status
+
+	property actual_sales_jpy
+		dataType: int64
+		lineageTag: 93b371e5-0afc-573c-b79a-31337765e70f
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.actual_sales_jpy
+
+	property predicted_sales_jpy
+		dataType: double
+		lineageTag: 2367b1c5-5e7d-5d1e-b7fc-fd550c873947
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.predicted_sales_jpy
+
+	property residual_jpy
+		dataType: double
+		lineageTag: e4091596-0d55-560a-82cd-e8ef6320ee4b
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.residual_jpy
+
+	property residual_z
+		dataType: double
+		lineageTag: 9410b02b-ba0d-55d8-bff8-dec7e329c8bd
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.residual_z
+
+	property precipitation_mm
+		dataType: double
+		lineageTag: 2cd5b109-ef1b-5d93-8992-1d0e7c208b6f
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.precipitation_mm
+
+	property temp_max_c
+		dataType: double
+		lineageTag: ede35512-7558-53c5-b918-597b1481d61f
+
+		backingConfiguration
+			valueColumn: fact_weather_sales_residual.temp_max_c
+
+	synonym 天気補正売上残差
+	synonym 売上残差

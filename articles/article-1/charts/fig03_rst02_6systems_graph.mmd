@@ -1,0 +1,16 @@
+flowchart LR
+  S1["① 製造 IoT センサー (RST-02)<br/>排気温度 219.0→231.1℃ (最大 240.4℃)<br/>警報 245℃ 未達で不発"]
+  S2["② 製造ロット (7/8〜7/21)<br/>51 ロット・12,444 個 回収対象<br/>Agtron 規格外 40 件も全 51 件 QC 合格"]
+  S3["③ CMMS 保全履歴 (WO-2026-0072)<br/>7/21 熱電対交換 (停止 240 分・¥128,000)<br/>翌日 219.01℃ へ復帰"]
+  S4["④ 問い合わせ (text_entity_link)<br/>構造化 63 → 確定 93 件 (+30)<br/>部分候補 9 件 / CSAT 2.61"]
+  S5["⑤ 7/25 土曜代替生産 (BEMS・勤怠)<br/>RST-01 3 ロット (602 個)<br/>ガス 3.8 倍 (57.6→217.6 m³)・40 名出勤"]
+  S6["⑥ 小売・EC 返品 (orders)<br/>上期平均 23.0 件/月<br/>→ 7 月 34 件・8 月 37 件"]
+  S1 -->|過焙煎波及| S2
+  S2 -->|苦情集中| S4
+  S4 -->|苦情契機で点検| S3
+  S3 -->|7/25 代替指示| S5
+  S2 -->|自主交換・返品増| S6
+  style S1 fill:#fff7ed,stroke:#c2410c,stroke-width:2px
+  style S4 fill:#fff7ed,stroke:#c2410c,stroke-width:2px
+  style S3 fill:#eff6ff,stroke:#1d4ed8,stroke-width:2px
+  style S5 fill:#f0fdfa,stroke:#0f766e,stroke-width:2px

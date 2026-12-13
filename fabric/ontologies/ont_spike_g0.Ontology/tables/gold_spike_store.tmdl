@@ -1,0 +1,24 @@
+table gold_spike_store
+	lineageTag: 11111111-0001-4000-8000-000000000001
+
+	column store_id
+		dataType: string
+		lineageTag: 11111111-0001-4000-8000-000000000101
+		sourceColumn: store_id
+
+	column store_name
+		dataType: string
+		lineageTag: 11111111-0001-4000-8000-000000000102
+		sourceColumn: store_name
+
+	column region_name
+		dataType: string
+		lineageTag: 11111111-0001-4000-8000-000000000103
+		sourceColumn: region_name
+
+	partition gold_spike_store = entity
+		mode: directLake
+		source
+			entityName: gold_spike_store
+			schemaName: dbo
+			expressionSource: DatabaseQuery

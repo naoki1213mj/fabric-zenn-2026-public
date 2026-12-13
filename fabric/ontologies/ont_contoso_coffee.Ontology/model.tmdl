@@ -1,0 +1,32 @@
+model Model
+
+ref table dim_store
+ref table dim_product
+ref table dim_equipment
+ref table fact_pos_orders
+ref table fact_production_lots
+ref table fact_equipment_failures
+ref table fact_inquiries
+ref table text_entity_link
+ref table fact_store_daily_reconciliation
+ref table fact_weather_sales_residual
+ref table fact_daily_store_reports
+ref table fact_app_checkout_funnel
+
+ref entity Store
+ref entity Product
+ref entity Equipment
+ref entity Order
+ref entity ProductionLot
+ref entity EquipmentFailure
+ref entity Inquiry
+ref entity TextEntityLink
+ref entity StoreDailyReconciliation
+ref entity WeatherSalesResidual
+ref entity DailyStoreReport
+ref entity AppCheckoutFunnel
+
+ref namespace default
+
+ref rule OperatingHoursContradiction
+ref rule InquiryLotRecovery

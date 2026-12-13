@@ -1,0 +1,84 @@
+table dim_product
+	lineageTag: 5bfefa1d-2fe1-5c12-a5b3-569b38e1a3f1
+
+	column product_id
+		dataType: string
+		lineageTag: b3b818be-5634-59e4-ab17-7c293d4282b2
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		lineageTag: 55c74e78-d2f5-518d-affb-25240ce4e754
+		sourceColumn: product_name
+
+	column category
+		dataType: string
+		lineageTag: 1da01abd-5bbc-5c3e-b8b1-a91f8abe4ae4
+		sourceColumn: category
+
+	column subcategory
+		dataType: string
+		lineageTag: 5efd41eb-3a48-500a-aa1b-6fb82369371c
+		sourceColumn: subcategory
+
+	column size
+		dataType: string
+		lineageTag: b4173b1d-80ac-5bc8-ae37-5ea824bd061d
+		sourceColumn: size
+
+	column sales_channel
+		dataType: string
+		lineageTag: df61029f-7e8f-53b2-82d5-947ecf1d1f5a
+		sourceColumn: sales_channel
+
+	column serving_temp
+		dataType: string
+		lineageTag: dcd7e75c-c59f-512e-895c-86031faab0c6
+		sourceColumn: serving_temp
+
+	column launch_price
+		dataType: double
+		lineageTag: 0d7d0b68-7dba-55c4-b66f-ca75340d8bd5
+		sourceColumn: launch_price
+
+	column current_price
+		dataType: double
+		lineageTag: d6f3a144-70a4-575f-8fd7-8608c303eadd
+		sourceColumn: current_price
+
+	column unit_cost
+		dataType: double
+		lineageTag: 85341dd0-385a-592a-bb91-e825ad721605
+		sourceColumn: unit_cost
+
+	column tax_category
+		dataType: string
+		lineageTag: 674553d2-e14e-570e-bc88-a05179edc6f1
+		sourceColumn: tax_category
+
+	column launch_date
+		dataType: string
+		lineageTag: 45c2bb81-c032-53b5-b5b9-da226e60d906
+		sourceColumn: launch_date
+
+	column end_date
+		dataType: string
+		lineageTag: b1978c39-155b-55bd-9a38-35855cb6aa48
+		sourceColumn: end_date
+
+	column sales_season
+		dataType: string
+		lineageTag: b0537b4b-b333-5b47-ad4c-5e83578c3f45
+		sourceColumn: sales_season
+
+	column lot_managed
+		dataType: boolean
+		lineageTag: b5d3252e-f562-56d2-85fa-d8c5d4f4ef07
+		sourceColumn: lot_managed
+
+	partition dim_product = entity
+		mode: directLake
+		source
+			entityName: dim_product
+			schemaName: dbo
+			expressionSource: DatabaseQuery

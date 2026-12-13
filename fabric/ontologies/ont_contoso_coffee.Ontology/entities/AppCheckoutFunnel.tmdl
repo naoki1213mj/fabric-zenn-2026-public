@@ -1,0 +1,64 @@
+/// Daily app checkout funnel by OS family and app version tracking payment SDK timeouts.
+entity AppCheckoutFunnel
+	lineageTag: 1459f623-a49d-511a-8eb1-8bcae9be2093
+	backingTable: fact_app_checkout_funnel
+	keyProperty: funnel_key
+
+	property funnel_key
+		dataType: string
+		lineageTag: 8bb6113d-238c-5e4d-9bc4-df7b1ba2c6c7
+
+		backingConfiguration
+			valueColumn: fact_app_checkout_funnel.funnel_key
+
+	property event_date
+		dataType: string
+		lineageTag: 2563822f-c7cf-5ea8-8ce0-4362c8d64ecf
+
+		backingConfiguration
+			valueColumn: fact_app_checkout_funnel.event_date
+
+	property os_family
+		dataType: string
+		lineageTag: 790b7bf3-f292-524e-806d-89d3ad80f5c7
+
+		backingConfiguration
+			valueColumn: fact_app_checkout_funnel.os_family
+
+	property app_version
+		dataType: string
+		lineageTag: 6bdc1438-56fd-51e3-8b9a-8a7dc82c2dfb
+
+		backingConfiguration
+			valueColumn: fact_app_checkout_funnel.app_version
+
+	property payment_info_sessions
+		dataType: int64
+		lineageTag: 82290876-cdbc-5f09-9063-7d67889a34c3
+
+		backingConfiguration
+			valueColumn: fact_app_checkout_funnel.payment_info_sessions
+
+	property completed_payment_sessions
+		dataType: int64
+		lineageTag: c37d28b7-81b0-5bef-80e5-85f219d4a6ed
+
+		backingConfiguration
+			valueColumn: fact_app_checkout_funnel.completed_payment_sessions
+
+	property payment_completion_rate
+		dataType: double
+		lineageTag: f0c64302-785f-5319-800b-0a8caecdd2b1
+
+		backingConfiguration
+			valueColumn: fact_app_checkout_funnel.payment_completion_rate
+
+	property timeout_error_events
+		dataType: int64
+		lineageTag: d98b7372-d89f-52b1-8f6e-5c61f00ae6d7
+
+		backingConfiguration
+			valueColumn: fact_app_checkout_funnel.timeout_error_events
+
+	synonym アプリ決済ファネル
+	synonym 決済完了率

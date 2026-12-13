@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p01_v08_bar_app_funnel",
+  "position": {
+    "x": 646,
+    "y": 194,
+    "z": 900,
+    "width": 618,
+    "height": 248,
+    "tabOrder": 900
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_app_checkout_funnel"
+                    }
+                  },
+                  "Property": "app_version"
+                }
+              },
+              "queryRef": "fact_app_checkout_funnel.app_version",
+              "nativeQueryRef": "app_version",
+              "displayName": "アプリ版"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_app_checkout_funnel"
+                    }
+                  },
+                  "Property": "App Payment Completion Rate"
+                }
+              },
+              "queryRef": "fact_app_checkout_funnel.App Payment Completion Rate",
+              "nativeQueryRef": "App Payment Completion Rate",
+              "displayName": "決済完了率"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_app_checkout_funnel"
+                  }
+                },
+                "Property": "App Payment Completion Rate"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'アプリバージョン別 決済完了率（Android v5.4.0 障害）'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

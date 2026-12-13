@@ -1,0 +1,72 @@
+/// Customer support inquiry with CSAT score, category, and structured or recovered entity links.
+entity Inquiry
+	lineageTag: c3a28bd7-9cd3-5efb-83e4-ad724fbfbc63
+	backingTable: fact_inquiries
+	keyProperty: inquiry_id
+
+	property inquiry_id
+		dataType: string
+		lineageTag: b573bc9a-a00b-558f-b979-6995a52bd109
+
+		backingConfiguration
+			valueColumn: fact_inquiries.inquiry_id
+
+	property received_date
+		dataType: string
+		lineageTag: 6743b5a3-5dfe-58d5-8ba2-b03b4da3d352
+
+		backingConfiguration
+			valueColumn: fact_inquiries.received_date
+
+	property channel
+		dataType: string
+		lineageTag: 40423ac2-57ce-5f56-9430-fa7f41bc6fc6
+
+		backingConfiguration
+			valueColumn: fact_inquiries.channel
+
+	property order_id
+		dataType: string
+		lineageTag: 1bd96fd9-35bd-5cb1-b246-cfc30d9b501a
+
+		backingConfiguration
+			valueColumn: fact_inquiries.order_id
+
+	property product_id
+		dataType: string
+		lineageTag: 010b7a03-0bc7-5f3d-badc-e8d786b1d5f3
+
+		backingConfiguration
+			valueColumn: fact_inquiries.product_id
+
+	property store_id
+		dataType: string
+		lineageTag: d78c1b19-4954-5030-bfc9-6cdcdb683258
+
+		backingConfiguration
+			valueColumn: fact_inquiries.store_id
+
+	property category
+		dataType: string
+		lineageTag: da99b566-7477-554e-b738-4cd4a8edfd79
+
+		backingConfiguration
+			valueColumn: fact_inquiries.category
+
+	property csat_score
+		dataType: double
+		lineageTag: 169bc610-7e75-5ff8-94af-5776aabe45e6
+
+		backingConfiguration
+			valueColumn: fact_inquiries.csat_score
+
+	property lot_no
+		dataType: string
+		lineageTag: 80c57cad-4b9f-5814-a575-0b775eb71bd0
+
+		backingConfiguration
+			valueColumn: fact_inquiries.lot_no
+
+	synonym 問い合わせ
+	synonym 苦情
+	synonym CS

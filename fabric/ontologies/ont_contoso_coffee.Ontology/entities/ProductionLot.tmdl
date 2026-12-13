@@ -1,0 +1,72 @@
+/// Factory production lot with roast Agtron value, QC result, hold status, and recall target flag.
+entity ProductionLot
+	lineageTag: c58f5ac4-ce92-5ba8-952e-644e097ff647
+	backingTable: fact_production_lots
+	keyProperty: lot_id
+
+	property lot_id
+		dataType: string
+		lineageTag: 8222dadf-4078-5e5e-8239-6ed93f3fcea7
+
+		backingConfiguration
+			valueColumn: fact_production_lots.lot_id
+
+	property product_id
+		dataType: string
+		lineageTag: 9ca5804e-5397-5743-a5e1-b629d547fcbe
+
+		backingConfiguration
+			valueColumn: fact_production_lots.product_id
+
+	property production_date
+		dataType: string
+		lineageTag: 5eb33cb6-f754-53e0-94c7-5592e01006d0
+
+		backingConfiguration
+			valueColumn: fact_production_lots.production_date
+
+	property equipment_id
+		dataType: string
+		lineageTag: 69682a7f-eb5a-56db-a13f-7ed07bcb6aa7
+
+		backingConfiguration
+			valueColumn: fact_production_lots.equipment_id
+
+	property produced_qty
+		dataType: int64
+		lineageTag: a07b5951-021c-5c6c-b9af-58dc877be761
+
+		backingConfiguration
+			valueColumn: fact_production_lots.produced_qty
+
+	property qc_result
+		dataType: string
+		lineageTag: b59c4981-4765-5938-b735-4c4dc4dc80e9
+
+		backingConfiguration
+			valueColumn: fact_production_lots.qc_result
+
+	property roast_color_agtron
+		dataType: double
+		lineageTag: ee35fb81-87d6-5ded-b3cf-8a4c6773f384
+
+		backingConfiguration
+			valueColumn: fact_production_lots.roast_color_agtron
+
+	property hold_status
+		dataType: string
+		lineageTag: e56c0ae3-b293-5eba-8fe1-f53c2182dabb
+
+		backingConfiguration
+			valueColumn: fact_production_lots.hold_status
+
+	property is_recall_target
+		dataType: boolean
+		lineageTag: b9a1d5ea-9f28-55f6-9a94-ddac522d0122
+
+		backingConfiguration
+			valueColumn: fact_production_lots.is_recall_target
+
+	synonym 製造ロット
+	synonym 焙煎ロット
+	synonym 回収対象ロット

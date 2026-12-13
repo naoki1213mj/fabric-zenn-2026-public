@@ -1,0 +1,184 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p02_v09_tbl_excel_audit",
+  "position": {
+    "x": 16,
+    "y": 458,
+    "z": 1000,
+    "width": 1248,
+    "height": 248,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_daily_store_reports"
+                    }
+                  },
+                  "Property": "report_date"
+                }
+              },
+              "queryRef": "fact_daily_store_reports.report_date",
+              "nativeQueryRef": "report_date",
+              "displayName": "日報日付"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_store"
+                    }
+                  },
+                  "Property": "store_name"
+                }
+              },
+              "queryRef": "dim_store.store_name",
+              "nativeQueryRef": "store_name",
+              "displayName": "店舗名"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_daily_store_reports"
+                    }
+                  },
+                  "Property": "format_id"
+                }
+              },
+              "queryRef": "fact_daily_store_reports.format_id",
+              "nativeQueryRef": "format_id",
+              "displayName": "書式ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_daily_store_reports"
+                    }
+                  },
+                  "Property": "report_status"
+                }
+              },
+              "queryRef": "fact_daily_store_reports.report_status",
+              "nativeQueryRef": "report_status",
+              "displayName": "提出状態"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_daily_store_reports"
+                    }
+                  },
+                  "Property": "audit_status"
+                }
+              },
+              "queryRef": "fact_daily_store_reports.audit_status",
+              "nativeQueryRef": "audit_status",
+              "displayName": "監査判定"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_daily_store_reports"
+                    }
+                  },
+                  "Property": "sales_jpy_normalized"
+                }
+              },
+              "queryRef": "fact_daily_store_reports.sales_jpy_normalized",
+              "nativeQueryRef": "sales_jpy_normalized",
+              "displayName": "正規化売上"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_daily_store_reports"
+                    }
+                  },
+                  "Property": "pos_diff_jpy"
+                }
+              },
+              "queryRef": "fact_daily_store_reports.pos_diff_jpy",
+              "nativeQueryRef": "pos_diff_jpy",
+              "displayName": "POS差額"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_daily_store_reports"
+                    }
+                  },
+                  "Property": "is_revision"
+                }
+              },
+              "queryRef": "fact_daily_store_reports.is_revision",
+              "nativeQueryRef": "is_revision",
+              "displayName": "修正版"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_daily_store_reports"
+                  }
+                },
+                "Property": "audit_status"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Excel 8書式 店舗日報監査一覧（未提出・合計誤記・修正版・POS差額）'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

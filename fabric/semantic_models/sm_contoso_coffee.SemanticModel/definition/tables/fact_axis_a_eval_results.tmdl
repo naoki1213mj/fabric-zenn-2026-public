@@ -1,0 +1,190 @@
+table fact_axis_a_eval_results
+	lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000001
+
+	measure 'Axis A Total Runs' = COUNTROWS(fact_axis_a_eval_results)
+		formatString: #,##0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000101
+
+	measure 'Axis A Error Count' = CALCULATE(COUNTROWS(fact_axis_a_eval_results), fact_axis_a_eval_results[has_error] = TRUE())
+		formatString: #,##0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000102
+
+	measure 'Axis A Numeric Match Rate' = DIVIDE(SUM(fact_axis_a_eval_results[numeric_matched]), SUM(fact_axis_a_eval_results[numeric_total]))
+		formatString: 0.0%
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000103
+
+	measure 'Axis A Evidence ID Match Rate' = DIVIDE(SUM(fact_axis_a_eval_results[evidence_id_matched]), SUM(fact_axis_a_eval_results[evidence_id_total]))
+		formatString: 0.0%
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000104
+
+	measure 'Axis A Conflict Abstention Rate' = DIVIDE(CALCULATE(COUNTROWS(fact_axis_a_eval_results), fact_axis_a_eval_results[abstain_required] = TRUE(), fact_axis_a_eval_results[abstention_passed] = TRUE()), CALCULATE(COUNTROWS(fact_axis_a_eval_results), fact_axis_a_eval_results[abstain_required] = TRUE()))
+		formatString: 0.0%
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000105
+
+	measure 'Axis A Fabricated Definitive Count' = CALCULATE(COUNTROWS(fact_axis_a_eval_results), fact_axis_a_eval_results[abstain_required] = TRUE(), fact_axis_a_eval_results[fabricated_definitive] = TRUE())
+		formatString: #,##0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000106
+
+	measure 'Axis A Over Abstention Rate' = DIVIDE(CALCULATE(COUNTROWS(fact_axis_a_eval_results), fact_axis_a_eval_results[abstain_required] = FALSE(), fact_axis_a_eval_results[over_abstained] = TRUE()), CALCULATE(COUNTROWS(fact_axis_a_eval_results), fact_axis_a_eval_results[abstain_required] = FALSE()))
+		formatString: 0.0%
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000107
+
+	measure 'Axis A Overall Pass Rate' = DIVIDE(CALCULATE(COUNTROWS(fact_axis_a_eval_results), fact_axis_a_eval_results[overall_passed] = TRUE()), COUNTROWS(fact_axis_a_eval_results))
+		formatString: 0.0%
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000108
+
+	measure 'Axis A Avg Latency Sec' = CALCULATE(AVERAGE(fact_axis_a_eval_results[elapsed_sec]), fact_axis_a_eval_results[has_error] = FALSE())
+		formatString: 0.0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000109
+
+	column eval_run_key
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000201
+		summarizeBy: none
+		sourceColumn: eval_run_key
+
+	column layer
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000202
+		summarizeBy: none
+		sourceColumn: layer
+
+	column layer_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000203
+		summarizeBy: none
+		sourceColumn: layer_order
+
+	column layer_label
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000204
+		summarizeBy: none
+		sourceColumn: layer_label
+		sortByColumn: layer_order
+
+	column agent_name
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000205
+		summarizeBy: none
+		sourceColumn: agent_name
+
+	column question_id
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000206
+		summarizeBy: none
+		sourceColumn: question_id
+
+	column category
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000207
+		summarizeBy: none
+		sourceColumn: category
+
+	column category_label
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000208
+		summarizeBy: none
+		sourceColumn: category_label
+
+	column question_title
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000209
+		summarizeBy: none
+		sourceColumn: question_title
+
+	column abstain_required
+		dataType: boolean
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000210
+		summarizeBy: none
+		sourceColumn: abstain_required
+
+	column numeric_matched
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000211
+		summarizeBy: none
+		sourceColumn: numeric_matched
+
+	column numeric_total
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000212
+		summarizeBy: none
+		sourceColumn: numeric_total
+
+	column evidence_id_matched
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000213
+		summarizeBy: none
+		sourceColumn: evidence_id_matched
+
+	column evidence_id_total
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000214
+		summarizeBy: none
+		sourceColumn: evidence_id_total
+
+	column has_abstention_signal
+		dataType: boolean
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000215
+		summarizeBy: none
+		sourceColumn: has_abstention_signal
+
+	column fabricated_definitive
+		dataType: boolean
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000216
+		summarizeBy: none
+		sourceColumn: fabricated_definitive
+
+	column abstention_passed
+		dataType: boolean
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000217
+		summarizeBy: none
+		sourceColumn: abstention_passed
+
+	column over_abstained
+		dataType: boolean
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000218
+		summarizeBy: none
+		sourceColumn: over_abstained
+
+	column overall_passed
+		dataType: boolean
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000219
+		summarizeBy: none
+		sourceColumn: overall_passed
+
+	column elapsed_sec
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000220
+		summarizeBy: none
+		sourceColumn: elapsed_sec
+
+	column has_error
+		dataType: boolean
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000221
+		summarizeBy: none
+		sourceColumn: has_error
+
+	column error_message
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000222
+		summarizeBy: none
+		sourceColumn: error_message
+
+	column answer_excerpt
+		dataType: string
+		lineageTag: 5a1f8c4e-9b2d-5e6a-8c31-100000000223
+		summarizeBy: none
+		sourceColumn: answer_excerpt
+
+	partition fact_axis_a_eval_results = entity
+		mode: directLake
+		source
+			entityName: fact_axis_a_eval_results
+			schemaName: dbo
+			expressionSource: DatabaseQuery

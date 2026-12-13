@@ -1,0 +1,65 @@
+# fabric-cicd parameter replacement file (located at root of repository_directory="fabric").
+# Official spec: https://microsoft.github.io/fabric-cicd/latest/how_to/parameterization/
+# Requires feature flag: append_feature_flag("enable_environment_variable_replacement")
+# Zero real workspace/lakehouse/SQL endpoint IDs or hostnames are stored in Git.
+
+find_replace:
+  - find_value: "{{WORKSPACE_ID}}"
+    replace_value:
+      dev: "$workspace.$id"
+      prod: "$workspace.$id"
+    item_type: ["Notebook", "SemanticModel", "Ontology", "DataAgent"]
+
+  - find_value: "{{LAKEHOUSE_ID}}"
+    replace_value:
+      dev: "$ENV:FABRIC_LAKEHOUSE_ID"
+      prod: "$ENV:FABRIC_LAKEHOUSE_ID_PROD"
+    item_type: ["Notebook", "SemanticModel", "Ontology", "DataAgent"]
+
+  - find_value: "{{SQL_ENDPOINT_SERVER}}"
+    replace_value:
+      dev: "$ENV:FABRIC_SQL_ENDPOINT_SERVER"
+      prod: "$ENV:FABRIC_SQL_ENDPOINT_SERVER_PROD"
+    item_type: ["SemanticModel", "Ontology"]
+
+  - find_value: "{{SQL_ENDPOINT_ID}}"
+    replace_value:
+      dev: "$ENV:FABRIC_SQL_ENDPOINT_ID"
+      prod: "$ENV:FABRIC_SQL_ENDPOINT_ID_PROD"
+    item_type: ["SemanticModel", "Ontology"]
+
+  - find_value: "{{FOUNDRY_OPENAI_ENDPOINT}}"
+    replace_value:
+      dev: "$ENV:FOUNDRY_OPENAI_ENDPOINT"
+      prod: "$ENV:FOUNDRY_OPENAI_ENDPOINT_PROD"
+    item_type: ["Notebook"]
+
+  - find_value: "{{FOUNDRY_MODEL_MINI}}"
+    replace_value:
+      dev: "$ENV:FOUNDRY_MODEL_DEPLOYMENT_MINI"
+      prod: "$ENV:FOUNDRY_MODEL_DEPLOYMENT_MINI_PROD"
+    item_type: ["Notebook"]
+
+  - find_value: "{{FOUNDRY_MODEL_NANO}}"
+    replace_value:
+      dev: "$ENV:FOUNDRY_MODEL_DEPLOYMENT_NANO"
+      prod: "$ENV:FOUNDRY_MODEL_DEPLOYMENT_NANO_PROD"
+    item_type: ["Notebook"]
+
+  - find_value: "{{SEMANTIC_MODEL_ID}}"
+    replace_value:
+      dev: "$ENV:FABRIC_SEMANTIC_MODEL_ID"
+      prod: "$ENV:FABRIC_SEMANTIC_MODEL_ID_PROD"
+    item_type: ["DataAgent", "Report"]
+
+  - find_value: "{{ONT_SPIKE_ID}}"
+    replace_value:
+      dev: "$ENV:FABRIC_ONT_SPIKE_ID"
+      prod: "$ENV:FABRIC_ONT_SPIKE_ID_PROD"
+    item_type: ["DataAgent"]
+
+  - find_value: "{{ONT_FULL_ID}}"
+    replace_value:
+      dev: "$ENV:FABRIC_ONT_FULL_ID"
+      prod: "$ENV:FABRIC_ONT_FULL_ID_PROD"
+    item_type: ["DataAgent"]

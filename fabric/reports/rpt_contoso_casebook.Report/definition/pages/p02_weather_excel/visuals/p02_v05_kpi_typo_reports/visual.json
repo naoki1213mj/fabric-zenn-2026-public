@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p02_v05_kpi_typo_reports",
+  "position": {
+    "x": 856,
+    "y": 72,
+    "z": 600,
+    "width": 198,
+    "height": 110,
+    "tabOrder": 600
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_daily_store_reports"
+                    }
+                  },
+                  "Property": "Mismatched Daily Reports"
+                }
+              },
+              "queryRef": "fact_daily_store_reports.Mismatched Daily Reports",
+              "nativeQueryRef": "Mismatched Daily Reports",
+              "displayName": "日報 合計欄誤記"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'日報 合計欄誤記'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

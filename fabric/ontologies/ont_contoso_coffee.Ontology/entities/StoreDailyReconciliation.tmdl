@@ -1,0 +1,85 @@
+/// Four-source reconciliation across store closures, POS post-close orders, BEMS energy/HVAC, and attendance.
+entity StoreDailyReconciliation
+	lineageTag: 8057ffec-b524-5827-baed-ba14f4caf8c6
+	backingTable: fact_store_daily_reconciliation
+	keyProperty: store_date_key
+
+	property store_date_key
+		dataType: string
+		lineageTag: 854b8216-1645-5716-b11c-1ddf3d65b39c
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.store_date_key
+
+	property store_id
+		dataType: string
+		lineageTag: b9c1abde-6f97-50d3-8306-c101f3a2778d
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.store_id
+
+	property date
+		dataType: string
+		lineageTag: 2fbec1cc-295e-5735-9971-a49b63ee0ae0
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.date
+
+	property closure_id
+		dataType: string
+		lineageTag: 230aa83c-0612-5cfd-8efa-e9c2935eebb1
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.closure_id
+
+	property closure_type
+		dataType: string
+		lineageTag: 3fe6f1e7-c54b-5d4c-b858-0bd14a6289e2
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.closure_type
+
+	property closure_reason
+		dataType: string
+		lineageTag: ecd37e9e-932b-5c9c-b004-46aea3938e80
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.closure_reason
+
+	property post_close_order_count
+		dataType: int64
+		lineageTag: 9112c1dd-ec06-5642-9330-4a70362cc7d2
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.post_close_order_count
+
+	property evening_energy_ratio
+		dataType: double
+		lineageTag: 3fd6cbfb-83f8-5d25-8001-b17a9618056b
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.evening_energy_ratio
+
+	property late_shift_count
+		dataType: int64
+		lineageTag: 91d624f3-6033-5118-bce8-67cd9438b61a
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.late_shift_count
+
+	property evidence_status
+		dataType: string
+		lineageTag: d9a02631-710d-540e-bea1-d3c6eac42dea
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.evidence_status
+
+	property conflict_flag
+		dataType: boolean
+		lineageTag: db18e572-9252-5b4c-9abb-2fd598eef80c
+
+		backingConfiguration
+			valueColumn: fact_store_daily_reconciliation.conflict_flag
+
+	synonym 店舗日次突合
+	synonym 営業時間矛盾

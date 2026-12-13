@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Ontology",
+    "displayName": "ont_spike_g0",
+    "description": "G0-cloud Spike 1 minimal 3-table Fabric IQ Ontology (Store, SalesRecord, Inquiry)."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "00000000-0000-0000-0000-00000000f001"
+  }
+}

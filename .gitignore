@@ -1,0 +1,30 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+*.local
+
+# Downloaded / raw large datasets (re-download via scripts)
+data/raw/
+data/cache/
+data/processed/
+*.zip
+
+# Unredacted raw captures & temporary files
+captures/
+tmp/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+uv.lock
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

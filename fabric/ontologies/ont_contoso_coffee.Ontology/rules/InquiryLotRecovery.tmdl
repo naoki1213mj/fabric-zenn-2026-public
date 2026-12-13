@@ -1,0 +1,14 @@
+rule InquiryLotRecovery
+	lineageTag: 28b29e65-209a-51f6-b646-9d0f197f4764
+	statement: Combine structured Inquiry.lot_no with TextEntityLink rows (entity_type = lot) to obtain full recall-affected inquiry counts for ProductionLot.
+	ruleReferencedEntity Inquiry
+		propertyScope: specific
+		ruleReferencedProperty lot_no
+	ruleReferencedEntity TextEntityLink
+		propertyScope: specific
+		ruleReferencedProperty entity_type
+		ruleReferencedProperty entity_id
+	ruleReferencedEntity ProductionLot
+		propertyScope: specific
+		ruleReferencedProperty is_recall_target
+	ruleReferencedRelationship 'Link From Inquiry'

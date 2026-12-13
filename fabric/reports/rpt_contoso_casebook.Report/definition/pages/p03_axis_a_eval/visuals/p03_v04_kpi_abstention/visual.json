@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p03_v04_kpi_abstention",
+  "position": {
+    "x": 646,
+    "y": 72,
+    "z": 500,
+    "width": 198,
+    "height": 110,
+    "tabOrder": 500
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_axis_a_eval_results"
+                    }
+                  },
+                  "Property": "Axis A Conflict Abstention Rate"
+                }
+              },
+              "queryRef": "fact_axis_a_eval_results.Axis A Conflict Abstention Rate",
+              "nativeQueryRef": "Axis A Conflict Abstention Rate",
+              "displayName": "矛盾時 非捏造保留率"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'矛盾時 非捏造保留率'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,6 @@
+expression DatabaseQuery =
+		let
+		    database = Sql.Database("{{SQL_ENDPOINT_SERVER}}", "{{SQL_ENDPOINT_ID}}")
+		in
+		    database
+	lineageTag: 25ae8b5d-f1a8-5885-b5ce-ad3242ad86db

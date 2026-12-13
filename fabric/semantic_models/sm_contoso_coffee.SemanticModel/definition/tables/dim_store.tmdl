@@ -1,0 +1,114 @@
+table dim_store
+	lineageTag: 6602f092-a61a-5552-8e69-31a221f3761f
+
+	column store_id
+		dataType: string
+		lineageTag: 240551bb-86d2-55f1-8147-14c644f2c292
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column store_name
+		dataType: string
+		lineageTag: 1acd81c6-b719-5912-99b4-df63e4c17ff4
+		summarizeBy: none
+		sourceColumn: store_name
+
+	column store_type
+		dataType: string
+		lineageTag: 76ba7484-5943-5161-b48b-a188f3250903
+		summarizeBy: none
+		sourceColumn: store_type
+
+	column area_type
+		dataType: string
+		lineageTag: e11e7889-e5f4-5207-b0f4-ea1feed73109
+		summarizeBy: none
+		sourceColumn: area_type
+
+	column prefecture
+		dataType: string
+		lineageTag: 4816dc38-2652-5d9e-9aa7-51f957770328
+		summarizeBy: none
+		sourceColumn: prefecture
+
+	column city
+		dataType: string
+		lineageTag: 2a56e92d-1d1b-5372-999b-f8350ec83fd6
+		summarizeBy: none
+		sourceColumn: city
+
+	column latitude
+		dataType: double
+		lineageTag: 8a76077b-2501-58fa-b099-18c5b1c3b1ce
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		lineageTag: 39d3ce09-82c4-5133-9326-722ce49c51f2
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column open_date
+		dataType: string
+		lineageTag: c52f54f7-7991-5002-9349-1f7dd192af61
+		summarizeBy: none
+		sourceColumn: open_date
+
+	column close_date
+		dataType: string
+		lineageTag: 6549d0a0-49bb-5d25-947c-28297e35de1e
+		summarizeBy: none
+		sourceColumn: close_date
+
+	column open_time
+		dataType: string
+		lineageTag: 19c7126d-0454-59c0-9828-6a687e22b914
+		summarizeBy: none
+		sourceColumn: open_time
+
+	column close_time
+		dataType: string
+		lineageTag: 87032e0a-29ee-53a2-a207-4a2288d3f22d
+		summarizeBy: none
+		sourceColumn: close_time
+
+	column seat_count
+		dataType: int64
+		formatString: 0
+		lineageTag: df4b6729-7f9b-52eb-8ada-597f97071cf4
+		summarizeBy: none
+		sourceColumn: seat_count
+
+	column floor_area_m2
+		dataType: double
+		lineageTag: 6588db19-9589-588e-a6ce-bf19fcf7778d
+		summarizeBy: none
+		sourceColumn: floor_area_m2
+
+	column jma_station_name
+		dataType: string
+		lineageTag: 65f5d0f7-be53-5264-9df3-615ea09d5b9f
+		summarizeBy: none
+		sourceColumn: jma_station_name
+
+	column jma_prec_no
+		dataType: int64
+		formatString: 0
+		lineageTag: bd076678-21d8-5ff7-a827-c38c9379e0f6
+		summarizeBy: none
+		sourceColumn: jma_prec_no
+
+	column jma_block_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e32e8f8-99c4-588c-bc3f-43cbce1ca6c1
+		summarizeBy: none
+		sourceColumn: jma_block_no
+
+	partition dim_store = entity
+		mode: directLake
+		source
+			entityName: dim_store
+			schemaName: dbo
+			expressionSource: DatabaseQuery

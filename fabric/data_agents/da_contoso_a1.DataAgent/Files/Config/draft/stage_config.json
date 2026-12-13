@@ -1,0 +1,4 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/stageConfiguration/1.0.0/schema.json",
+  "aiInstructions": "Answer questions about Contoso Coffee using the normalized Gold dim_* and fact_* tables. For completed sales, filter fact_pos_orders WHERE is_completed = 1."
+}

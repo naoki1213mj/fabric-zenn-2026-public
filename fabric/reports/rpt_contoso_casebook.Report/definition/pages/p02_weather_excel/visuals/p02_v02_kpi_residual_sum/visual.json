@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p02_v02_kpi_residual_sum",
+  "position": {
+    "x": 226,
+    "y": 72,
+    "z": 300,
+    "width": 198,
+    "height": 110,
+    "tabOrder": 300
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_weather_sales_residual"
+                    }
+                  },
+                  "Property": "Total Weather Adjusted Residual JPY"
+                }
+              },
+              "queryRef": "fact_weather_sales_residual.Total Weather Adjusted Residual JPY",
+              "nativeQueryRef": "Total Weather Adjusted Residual JPY",
+              "displayName": "天気補正 残差合計(円)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'天気補正 残差合計(円)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

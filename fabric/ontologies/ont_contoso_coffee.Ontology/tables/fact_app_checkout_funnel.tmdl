@@ -1,0 +1,82 @@
+table fact_app_checkout_funnel
+	lineageTag: 3621f832-1ed3-5f81-a534-6bd2309c4de9
+
+	column funnel_key
+		dataType: string
+		lineageTag: ee25387a-29f8-5a9e-b447-995b9ed4ddaa
+		sourceColumn: funnel_key
+
+	column event_date
+		dataType: string
+		lineageTag: 3e05bbb5-0045-5f0e-a204-21a1d76e753e
+		sourceColumn: event_date
+
+	column os_family
+		dataType: string
+		lineageTag: 0c731349-7980-5e3d-b220-fe3958249b85
+		sourceColumn: os_family
+
+	column app_version
+		dataType: string
+		lineageTag: 0a090ea6-6c8b-5611-97d4-d02321117d12
+		sourceColumn: app_version
+
+	column payment_info_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 96ee4349-d486-548d-adbc-58e650ae12f1
+		sourceColumn: payment_info_sessions
+
+	column error_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: dcf7da10-8048-5435-a00c-a38cca0cd167
+		sourceColumn: error_sessions
+
+	column purchase_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 21d26e2b-dd05-5a2f-b965-45b934324771
+		sourceColumn: purchase_sessions
+
+	column completed_payment_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 41451567-e785-5d96-ac15-c818af83913a
+		sourceColumn: completed_payment_sessions
+
+	column payment_completion_rate
+		dataType: double
+		lineageTag: 56b4092e-ad55-5106-ab2c-cf745f8aaf61
+		sourceColumn: payment_completion_rate
+
+	column add_payment_events
+		dataType: int64
+		formatString: 0
+		lineageTag: dd484b05-27db-5910-9d4a-d47a211c27b8
+		sourceColumn: add_payment_events
+
+	column error_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f6ff7fa-97f4-5958-a2b6-cb0133e6919d
+		sourceColumn: error_events
+
+	column timeout_error_events
+		dataType: int64
+		formatString: 0
+		lineageTag: e66b6062-d3dc-537a-b2c2-acb9950755d8
+		sourceColumn: timeout_error_events
+
+	column purchase_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 69df8c56-b2c3-5783-b7f0-7b6cebb69b55
+		sourceColumn: purchase_events
+
+	partition fact_app_checkout_funnel = entity
+		mode: directLake
+		source
+			entityName: fact_app_checkout_funnel
+			schemaName: dbo
+			expressionSource: DatabaseQuery

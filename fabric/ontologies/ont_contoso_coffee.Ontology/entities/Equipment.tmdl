@@ -1,0 +1,51 @@
+/// Kumagaya factory roaster, grinder, chiller, compressor, and packaging equipment.
+entity Equipment
+	lineageTag: b1a45b1a-15b6-594d-8023-2cfadaccdc90
+	backingTable: dim_equipment
+	keyProperty: equipment_id
+
+	property equipment_id
+		dataType: string
+		lineageTag: ad0c254c-4d64-565d-8e6b-779fc43d3fa5
+
+		backingConfiguration
+			valueColumn: dim_equipment.equipment_id
+
+	property equipment_name
+		dataType: string
+		lineageTag: 6561c343-2877-5157-b3e8-9dd8170450a6
+
+		backingConfiguration
+			valueColumn: dim_equipment.equipment_name
+
+	property equipment_type
+		dataType: string
+		lineageTag: 08001930-188a-5434-94e0-1b4a86a4f257
+
+		backingConfiguration
+			valueColumn: dim_equipment.equipment_type
+
+	property line
+		dataType: string
+		lineageTag: abf1c7d4-edb0-5762-a3ea-c5c0f258462e
+
+		backingConfiguration
+			valueColumn: dim_equipment.line
+
+	property site_id
+		dataType: string
+		lineageTag: 279297a6-cbec-5220-87a1-81e0101e358c
+
+		backingConfiguration
+			valueColumn: dim_equipment.site_id
+
+	property criticality
+		dataType: string
+		lineageTag: 13b72259-ab84-5119-8330-a7e4486e9d32
+
+		backingConfiguration
+			valueColumn: dim_equipment.criticality
+
+	synonym 設備
+	synonym 焙煎機
+	synonym グラインダー

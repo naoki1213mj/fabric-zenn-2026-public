@@ -1,0 +1,39 @@
+relationship rel_ont_order_store
+	fromColumn: fact_pos_orders.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_ont_lot_product
+	fromColumn: fact_production_lots.product_id
+	toColumn: dim_product.product_id
+
+relationship rel_ont_lot_equipment
+	fromColumn: fact_production_lots.equipment_id
+	toColumn: dim_equipment.equipment_id
+
+relationship rel_ont_failure_equipment
+	fromColumn: fact_equipment_failures.equipment_id
+	toColumn: dim_equipment.equipment_id
+
+relationship rel_ont_inquiry_store
+	fromColumn: fact_inquiries.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_ont_inquiry_product
+	fromColumn: fact_inquiries.product_id
+	toColumn: dim_product.product_id
+
+relationship rel_ont_link_inquiry
+	fromColumn: text_entity_link.inquiry_id
+	toColumn: fact_inquiries.inquiry_id
+
+relationship rel_ont_recon_store
+	fromColumn: fact_store_daily_reconciliation.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_ont_residual_store
+	fromColumn: fact_weather_sales_residual.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_ont_report_store
+	fromColumn: fact_daily_store_reports.store_id
+	toColumn: dim_store.store_id

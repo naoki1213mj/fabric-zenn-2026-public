@@ -1,0 +1,64 @@
+/// Extracted link connecting free-text customer inquiries to order, lot, store, or product IDs.
+entity TextEntityLink
+	lineageTag: cff58e46-948f-521d-abdf-e74e855c3915
+	backingTable: text_entity_link
+	keyProperty: link_id
+
+	property link_id
+		dataType: string
+		lineageTag: 4257fb48-2c87-58db-900c-10c5a3bb01d0
+
+		backingConfiguration
+			valueColumn: text_entity_link.link_id
+
+	property inquiry_id
+		dataType: string
+		lineageTag: b4dbee43-8eb2-5bce-8847-ef20b0981322
+
+		backingConfiguration
+			valueColumn: text_entity_link.inquiry_id
+
+	property entity_type
+		dataType: string
+		lineageTag: 2d1e040c-2f49-56f7-a67b-ef5e191df204
+
+		backingConfiguration
+			valueColumn: text_entity_link.entity_type
+
+	property entity_id
+		dataType: string
+		lineageTag: a1bc1eb4-3aed-504c-bbd6-c5020f403266
+
+		backingConfiguration
+			valueColumn: text_entity_link.entity_id
+
+	property extraction_method
+		dataType: string
+		lineageTag: c68ca93a-40f6-5788-913c-25bd664ff005
+
+		backingConfiguration
+			valueColumn: text_entity_link.extraction_method
+
+	property match_type
+		dataType: string
+		lineageTag: d6baf4cf-02d5-5023-883c-ecace6217b1f
+
+		backingConfiguration
+			valueColumn: text_entity_link.match_type
+
+	property match_confidence
+		dataType: double
+		lineageTag: f918bcf9-3664-5276-87e8-d29cdffb1ad3
+
+		backingConfiguration
+			valueColumn: text_entity_link.match_confidence
+
+	property was_missing_in_structured
+		dataType: boolean
+		lineageTag: 2c3d00dc-0386-5682-b649-920f94987431
+
+		backingConfiguration
+			valueColumn: text_entity_link.was_missing_in_structured
+
+	synonym テキストエンティティ紐付け
+	synonym 本文抽出ID

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "p03_axis_a_eval",
+  "displayName": "軸A評価（A0〜A3×30問）",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

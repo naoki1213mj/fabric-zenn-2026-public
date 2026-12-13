@@ -1,0 +1,128 @@
+table fact_store_daily_reconciliation
+	lineageTag: 347f5bd4-b773-5397-8d9a-25b866e0c72d
+
+	column store_date_key
+		dataType: string
+		lineageTag: 5e22eafa-421d-50a3-8388-a9afa06b79e5
+		sourceColumn: store_date_key
+
+	column store_id
+		dataType: string
+		lineageTag: 3580bca2-2de9-54ae-81f1-e991414c3c4e
+		sourceColumn: store_id
+
+	column date
+		dataType: string
+		lineageTag: 7ce2da4a-aadd-5ca6-87e8-4eef389dccd1
+		sourceColumn: date
+
+	column sales_day_status
+		dataType: string
+		lineageTag: 059d65e5-6d83-5b49-b9f4-f0d719cb9380
+		sourceColumn: sales_day_status
+
+	column closure_id
+		dataType: string
+		lineageTag: a759905e-a647-5e90-ac47-294f570b1df6
+		sourceColumn: closure_id
+
+	column closure_type
+		dataType: string
+		lineageTag: 12d9c83e-d901-5cf0-a55e-48c613dbecb3
+		sourceColumn: closure_type
+
+	column closure_reason
+		dataType: string
+		lineageTag: cd73be71-e20c-54f5-8517-243d3d5a34dd
+		sourceColumn: closure_reason
+
+	column expected_close_time
+		dataType: string
+		lineageTag: f7646682-30de-5402-9288-1ade3ec1e950
+		sourceColumn: expected_close_time
+
+	column total_completed_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 29b1392b-fb00-5a5d-9413-0ee93ed2ad38
+		sourceColumn: total_completed_orders
+
+	column post_close_order_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 806129f5-a185-5eb1-bfb6-0e55baa878cf
+		sourceColumn: post_close_order_count
+
+	column last_order_time
+		dataType: string
+		lineageTag: c3b138c6-422f-563d-9e5e-cab6075fd161
+		sourceColumn: last_order_time
+
+	column last_post_close_order_id
+		dataType: string
+		lineageTag: c8637f22-5d76-596a-be54-80e3a3d5cb74
+		sourceColumn: last_post_close_order_id
+
+	column evening_energy_kwh
+		dataType: double
+		lineageTag: 3c478fba-a37c-55bc-89b6-98496a52b471
+		sourceColumn: evening_energy_kwh
+
+	column evening_energy_ratio
+		dataType: double
+		lineageTag: d4016c5f-2aad-5b12-8a4a-752e0370fe8b
+		sourceColumn: evening_energy_ratio
+
+	column first_hvac_stop_time
+		dataType: string
+		lineageTag: 704c7228-3fcf-5ceb-a925-7a8c584731f9
+		sourceColumn: first_hvac_stop_time
+
+	column attendance_staff_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 390250ff-3c8d-5846-97e0-a32f28d80fef
+		sourceColumn: attendance_staff_count
+
+	column late_shift_count
+		dataType: int64
+		formatString: 0
+		lineageTag: f1fda5f4-2dfc-5da3-8a7e-827531d40f40
+		sourceColumn: late_shift_count
+
+	column closure_signal
+		dataType: string
+		lineageTag: cf97896a-b93d-5edc-a09f-c9f31ac426ec
+		sourceColumn: closure_signal
+
+	column facility_signal
+		dataType: string
+		lineageTag: a1e358bd-589b-538d-80ff-3fa61a24c842
+		sourceColumn: facility_signal
+
+	column pos_signal
+		dataType: string
+		lineageTag: 160de24e-ac64-5ee0-8438-7cf254c6066f
+		sourceColumn: pos_signal
+
+	column attendance_signal
+		dataType: string
+		lineageTag: 33b51743-009f-5295-af2c-194900d8fcac
+		sourceColumn: attendance_signal
+
+	column evidence_status
+		dataType: string
+		lineageTag: 2789b435-1a14-5651-9c55-d52edece4c19
+		sourceColumn: evidence_status
+
+	column conflict_flag
+		dataType: boolean
+		lineageTag: 33c443ac-83d3-5762-9c7e-5c7446fdebe3
+		sourceColumn: conflict_flag
+
+	partition fact_store_daily_reconciliation = entity
+		mode: directLake
+		source
+			entityName: fact_store_daily_reconciliation
+			schemaName: dbo
+			expressionSource: DatabaseQuery

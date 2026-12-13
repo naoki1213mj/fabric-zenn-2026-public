@@ -1,0 +1,36 @@
+/// Daily aggregated retail store sales record (2026-09).
+entity SalesRecord
+	lineageTag: 22222222-0002-4000-8000-000000000002
+	backingTable: gold_spike_sales
+	keyProperty: sale_id
+
+	property sale_id
+		dataType: string
+		lineageTag: 22222222-0002-4000-8000-000000000201
+
+		backingConfiguration
+			valueColumn: gold_spike_sales.sale_id
+
+	property store_id
+		dataType: string
+		lineageTag: 22222222-0002-4000-8000-000000000202
+
+		backingConfiguration
+			valueColumn: gold_spike_sales.store_id
+
+	property sale_date
+		dataType: dateTime
+		lineageTag: 22222222-0002-4000-8000-000000000203
+
+		backingConfiguration
+			valueColumn: gold_spike_sales.sale_date
+
+	property revenue_jpy
+		dataType: double
+		lineageTag: 22222222-0002-4000-8000-000000000204
+
+		backingConfiguration
+			valueColumn: gold_spike_sales.revenue_jpy
+
+	synonym 売上
+	synonym 日次売上
