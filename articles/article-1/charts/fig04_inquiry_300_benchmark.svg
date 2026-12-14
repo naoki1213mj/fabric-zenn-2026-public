@@ -30,9 +30,9 @@
   <rect x="36" y="102" width="1128" height="38" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
   <text x="48" y="126" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">手法（評価構成）</text>
   <rect x="326" y="115" width="12" height="12" rx="2" fill="#1d4ed8"/>
-  <text x="344" y="126" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">主要 4 ID</text>
-  <rect x="428" y="115" width="12" height="12" rx="2" fill="#0d9488"/>
-  <text x="446" y="126" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">全 5 種 F1</text>
+  <text x="344" y="126" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">主要 4 ID F1</text>
+  <rect x="448" y="115" width="12" height="12" rx="2" fill="#0d9488"/>
+  <text x="466" y="126" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">全 5 種 F1</text>
   <text x="614" y="126" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">未分類 50 件正答率</text>
   <text x="804" y="126" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">層 6 偽陽性（30 件）</text>
   <text x="976" y="126" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">全 9,523 件換算費用</text>
@@ -173,5 +173,5 @@
   <text x="52" y="918" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f766e">実測サマリー（プロンプトキャッシュ 96.4%・エラー 0 件・store=false）</text>
   <text x="52" y="939" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">Tier 1 hybrid(luna) は全 5 種 F1 0.9910・$0.91、Fabric 内実行の AI Functions(luna) も F1 0.9800・$1.05（組み込み gpt-5-mini は F1 0.9613）。</text>
   <line x1="36" y1="968" x2="1164" y2="968" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="36" y="990" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="12" fill="#64748b">出典：Contoso Coffee v1.0.0（6層 300件ゴールド正解）× Microsoft Foundry 実測（単純標本換算；母集団層重み付けでは terra $5.83 / luna $0.86）。</text>
+  <text x="36" y="990" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="12" fill="#64748b">出典：Contoso Coffee v1.0.0（6層 300件）× Microsoft Foundry 実測（層重み換算 terra $5.83 / luna $0.86・非キャッシュ時 luna 約$2.62・組込分類込約121 CU-h・容量/書込み別）</text>
 </svg>

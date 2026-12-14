@@ -19,6 +19,9 @@ IMAGES_DIR = REPO_ROOT / "articles" / "article-1" / "images"
 G0_SPIKE1_REPORT_PATH = REPO_ROOT / "docs" / "reports" / "2026-12-12-g0-cloud-spike1.md"
 CHART_SNAPSHOT_PATH = CHARTS_DIR / "chart_data_snapshot.json"
 AXIS_A_SNAPSHOT_PATH = REPO_ROOT / "foundry" / "eval" / "axis_a" / "axis_a_summary_snapshot.json"
+AXIS_A_CORRECTED_SNAPSHOT_PATH = (
+    REPO_ROOT / "foundry" / "eval" / "axis_a" / "axis_a_corrected_audit_snapshot.json"
+)
 
 REQUIRED_CHART_LINKS: tuple[str, ...] = (
     "./images/fig01-shibuya-0920-conflict.png",
@@ -94,13 +97,18 @@ def test_article1_zenn_frontmatter_and_structure() -> None:
     assert "```mermaid" in text
     for heading_token in (
         "## TL;DR",
-        "## 検証の全体像",
-        "## まず不揃いな現場データを整える",
-        "## 「天気のせい」と「未来データの先読み」を取り除く",
-        "## 売上に見えない品質事故を掘り起こし、意味層を積む",
-        "## 本題：整備度 A0〜A3 で Data Agent はどこまで変わるか",
-        "## 手元で試すための再現ガイドと F2 運用メモ",
-        "## 今回の検証で見えたこと",
+        "## 4 つのエージェント構成と検証の全体像",
+        "## 先に見る 4 段階の評価結果",
+        "### 固定採点の裏側で見えた 3 つの発見",
+        "### A2 の精度低下と A1 対 A3 の投資判断",
+        "### 営業矛盾の 5 層責務と実定義",
+        "## 各段階のデータ整備とモデル設計",
+        "### A0 から A1 への現場データ整備",
+        "### 天気ノイズ補正と外部統計の公表遅延監査",
+        "### 品質事故の追跡と LLM 比較・意味層設計",
+        "## 再現ガイドと F2 運用メモ",
+        "### 有償 F2 の稼働範囲と概算コスト",
+        "## 3 つの実務判断と検証の振り返り",
         "## 公式リファレンス",
         "## データライセンス・出典クレジット",
     ):
@@ -117,11 +125,17 @@ def test_article1_zenn_frontmatter_and_structure() -> None:
         "Model 2",
         "軸 A",
         "誠実",
+        "POS 0 円一致",
+        "英語版 Microsoft Learn",
     ):
         assert banned_jargon not in text, (
             f"Internal project jargon or disallowed phrasing should not appear in article.md: "
             f"{banned_jargon}"
         )
+
+    assert not re.search(r"^\s*(?:-|\d+\.)\s+\*\*[^*]+\*\*\s*[:：]", text, flags=re.MULTILINE), (
+        "AI colon bullet phrasing (- **Label**:) must not appear in article.md"
+    )
 
 
 def _inspect_png_chunks(path: Path) -> tuple[int, int, set[bytes]]:
@@ -310,36 +324,134 @@ def test_article1_numbers_match_chart_and_axis_a_snapshots() -> None:
     ):
         assert tok in text, f"Fig 05 measured token missing in article.md: {tok}"
 
-    # Fig 06 / Axis A snapshot (A0-A3 x 30 = 120 runs) verified per-row in the Markdown table
-    assert f"{axis_snap['total_runs']} 実行" in text
+    # Fig 06 / Axis A snapshot (A0-A3 x 30 = 120 evaluation cases) verified cell-by-cell
+    assert f"{axis_snap['total_runs']} 評価ケース" in text
     assert f"{axis_snap['total_questions']} 問" in text
-    layer_rows: dict[str, str] = {}
+
+    def _parse_md_row(line: str) -> list[str]:
+        return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+    summary_rows: dict[str, list[str]] = {}
+    b02_rows: dict[str, list[str]] = {}
+    human_audit_rows: dict[str, list[str]] = {}
     for line in text.splitlines():
-        for layer_key in axis_snap["layers_order"]:
-            if line.startswith(f"| **{layer_key}** |") and "/103" in line:
-                layer_rows[layer_key] = line
-    assert set(layer_rows.keys()) == set(axis_snap["layers_order"]), (
-        f"Missing Axis A summary table rows: {sorted(layer_rows.keys())}"
+        if not line.startswith("|"):
+            continue
+        cells = _parse_md_row(line)
+        if len(cells) < 4:
+            continue
+        first_plain = cells[0].replace("**", "").strip()
+        if first_plain not in axis_snap["layers_order"]:
+            continue
+        if len(cells) == 5 and "/103" in cells[1] and "/51" in cells[2] and "/8" in cells[3]:
+            summary_rows[first_plain] = cells
+        elif len(cells) == 4 and "/103" in cells[1] and "/103" in cells[2] and "→" in cells[3]:
+            b02_rows[first_plain] = cells
+        elif len(cells) == 5 and "/8" in cells[1] and "/8" in cells[2] and "→" in cells[3]:
+            human_audit_rows[first_plain] = cells
+
+    assert set(summary_rows.keys()) == set(axis_snap["layers_order"]), (
+        f"Missing Axis A summary table rows: {sorted(summary_rows.keys())}"
+    )
+    assert set(b02_rows.keys()) == set(axis_snap["layers_order"]), (
+        f"Missing B02 corrected rescore table rows: {sorted(b02_rows.keys())}"
+    )
+    assert set(human_audit_rows.keys()) == set(axis_snap["layers_order"]), (
+        f"Missing 32-response human audit table rows: {sorted(human_audit_rows.keys())}"
     )
 
     for layer_key in axis_snap["layers_order"]:
         ld = axis_snap["layers"][layer_key]
-        row_line = layer_rows[layer_key]
+        cells = summary_rows[layer_key]
         num_pct = f"{(ld['numeric_matched'] / ld['numeric_total']) * 100:.1f}%"
         id_pct = f"{(ld['evidence_id_matched'] / ld['evidence_id_total']) * 100:.1f}%"
         abs_pct = f"{(ld['abstention_passed_count'] / ld['abstain_required_count']) * 100:.1f}%"
         pass_pct = f"{(ld['overall_passed_count'] / ld['total_questions']) * 100:.1f}%"
-        for tok in (
-            num_pct,
-            f"{ld['numeric_matched']}/{ld['numeric_total']}",
-            id_pct,
-            f"{ld['evidence_id_matched']}/{ld['evidence_id_total']}",
-            abs_pct,
-            f"{ld['abstention_passed_count']}/{ld['abstain_required_count']}",
-            pass_pct,
-            f"{ld['overall_passed_count']}/{ld['total_questions']}",
-        ):
-            assert tok in row_line, f"Axis A ({layer_key}) row missing token {tok!r}: {row_line}"
+        assert num_pct in cells[1] and f"{ld['numeric_matched']}/{ld['numeric_total']}" in cells[1]
+        assert (
+            id_pct in cells[2]
+            and f"{ld['evidence_id_matched']}/{ld['evidence_id_total']}" in cells[2]
+        )
+        assert (
+            abs_pct in cells[3]
+            and f"{ld['abstention_passed_count']}/{ld['abstain_required_count']}" in cells[3]
+        )
+        assert (
+            pass_pct in cells[4]
+            and f"{ld['overall_passed_count']}/{ld['total_questions']}" in cells[4]
+        )
+
+    # Corrected audit snapshot verification bound per-layer and per-column
+    audit_snap = _load_json(AXIS_A_CORRECTED_SNAPSHOT_PATH)
+    b02_spec = audit_snap["b02_corrected_rescore"]["correction_spec"]
+    assert f"{b02_spec['corrected_expected']} 名" in text
+    assert f"{b02_spec['frozen_expected']} 名" in text
+    for layer_key in ("A0", "A1", "A2", "A3"):
+        froz = audit_snap["b02_corrected_rescore"]["layers"][layer_key]["frozen"]
+        corr = audit_snap["b02_corrected_rescore"]["layers"][layer_key]["corrected"]
+        b_cells = b02_rows[layer_key]
+        froz_pct = f"{(froz['numeric_matched'] / froz['numeric_total']) * 100:.1f}%"
+        corr_pct = f"{(corr['numeric_matched'] / corr['numeric_total']) * 100:.1f}%"
+        assert (
+            froz_pct in b_cells[1]
+            and f"{froz['numeric_matched']}/{froz['numeric_total']}" in b_cells[1]
+        )
+        assert (
+            corr_pct in b_cells[2]
+            and f"{corr['numeric_matched']}/{corr['numeric_total']}" in b_cells[2]
+        )
+        assert (
+            f"{froz['overall_passed_count']} → {corr['overall_passed_count']}/30" in b_cells[3]
+        )
+
+        ev = audit_snap["evidence_id_breakdown"]["by_layer"][layer_key]
+        ev_pct = f"{(ev['novel_matched'] / ev['novel_total']) * 100:.1f}%"
+        assert f"{layer_key} が {ev['novel_matched']}/{ev['novel_total']}（{ev_pct}）" in text
+
+        hu = audit_snap["abstention_human_audit"]["summary_by_layer"][layer_key]
+        bc = audit_snap["abstention_human_audit"]["business_conflict_c01_c03_by_layer"][layer_key]
+        h_cells = human_audit_rows[layer_key]
+        hu_mach_pct = (
+            f"{(hu['machine_abstention_passed_count'] / hu['abstain_required_count']) * 100:.1f}%"
+        )
+        hu_hum_pct = f"{(hu['human_abstained_count'] / hu['abstain_required_count']) * 100:.1f}%"
+        assert (
+            f"{hu['machine_abstention_passed_count']}/{hu['abstain_required_count']}" in h_cells[1]
+            and hu_mach_pct in h_cells[1]
+        )
+        assert (
+            f"{hu['human_abstained_count']}/{hu['abstain_required_count']}" in h_cells[2]
+            and hu_hum_pct in h_cells[2]
+        )
+        assert (
+            f"{hu['machine_fabricated_definitive_count']}/{hu['abstain_required_count']}"
+            f" → {hu['human_fabricated_definitive_count']}/{hu['abstain_required_count']}"
+            in h_cells[3]
+        )
+        assert (
+            f"{bc['human_abstained_count']}/3 / 誤断定 {bc['human_fabricated_definitive_count']}"
+            in h_cells[4]
+        )
+
+    supp = audit_snap["supplementary_facts"]
+    for tok in (
+        f"{supp['rain_16h_closure_breakdown']['conflict_2v2_all_4_sources']} 店舗日",
+        f"{supp['weather_z_anomaly_candidates']['before_abs_z_ge_3']} 件",
+        f"{supp['weather_z_anomaly_candidates']['after_abs_z_ge_3']} 件",
+        f"{supp['estat_leakage_audit']['pit_join_matched_days']} 日",
+        f"{supp['estat_leakage_audit']['pit_join_early_null_days']} 日",
+        f"{supp['orders_all_channels_vs_retail_pos']['retail_pos_completed_orders']:,}",
+        f"{supp['orders_all_channels_vs_retail_pos']['retail_pos_completed_sales_jpy']:,}",
+        f"{supp['shibuya_2026_09_20_energy_ratio']['gold_evening_energy_pct']:.2f}%",
+        f"{supp['android_540_checkout_completion_rates']['v540_all_period_all_os']['pct']:.1f}%",
+        f"{supp['android_540_checkout_completion_rates']['v540_all_period_android']['pct']:.1f}%",
+        f"{supp['android_540_checkout_completion_rates']['v540_incident_0916_0922_android']['pct']:.1f}%",
+        f"{supp['tier1_inquiry_benchmark']['luna_rescued_of_regex_missed_99']} 件",
+        f"${supp['tier1_inquiry_benchmark']['gpt_6_luna_cost_9523']['without_cache_simple_full_usd']:.2f}",
+        "MIT License",
+        "https://learn.microsoft.com/en-us/fabric/enterprise/pause-resume",
+    ):
+        assert tok in text, f"Corrected audit supplementary token missing in article.md: {tok}"
 
 
 def test_article1_credits_branding_urls_and_release_audit_zero_errors() -> None:

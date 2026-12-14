@@ -20,6 +20,7 @@ from scripts.charts.generate_article1_charts import (
     build_ai_functions_benchmark_rows,
     extract_live_chart_data,
     generate_all_charts,
+    render_fig01_shibuya_conflict,
     render_fig04_benchmark,
     render_fig06_axis_a_eval,
     resolve_jma_cache_dir,
@@ -124,19 +125,27 @@ def test_every_chart_number_matches_measured_snapshot() -> None:
     # Fig 01: 2026-09-20 S03 CL0040
     f1_svg = (DEFAULT_OUTPUT_DIR / "fig01_shibuya_0920_conflict.svg").read_text(encoding="utf-8")
     d1 = snap["fig01"]
+    assert d1["store_regular_open_time"] == "08:00"
+    assert d1["all_period_rain16_conflict_2v2_days"] == 23
+    assert d1["all_period_rain16_missing_bems_att_pos_days"] == 6
+    assert d1["all_period_rain16_no_pos_att_days"] == 3
+    assert d1["gold_median_energy_ratio_pct"] == pytest.approx(18.96)
     for token in (
         d1["date"],
         d1["store_id"],
         d1["closure_id"],
+        f"通常開店{d1['store_regular_open_time']}",
         f"{d1['tokyo_precip_mm']:.1f}",
         d1["hvac_stop_log_id"],
         d1["hvac_stop_time"],
         f"{d1['energy_17_21_kwh']:.2f}",
         f"{d1['energy_ratio_pct']:.1f}%",
+        f"{d1['gold_median_energy_ratio_pct']:.2f}%",
         d1["last_order_id"],
         d1["last_order_time"],
         f"{d1['all_period_rain16_store_days']} 店舗日",
         f"{d1['all_period_rain16_conflict_days']} 店舗日",
+        f"{d1['all_period_rain16_conflict_2v2_days']} 店舗日",
         f"{d1['all_period_rain16_after_orders']} 件",
     ):
         assert token in f1_svg, f"fig01 missing measured token: {token}"
@@ -150,7 +159,13 @@ def test_every_chart_number_matches_measured_snapshot() -> None:
     # Fig 02: Weather residual improvement & contrast cases
     f2_svg = (DEFAULT_OUTPUT_DIR / "fig02_weather_residual_effect.svg").read_text(encoding="utf-8")
     d2 = snap["fig02"]
+    assert d2["robust_z_ge3_baseline"] == 119
+    assert d2["robust_z_ge3_full"] == 157
+    assert d2["robust_z_ge3_new"] == 70
     assert f"{d2['n_open_store_days']:,}" in f2_svg
+    assert f"{d2['robust_z_ge3_baseline']}→{d2['robust_z_ge3_full']}" in f2_svg
+    assert f"新規 {d2['robust_z_ge3_new']} 件" in f2_svg
+    assert "1.4826×MAD" in f2_svg
     for st in d2["model_stages"]:
         assert f"{st['nested_cv_r2']:.4f}" in f2_svg
         assert f"{st['forward_r2']:.4f}" in f2_svg
@@ -167,6 +182,12 @@ def test_every_chart_number_matches_measured_snapshot() -> None:
     f3_svg = (DEFAULT_OUTPUT_DIR / "fig03_rst02_6systems_graph.svg").read_text(encoding="utf-8")
     f3_mmd = (DEFAULT_OUTPUT_DIR / "fig03_rst02_6systems_graph.mmd").read_text(encoding="utf-8")
     d3 = snap["fig03"]
+    assert d3["backup_staff"] == 38
+    assert d3["backup_attendance_rows"] == 40
+    assert d3["backup_paid_leave_rows"] == 2
+    assert d3["recall_agtron_missing"] == 11
+    assert 'stroke-dasharray="6,4"' in f3_svg
+    assert "S2 -.->|同時期の返品増（推測）| S6" in f3_mmd
     for token in (
         f"{d3['temp_before_c']:.1f}",
         f"{d3['temp_peak_mean_c']:.1f}",
@@ -196,8 +217,13 @@ def test_every_chart_number_matches_measured_snapshot() -> None:
     # Fig 04: 300-item inquiry benchmark (Tier 0 + Tier 1 + Fabric AI Functions 3 configs)
     f4_svg = (DEFAULT_OUTPUT_DIR / "fig04_inquiry_300_benchmark.svg").read_text(encoding="utf-8")
     d4 = snap["fig04"]
+    assert d4["luna_uncached_9523_usd"] == pytest.approx(2.62)
+    assert d4["builtin_total_with_classify_cuh"] == 121
     assert f"{d4['n_gold_records']} 件" in f4_svg
     assert f"{d4['total_corpus_inquiries']:,}" in f4_svg
+    assert "主要 4 ID F1" in f4_svg
+    assert f"${d4['luna_uncached_9523_usd']:.2f}" in f4_svg
+    assert f"{d4['builtin_total_with_classify_cuh']} CU-h" in f4_svg
     method_ids = {r["method_id"] for r in d4["rows"]}
     for required_ai in (
         "ai_func_builtin_gpt5_mini",
@@ -220,6 +246,10 @@ def test_every_chart_number_matches_measured_snapshot() -> None:
     # Fig 05: e-Stat PIT lag
     f5_svg = (DEFAULT_OUTPUT_DIR / "fig05_estat_pit_leak.svg").read_text(encoding="utf-8")
     d5 = snap["fig05"]
+    assert d5["prev_month_leak_days"] == 1004
+    assert d5["prev_month_eval_days"] == 1004
+    assert d5["pit_joined_days"] == 968
+    assert d5["pit_initial_null_days"] == 67
     ex = d5["example_2025_02"]
     for token in (
         f"{d5['min_lag_days']}〜{d5['max_lag_days']} 日",
@@ -227,6 +257,9 @@ def test_every_chart_number_matches_measured_snapshot() -> None:
         f"{d5['total_days']:,} 日",
         f"{d5['naive_leak_days']:,} 日",
         f"{d5['naive_leak_rate_pct']:.1f}%",
+        f"{d5['prev_month_leak_days']:,}/{d5['prev_month_eval_days']:,}",
+        f"{d5['pit_joined_days']:,} 日",
+        f"{d5['pit_initial_null_days']} 日",
         f"{d5['pit_leak_days']} 日",
         d5["example_as_of"],
         ex["published_at"],
@@ -237,6 +270,28 @@ def test_every_chart_number_matches_measured_snapshot() -> None:
     # Fig 06: Axis A (A0-A3 x 30 = 120 runs) evaluation comparison
     f6_svg = (DEFAULT_OUTPUT_DIR / "fig06_axis_a_eval_results.svg").read_text(encoding="utf-8")
     d6 = snap["fig06"]
+    assert d6["b02_corrected"]["active_staff"] == 38
+    assert d6["b02_corrected"]["layers"]["A3"]["numeric_matched"] == 85
+    assert d6["b02_corrected"]["layers"]["A3"]["overall_passed_count"] == 11
+    for tok in (
+        "82.5%",
+        "11/30",
+        "55.3%",
+        "正常中央値",
+        "32 項目",
+        "47 項目",
+        "留保 8 問",
+        "人手監査 A3 留保 7/8",
+    ):
+        assert tok in f6_svg, f"fig06 SVG missing token: {tok}"
+    assert "各 10 問" not in f6_svg
+
+    # XML-escaping check for store_regular_open_time in fig01 SVG
+    d1_special = copy.deepcopy(d1)
+    d1_special["store_regular_open_time"] = "08:00 & <09:00>"
+    f1_escaped = render_fig01_shibuya_conflict(d1_special)
+    _parse_svg(f1_escaped)
+    assert "08:00 &amp; &lt;09:00&gt;" in f1_escaped
     assert f"{d6['total_questions']} 問" in f6_svg
     assert f"{d6['total_runs']} 実行" in f6_svg
     assert len(d6["layers"]) == 4

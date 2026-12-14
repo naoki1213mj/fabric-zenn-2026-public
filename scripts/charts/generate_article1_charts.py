@@ -33,13 +33,21 @@ from typing import Any
 
 import pandas as pd
 
-from scripts.contoso.explore import run_exploration
+from scripts.contoso.explore import run_exploration, summarize_active_attendance_day
 from scripts.contoso.weather import DEFAULT_JMA_CACHE_DIR
-from scripts.external.estat_loader import audit_estat_leakage, build_kakei_release_schedule_df
+from scripts.external.estat_loader import (
+    ESTAT_KAKEI_RELEASE_SCHEDULE,
+    audit_estat_leakage,
+    build_kakei_release_schedule_df,
+)
 from scripts.nlp.run_tier1_benchmark import (
     DEFAULT_SUMMARY_OUT,
     resolve_data_root,
     resolve_git_main_root,
+)
+from scripts.pipeline.calendar_pos import (
+    build_dim_store_date,
+    build_store_daily_reconciliation,
 )
 from scripts.pipeline.weather_residual import (
     DEFAULT_RESIDUAL_PARQUET,
@@ -49,9 +57,13 @@ from scripts.pipeline.weather_residual import (
 
 DEFAULT_OUTPUT_DIR = Path("articles/article-1/charts")
 DEFAULT_SNAPSHOT_NAME = "chart_data_snapshot.json"
+DEFAULT_RECONCILIATION_PARQUET = Path("data/processed/gold/fact_store_daily_reconciliation.parquet")
 DEFAULT_AI_FUNCTIONS_SCORED = Path("data/processed/gold/ai_functions_eval_scored.json")
 DEFAULT_AI_FUNCTIONS_SUMMARY = Path("data/processed/gold/ai_functions_benchmark_summary.json")
 DEFAULT_AXIS_A_SNAPSHOT = Path("foundry/eval/axis_a/axis_a_summary_snapshot.json")
+DEFAULT_AXIS_A_CORRECTED_SNAPSHOT = Path(
+    "foundry/eval/axis_a/axis_a_corrected_audit_snapshot.json"
+)
 
 # Typography & high-contrast editorial palette (readable on both light and dark Zenn modes)
 FONT_SANS = "'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif"
@@ -429,10 +441,12 @@ def extract_live_chart_data(
     exploration_json: Path = Path("data/processed/exploration_summary.json"),
     g1_summary_json: Path = DEFAULT_SUMMARY_JSON,
     residual_parquet: Path = DEFAULT_RESIDUAL_PARQUET,
+    reconciliation_parquet: Path = DEFAULT_RECONCILIATION_PARQUET,
     tier1_summary_json: Path = DEFAULT_SUMMARY_OUT,
     ai_functions_scored_json: Path = DEFAULT_AI_FUNCTIONS_SCORED,
     ai_functions_summary_json: Path = DEFAULT_AI_FUNCTIONS_SUMMARY,
     axis_a_snapshot_json: Path = DEFAULT_AXIS_A_SNAPSHOT,
+    axis_a_corrected_snapshot_json: Path = DEFAULT_AXIS_A_CORRECTED_SNAPSHOT,
     extra_benchmark_rows: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Extract all verified figures directly from Contoso raw data, G1 outputs, and eval JSONs."""
@@ -441,10 +455,12 @@ def extract_live_chart_data(
     exp_path = resolve_processed_file(exploration_json)
     g1_path = resolve_processed_file(g1_summary_json)
     res_path = resolve_processed_file(residual_parquet)
+    rec_path = resolve_processed_file(reconciliation_parquet)
     tier1_path = resolve_processed_file(tier1_summary_json)
     aifunc_scored_path = resolve_processed_file(ai_functions_scored_json)
     aifunc_summary_path = resolve_processed_file(ai_functions_summary_json)
     axis_a_path = resolve_processed_file(axis_a_snapshot_json)
+    axis_a_corr_path = resolve_processed_file(axis_a_corrected_snapshot_json)
 
     if exp_path.is_file():
         exp = json.loads(exp_path.read_text(encoding="utf-8"))
@@ -462,6 +478,9 @@ def extract_live_chart_data(
         )
 
     # --- Fig 01: 2026-09-20 S03 CL0040 ---
+    stores = pd.read_csv(root / "01_retail_ec/stores.csv")
+    store_regular_open_time = str(stores.loc[stores["store_id"] == "S03", "open_time"].iloc[0])
+
     orders_2026 = pd.read_csv(root / "01_retail_ec/orders/orders_2026.csv", low_memory=False)
     s03_orders = orders_2026[
         (orders_2026["store_id"] == "S03")
@@ -499,7 +518,7 @@ def extract_live_chart_data(
         if "09:00" <= str(r["timestamp"])[11:16] <= "22:00"
     ]
 
-    att = pd.read_csv(root / "04_hr_attendance/attendance.csv")
+    att = pd.read_csv(root / "04_hr_attendance/attendance.csv", low_memory=False)
     s03_att = att[
         (att["site_id"] == "S03") & (att["work_date"] == "2026-09-20")
     ].sort_values("clock_out")
@@ -514,8 +533,54 @@ def extract_live_chart_data(
         for _, r in s03_att.iterrows()
         if str(r["clock_out"])[11:16] >= "18:00"
     ]
+
+    if rec_path.is_file():
+        rec_df = pd.read_parquet(rec_path)
+    else:
+        calendar_df = pd.read_csv(root / "00_common/calendar.csv")
+        closures_df = pd.read_csv(root / "01_retail_ec/store_closures.csv")
+        all_orders = pd.concat(
+            [
+                pd.read_csv(p, low_memory=False)
+                for p in sorted((root / "01_retail_ec/orders").glob("*.csv"))
+            ],
+            ignore_index=True,
+        )
+        all_energy = pd.concat(
+            [
+                pd.read_csv(p)
+                for p in sorted((root / "05_facility_energy/energy_usage_30min").glob("*.csv"))
+            ],
+            ignore_index=True,
+        )
+        dim_df = build_dim_store_date(stores, calendar_df, all_orders, closures_df)
+        rec_df = build_store_daily_reconciliation(
+            dim_df, all_orders, closures_df, all_energy, hvac, att
+        )
+
+    r16_df = rec_df[
+        rec_df["closure_reason"].fillna("").astype(str).str.contains("大雨")
+        & rec_df["expected_close_time"].fillna("").astype(str).str.startswith("16:00")
+    ]
+    r16_store_days = int(len(r16_df))
+    r16_post_close = r16_df["post_close_order_count"].fillna(0)
+    r16_conflict_days = int((r16_post_close > 0).sum())
+    r16_after_orders = int(r16_post_close.sum())
+    r16_conflict_2v2_days = int((r16_df["evidence_status"] == "conflict_2v2").sum())
+    r16_missing_bems_att_pos_days = int(
+        (
+            (r16_df["facility_signal"] == "missing")
+            & (r16_df["attendance_signal"] == "missing")
+            & (r16_df["pos_signal"] == "open")
+        ).sum()
+    )
+    r16_no_pos_att_days = int(
+        ((r16_df["pos_signal"] == "closed") & (r16_df["attendance_signal"] == "open")).sum()
+    )
+    s03_rec_row = rec_df[(rec_df["store_id"] == "S03") & (rec_df["date"] == "2026-09-20")].iloc[0]
+    gold_median_energy_ratio_pct = round(float(s03_rec_row["evening_energy_ratio"]) * 100.0, 2)
+
     cl0040_known = exp["known_observations"]["cl0040_2026_09_20_s03"]
-    rain16_all = exp["known_observations"]["rain_16h_all_period"]
     tokyo_rain_mm = float(
         exp["jma_weather_checks"]["S03_CL0040_rain_16h"]["observation"]["precipitation_mm"]
     )
@@ -526,6 +591,7 @@ def extract_live_chart_data(
         "date": "2026-09-20",
         "store_id": "S03",
         "store_name": "渋谷店",
+        "store_regular_open_time": store_regular_open_time,
         "closure_id": "CL0040",
         "closure_hour": "16:00",
         "tokyo_precip_mm": tokyo_rain_mm,
@@ -534,31 +600,44 @@ def extract_live_chart_data(
         "energy_17_21_kwh": round(e_17_21, 2),
         "normal_sunday_17_21_kwh": round(e_sun_avg, 2),
         "energy_ratio_pct": round((e_17_21 / e_sun_avg) * 100.0, 1),
+        "gold_median_energy_ratio_pct": gold_median_energy_ratio_pct,
         "energy_series": energy_series,
         "pos_events": pos_events,
         "after_16h_pos_count": sum(1 for p in pos_events if p["after_16h"]),
         "last_order_id": pos_events[-1]["order_id"],
         "last_order_time": pos_events[-1]["time"],
         "late_shifts": late_shifts,
-        "all_period_rain16_store_days": int(rain16_all["store_days"]),
-        "all_period_rain16_conflict_days": int(rain16_all["store_days_with_after_16h_orders"]),
-        "all_period_rain16_after_orders": int(rain16_all["total_after_16h_orders"]),
+        "all_period_rain16_store_days": r16_store_days,
+        "all_period_rain16_conflict_days": r16_conflict_days,
+        "all_period_rain16_conflict_2v2_days": r16_conflict_2v2_days,
+        "all_period_rain16_missing_bems_att_pos_days": r16_missing_bems_att_pos_days,
+        "all_period_rain16_no_pos_att_days": r16_no_pos_att_days,
+        "all_period_rain16_after_orders": r16_after_orders,
     }
 
     # --- Fig 02: Weather residual improvement & contrast vs RST-02 ---
     models = g1["model_metrics"]["models"]
     contrast_by_id = {c["case_id"]: c for c in g1["anomaly_summary"]["contrast_cases"]}
-    rst_open = res_df[
-        (res_df["operating_status"] == "open")
-        & (res_df["sales_date"].between("2026-07-08", "2026-07-25"))
-    ]
+    open_res = res_df[res_df["operating_status"] == "open"]
+    robust_z_ge3_baseline = int((open_res["baseline_residual_z"].abs() >= 3.0).sum())
+    robust_z_ge3_full = int((open_res["residual_z"].abs() >= 3.0).sum())
+    robust_z_ge3_new = int(
+        (
+            (open_res["baseline_residual_z"].abs() < 3.0)
+            & (open_res["residual_z"].abs() >= 3.0)
+        ).sum()
+    )
+    rst_open = open_res[open_res["sales_date"].between("2026-07-08", "2026-07-25")]
     pm020 = res_df[
         (res_df["store_id"] == "S12") & (res_df["sales_date"].between("2025-12-15", "2025-12-28"))
     ]
     fig02_data = {
-        "n_open_store_days": int((res_df["operating_status"] == "open").sum()),
+        "n_open_store_days": int(len(open_res)),
         "n_jma_stations_total": 14,
         "n_jma_stations_retail": 12,
+        "robust_z_ge3_baseline": robust_z_ge3_baseline,
+        "robust_z_ge3_full": robust_z_ge3_full,
+        "robust_z_ge3_new": robust_z_ge3_new,
         "model_stages": [
             {
                 "id": "baseline_no_weather",
@@ -613,7 +692,7 @@ def extract_live_chart_data(
             {
                 "id": "rain_kyoto_2024_11_02",
                 "label": "京都四条店 2024-11-02",
-                "tag": "大雨 71.5mm（偽陽性解消）",
+                "tag": "大雨 71.5mm（平常帯へ縮小）",
                 "kind": "false_positive",
                 "base_z": round(
                     float(contrast_by_id["rain_kyoto_2024_11_02"]["baseline_residual_z"]), 2
@@ -624,7 +703,7 @@ def extract_live_chart_data(
             {
                 "id": "rain_shibuya_2024_11_02",
                 "label": "渋谷店 2024-11-02",
-                "tag": "大雨 33.5mm（偽陽性縮小）",
+                "tag": "大雨 33.5mm（異常度を縮小）",
                 "kind": "false_positive",
                 "base_z": round(
                     float(contrast_by_id["rain_shibuya_2024_11_02"]["baseline_residual_z"]), 2
@@ -692,6 +771,11 @@ def extract_live_chart_data(
         float(rst["backup_2026_07_25_f01_gas_m3"]) / float(rst["normal_sat_2026_07_18_f01_gas_m3"]),
         1,
     )
+    f01_0725_att = att[(att["site_id"] == "F01") & (att["work_date"] == "2026-07-25")]
+    f01_0725_staff_summary = summarize_active_attendance_day(f01_0725_att)
+    lots_df = pd.read_csv(root / "02_manufacturing_iot/production_lots.csv")
+    recall_lots_df = lots_df[lots_df["hold_status"] == "回収・交換対象"]
+    recall_agtron_missing = int(recall_lots_df["roast_color_agtron"].isna().sum())
     fig03_data = {
         "work_order_id": str(rst["work_order_id"]),
         "temp_before_c": float(rst["temp_mean_2026_07_07"]),
@@ -702,6 +786,7 @@ def extract_live_chart_data(
         "recall_lot_count": int(rst["recall_lot_count"]),
         "recall_produced_qty": int(rst["recall_produced_qty"]),
         "recall_agtron_oos": int(rst["recall_agtron_out_of_spec"]),
+        "recall_agtron_missing": recall_agtron_missing,
         "recall_qc_pass": int(rst["recall_qc_pass_count"]),
         "downtime_minutes": int(rst["downtime_minutes"]),
         "repair_cost_jpy": int(rst["repair_cost_jpy"]),
@@ -719,7 +804,9 @@ def extract_live_chart_data(
         "backup_gas_ratio": gas_ratio,
         "backup_elec_kwh": float(rst["backup_2026_07_25_f01_elec_kwh"]),
         "normal_sat_elec_kwh": float(rst["normal_sat_2026_07_18_f01_elec_kwh"]),
-        "backup_staff": int(rst["backup_2026_07_25_f01_staff"]),
+        "backup_staff": int(f01_0725_staff_summary["active_staff"]),
+        "backup_attendance_rows": int(f01_0725_staff_summary["attendance_rows"]),
+        "backup_paid_leave_rows": int(f01_0725_staff_summary["paid_leave_rows"]),
         "qa_overtime_hours": float(rst["qa_dept_d108_july_max_overtime_hours"]),
         "returns_h1_avg": float(rst["returns_2026_h1_monthly_avg"]),
         "returns_jul": int(rst["returns_2026_07"]),
@@ -766,12 +853,41 @@ def extract_live_chart_data(
         else None
     )
     total_llm_errors = sum(int(r.get("error_count", 0)) for r in benchmark_rows)
+    total_corpus = int(tier1["total_corpus_inquiries"])
+    luna_tel = tier1["methods"].get("gpt-6-luna", {}).get("telemetry", {})
+    luna_uncached_9523_usd: float | None = None
+    if luna_tel.get("input_tokens") is not None and luna_tel.get("output_tokens") is not None:
+        luna_n = max(1, int(luna_tel.get("n_scored", tier1["n_gold_records"])))
+        luna_uncached_sample = (
+            float(luna_tel["input_tokens"]) * 0.10 + float(luna_tel["output_tokens"]) * 0.50
+        ) / 1_000_000.0
+        luna_uncached_9523_usd = round(luna_uncached_sample * (total_corpus / luna_n), 2)
+
+    builtin_total_with_classify_cuh: int | None = None
+    if aifunc_summary_path.is_file():
+        ai_sum = json.loads(aifunc_summary_path.read_text(encoding="utf-8"))
+        for run_meta in ai_sum.get("runs", []):
+            if str(run_meta.get("run_name")) == "builtin_gpt5_mini":
+                gen_m = re.findall(
+                    r"CU-h=([0-9.]+)", str(run_meta.get("generate_response_stats_tail", ""))
+                )
+                cls_cus = _parse_token_k(str(run_meta.get("classify_stats_tail", "")), "CU-s")
+                if gen_m and cls_cus is not None:
+                    n_ai = max(1, int(run_meta.get("rows", 300)))
+                    total_cuh_sample = float(gen_m[-1]) + (cls_cus / 3600.0)
+                    builtin_total_with_classify_cuh = round(
+                        total_cuh_sample * (total_corpus / n_ai)
+                    )
+                break
+
     fig04_data = {
         "n_gold_records": int(tier1["n_gold_records"]),
-        "total_corpus_inquiries": int(tier1["total_corpus_inquiries"]),
+        "total_corpus_inquiries": total_corpus,
         "llm_cache_hit_rate": avg_cache,
         "llm_error_count": total_llm_errors,
         "store_flag": bool(tier1.get("store_flag", False)),
+        "luna_uncached_9523_usd": luna_uncached_9523_usd,
+        "builtin_total_with_classify_cuh": builtin_total_with_classify_cuh,
         "rows": benchmark_rows,
     }
 
@@ -779,11 +895,24 @@ def extract_live_chart_data(
     sched = build_kakei_release_schedule_df()
     cal_dates = pd.date_range("2024-01-01", "2026-10-31").strftime("%Y-%m-%d").tolist()
     audit = audit_estat_leakage(cal_dates)
+    prev_month_eval_days = 0
+    prev_month_leak_days = 0
+    for d_str in cal_dates:
+        prev_ym = (pd.Timestamp(d_str).to_period("M") - 1).strftime("%Y-%m")
+        pub = ESTAT_KAKEI_RELEASE_SCHEDULE.get(prev_ym)
+        if pub is not None:
+            prev_month_eval_days += 1
+            if pub > d_str:
+                prev_month_leak_days += 1
     ex_rows = sched[sched["obs_year_month"].isin(["2025-01", "2025-02", "2025-03"])]
     fig05_data = {
         "total_days": int(audit["total_days"]),
         "naive_leak_days": int(audit["naive_same_month_leak_days"]),
         "naive_leak_rate_pct": round(float(audit["naive_same_month_leak_rate"]) * 100.0, 1),
+        "prev_month_leak_days": prev_month_leak_days,
+        "prev_month_eval_days": prev_month_eval_days,
+        "pit_joined_days": int(audit["pit_matched_days"]),
+        "pit_initial_null_days": int(audit["pit_unmatched_early_days"]),
         "pit_leak_days": int(audit["pit_leak_days"]),
         "min_lag_days": int(audit["min_publication_lag_days"]),
         "median_lag_days": float(audit["median_publication_lag_days"]),
@@ -812,12 +941,20 @@ def extract_live_chart_data(
 
     if axis_a_path.is_file():
         axis_a_raw = json.loads(axis_a_path.read_text(encoding="utf-8"))
-        out_snap["fig06"] = build_fig06_axis_a_data(axis_a_raw)
+        axis_a_corr = (
+            json.loads(axis_a_corr_path.read_text(encoding="utf-8"))
+            if axis_a_corr_path.is_file()
+            else None
+        )
+        out_snap["fig06"] = build_fig06_axis_a_data(axis_a_raw, axis_a_corr)
 
     return out_snap
 
 
-def build_fig06_axis_a_data(axis_a_snapshot: dict[str, Any]) -> dict[str, Any]:
+def build_fig06_axis_a_data(
+    axis_a_snapshot: dict[str, Any],
+    axis_a_corrected_snapshot: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Extract compact fig06 chart payload from `axis_a_summary_snapshot.json`."""
     layers_list: list[dict[str, Any]] = []
     for layer_id in axis_a_snapshot["layers_order"]:
@@ -827,6 +964,10 @@ def build_fig06_axis_a_data(axis_a_snapshot: dict[str, Any]) -> dict[str, Any]:
             cats[cat_key] = {
                 "category_label": str(cat_obj["category_label"]),
                 "total_questions": int(cat_obj["total_questions"]),
+                "numeric_matched": int(cat_obj["numeric_matched"]),
+                "numeric_total": int(cat_obj["numeric_total"]),
+                "abstain_required_count": int(cat_obj["abstain_required_count"]),
+                "abstention_passed_count": int(cat_obj["abstention_passed_count"]),
                 "numeric_match_rate": round(float(cat_obj["numeric_match_rate"]), 4),
                 "evidence_id_match_rate": round(float(cat_obj["evidence_id_match_rate"]), 4),
                 "contradiction_abstention_rate": (
@@ -870,7 +1011,7 @@ def build_fig06_axis_a_data(axis_a_snapshot: dict[str, Any]) -> dict[str, Any]:
                 "by_category": cats,
             }
         )
-    return {
+    payload: dict[str, Any] = {
         "total_questions": int(axis_a_snapshot["total_questions"]),
         "total_runs": int(axis_a_snapshot["total_runs"]),
         "capacity_sku_used": str(
@@ -881,6 +1022,38 @@ def build_fig06_axis_a_data(axis_a_snapshot: dict[str, Any]) -> dict[str, Any]:
         ),
         "layers": layers_list,
     }
+    if axis_a_corrected_snapshot is not None:
+        b02_rescore = axis_a_corrected_snapshot.get("b02_corrected_rescore", {})
+        spec = b02_rescore.get("correction_spec", {})
+        b02_layers: dict[str, Any] = {}
+        for layer_id in axis_a_snapshot["layers_order"]:
+            corr_l = b02_rescore.get("layers", {}).get(layer_id, {}).get("corrected", {})
+            if corr_l:
+                b02_layers[layer_id] = {
+                    "numeric_matched": int(corr_l["numeric_matched"]),
+                    "numeric_total": int(corr_l["numeric_total"]),
+                    "numeric_match_rate": round(float(corr_l["numeric_match_rate"]), 4),
+                    "overall_passed_count": int(corr_l["overall_passed_count"]),
+                    "overall_pass_rate": round(float(corr_l["overall_pass_rate"]), 4),
+                }
+        payload["b02_corrected"] = {
+            "active_staff": int(spec.get("f01_2026_07_25_active_staff", 38)),
+            "layers": b02_layers,
+        }
+        a3_human = (
+            axis_a_corrected_snapshot.get("abstention_human_audit", {})
+            .get("summary_by_layer", {})
+            .get("A3", {})
+        )
+        if a3_human:
+            payload["human_audit_a3"] = {
+                "abstain_required_count": int(a3_human["abstain_required_count"]),
+                "human_abstained_count": int(a3_human["human_abstained_count"]),
+                "human_fabricated_definitive_count": int(
+                    a3_human["human_fabricated_definitive_count"]
+                ),
+            }
+    return payload
 
 
 def render_fig01_shibuya_conflict(data: dict[str, Any]) -> str:
@@ -1003,7 +1176,7 @@ def render_fig01_shibuya_conflict(data: dict[str, Any]) -> str:
     )
     out.append(
         f'  <text x="50" y="390" font-family="{FONT_SANS}" font-size="13" font-weight="700" '
-        f'fill="{PALETTE["blue"]}">（平常日曜比 {data["energy_ratio_pct"]:.1f}%）</text>'
+        f'fill="{PALETTE["blue"]}">（同月日曜平均比 {data["energy_ratio_pct"]:.1f}%）</text>'
     )
 
     # Group B: Operating side (tracks 3 & 4) y=444..692
@@ -1048,10 +1221,13 @@ def render_fig01_shibuya_conflict(data: dict[str, Any]) -> str:
         f'  <rect x="{axis_x0}" y="212" width="{x_16 - axis_x0:.1f}" height="48" rx="6" '
         f'fill="{PALETTE["surface_alt"]}" stroke="{PALETTE["rule"]}" stroke-width="1.5"/>'
     )
+    reg_open = data.get("store_regular_open_time")
+    open_suffix = f"・通常開店{reg_open}" if reg_open else ""
+    bar_label = f"表示範囲内の閉店前（09:00〜16:00{open_suffix}）"
     out.append(
         f'  <text x="{(axis_x0 + x_16) / 2:.1f}" y="241" font-family="{FONT_SANS}" '
         f'font-size="14" font-weight="600" fill="{PALETTE["ink"]}" text-anchor="middle">'
-        "通常営業時間帯（09:00〜16:00）</text>"
+        f"{_esc(bar_label)}</text>"
     )
     out.append(
         f'  <rect x="{x_16:.1f}" y="212" width="{axis_x1 - x_16:.1f}" height="48" rx="6" '
@@ -1224,11 +1400,13 @@ def render_fig01_shibuya_conflict(data: dict[str, Any]) -> str:
         f'  <text x="52" y="732" font-family="{FONT_SANS}" font-size="14" font-weight="700" '
         f'fill="{PALETTE["coral"]}">結論（データ単体では判別不能・AI に原因を捏造させない）</text>'
     )
+    c2v2 = data.get("all_period_rain16_conflict_2v2_days", 23)
+    gold_ratio = float(data.get("gold_median_energy_ratio_pct", 18.96))
     takeaway = (
-        f"全期間「大雨 16 時閉店」{data['all_period_rain16_store_days']} 店舗日中 "
-        f"{data['all_period_rain16_conflict_days']} 店舗日で 16 時超レシート計 "
-        f"{data['all_period_rain16_after_orders']} 件が存在。"
-        "多系統突合で矛盾フラグを付与して保留する。"
+        f"大雨 16 時閉店 {data['all_period_rain16_store_days']} 店舗日中 "
+        f"{data['all_period_rain16_conflict_days']} 店舗日で閉店後 POS（計 "
+        f"{data['all_period_rain16_after_orders']} 件）、うち 4 系統 2 対 2 対立は "
+        f"{c2v2} 店舗日。多系統突合で矛盾フラグを付与して保留する。"
     )
     out.append(
         f'  <text x="52" y="754" font-family="{FONT_SANS}" font-size="14" '
@@ -1237,8 +1415,9 @@ def render_fig01_shibuya_conflict(data: dict[str, Any]) -> str:
 
     out.extend(
         _svg_footer(
-            "出典：Contoso Coffee ダミーデータ v1.0.0（CC BY 4.0）／"
-            "気象庁「過去の気象データ検索」（東京 2026-09-20 実測）",
+            "出典：Contoso Coffee v1.0.0（CC BY 4.0）／気象庁（東京 2026-09-20）。"
+            f"電力比 {data['energy_ratio_pct']:.1f}% は同月他日曜平均比"
+            f"［Gold通常営業日中央値比 {gold_ratio:.2f}%］",
             w,
             h,
         )
@@ -1268,7 +1447,7 @@ def render_fig02_weather_residual(data: dict[str, Any]) -> str:
         title=title,
         desc=(
             "左パネルに売上予測モデルのNested CVおよび前方時系列検証のR2・RMSE改善、"
-            "右パネルに大雨・祝日対照ケースでの偽陽性縮小とRST-02回収期間のPOS残差不可視を示す2パネル図。"
+            "右パネルに大雨・祝日対照ケースでの残差縮小とRST-02回収期間のPOS残差不可視を示す2パネル図。"
         ),
     )
     out.extend(_svg_header(title, subtitle, w, accent_color=PALETTE["blue"]))
@@ -1365,7 +1544,7 @@ def render_fig02_weather_residual(data: dict[str, Any]) -> str:
     )
     out.append(
         f'  <text x="{lp_x + 30}" y="{lp_y + lp_h - 30}" font-family="{FONT_SANS}" font-size="14" '
-        f'fill="{PALETTE["ink"]}">雨天偽陽性 36 店舗日・祝日偽陽性 7 店舗日が沈静化</text>'
+        f'fill="{PALETTE["ink"]}">雨天 36 店舗日・祝日 7 店舗日が閾値下回り</text>'
     )
 
     # === Right Panel: Contrast z-score shift (x=520..1164, y=108..656) ===
@@ -1504,10 +1683,14 @@ def render_fig02_weather_residual(data: dict[str, Any]) -> str:
             f'fill="{note_col}" text-anchor="end">{_esc(c["note"])}</text>'
         )
 
+    z_base = int(data.get("robust_z_ge3_baseline", 119))
+    z_full = int(data.get("robust_z_ge3_full", 157))
+    z_new = int(data.get("robust_z_ge3_new", 70))
     rst_foot = (
-        "出典：Contoso Coffee v1.0.0 × 気象庁 14 観測所日別実測値（2024-01〜2026-10）。"
-        f"RST-02 回収期間（2026-07-08〜25）の平均残差は "
-        f"+¥{rst_case['mean_residual_jpy']:,}（{rst_case['full_z']:+.2f}σ）。"
+        f"|z|>=3 異常候補は {z_base}→{z_full} 件（新規 {z_new} 件）。"
+        "残差は店舗別ロバスト z-score（1.4826×MAD）。"
+        f"RST-02 回収期間平均残差 +¥{rst_case['mean_residual_jpy']:,}"
+        f"（{rst_case['full_z']:+.2f}σ）。"
     )
     out.extend(_svg_footer(rst_foot, w, h))
     out.append("</svg>")
@@ -1532,8 +1715,8 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
         height=h,
         title=title,
         desc=(
-            "焙煎機RST-02の熱電対劣化による過焙煎が、IoT温度ドリフトから製造51ロット、"
-            "問い合わせ確定93件、CMMS修理WO-2026-0072、土曜代替生産、返品増加へと波及する6系統因果グラフ。"
+            "焙煎機RST-02の熱電対劣化による過焙煎について、IoT温度ドリフトから製造51ロット、"
+            "問い合わせ確定93件、CMMS修理WO-2026-0072、土曜代替生産と同時期の返品増加を並置する6系統図。"
         ),
     )
     out.extend(_svg_header(title, subtitle, w, accent_color=PALETTE["coral"]))
@@ -1553,10 +1736,11 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
         f'  <line x1="{c1 + bw}" y1="{y_r1}" x2="{c2 - 2}" y2="{y_r1}" '
         f'stroke="{PALETTE["coral"]}" stroke-width="2.5" marker-end="url(#{slug}-arrow-coral)"/>'
     )
-    # Edge B: [2] 製造ロット -> [6] 返品
+    # Edge B: [2] 製造ロット -> [6] 返品 (dashed: concurrent company-wide increase, inferred)
     out.append(
         f'  <line x1="{c2 + bw}" y1="{y_r1}" x2="{c3 - 2}" y2="{y_r1}" '
-        f'stroke="{PALETTE["muted"]}" stroke-width="2.5" marker-end="url(#{slug}-arrow-muted)"/>'
+        f'stroke="{PALETTE["muted"]}" stroke-width="2.5" stroke-dasharray="6,4" '
+        f'marker-end="url(#{slug}-arrow-muted)"/>'
     )
     # Edge C: [2] 製造ロット -> [4] 問い合わせ (clean orthogonal elbow in 84px gutter)
     p2_x = c2 + 120
@@ -1594,6 +1778,20 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
     # Edge F: [1] IoT -> [3] CMMS (subtle dashed feedback: repair restores 219.01℃ — omit crossing!)
     # Instead show the 219.01℃ recovery cleanly inside Node [3] so zero arrows cross!
 
+    agtron_missing = data.get("recall_agtron_missing")
+    agtron_line = (
+        f"Agtron 規格外 {data['recall_agtron_oos']} 件・欠測 {int(agtron_missing)} 件を含む"
+        if agtron_missing is not None
+        else f"Agtron 規格外 {data['recall_agtron_oos']} 件を含む"
+    )
+    att_rows = data.get("backup_attendance_rows")
+    paid_leave = data.get("backup_paid_leave_rows")
+    staff_line = (
+        f"実出勤 {data['backup_staff']} 名（勤怠{int(att_rows)}行・有給{int(paid_leave)}）"
+        if (att_rows is not None and paid_leave is not None)
+        else f"実出勤 {data['backup_staff']} 名"
+    )
+
     nodes = [
         {
             "x": c1,
@@ -1619,8 +1817,8 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
                     f"回収・交換対象：{data['recall_lot_count']} ロット・"
                     f"{data['recall_produced_qty']:,} 個"
                 ),
-                f"Agtron 規格外 {data['recall_agtron_oos']} ロットも",
-                f"全 {data['recall_qc_pass']} ロットが QC「合格」すり抜け",
+                agtron_line,
+                f"全 {data['recall_qc_pass']} ロットが QC「合格」",
             ],
             "bg": PALETTE["surface"],
             "border": PALETTE["ink"],
@@ -1630,11 +1828,11 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
             "x": c3,
             "y": r1,
             "tag": "SYSTEM 6 / POS・EC",
-            "title": "⑥ 小売・EC 返品増加",
+            "title": "⑥ 小売・EC 返品（同時期の全社増）",
             "lines": [
                 f"2026 上期平均：{data['returns_h1_avg']:.1f} 件 / 月",
                 f"→ 2026-07：{data['returns_jul']} 件（+48%）",
-                f"→ 2026-08：{data['returns_aug']} 件（+61%）へ波及",
+                f"→ 2026-08：{data['returns_aug']} 件（+61%）［関連推測］",
             ],
             "bg": PALETTE["surface"],
             "border": PALETTE["muted"],
@@ -1655,8 +1853,8 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
                     f"部分表記候補 {data['inquiries_partial_candidates']} 件）"
                 ),
                 (
-                    f"7 月品質系 CSAT {data['july_quality_csat']:.2f}"
-                    f"（平常 {data['overall_csat']:.2f}）"
+                    f"7月品質関連平均 CSAT {data['july_quality_csat']:.2f}"
+                    f"（全期間 {data['overall_csat']:.2f}）"
                 ),
             ],
             "bg": PALETTE["coral_bg"],
@@ -1688,7 +1886,7 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
                     f"都市ガス {data['backup_gas_ratio']:.1f} 倍"
                     f"（{data['normal_sat_gas_m3']:.1f}→{data['backup_gas_m3']:.1f} m³）"
                 ),
-                f"通常 0 人の土曜に工場 {data['backup_staff']} 名が出勤",
+                staff_line,
             ],
             "bg": PALETTE["teal_bg"],
             "border": PALETTE["teal"],
@@ -1742,7 +1940,7 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
         f'fill="{PALETTE["ink"]}">{_esc(take_h)}</text>'
     )
     take_b = (
-        f"付随影響：品質保証部（D108）の 7 月最大残業が {data['qa_overtime_hours']:.1f} 時間"
+        f"付随影響：品質保証部（D108）の 7 月個人最大残業が {data['qa_overtime_hours']:.1f} 時間"
         "（36 協定 45 時間超過）。Ontology / Graph による横断接続で全貌を初可視化。"
     )
     out.append(
@@ -1766,10 +1964,16 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
         f"(最大 {data['temp_peak_max_c']:.1f}℃)<br/>"
         f'警報 {data["alarm_threshold_c"]:.0f}℃ 未達で不発"]'
     )
+    mmd_agtron = (
+        f"Agtron 規格外 {data['recall_agtron_oos']} 件・欠測 {int(agtron_missing)} 件含め"
+        if agtron_missing is not None
+        else f"Agtron 規格外 {data['recall_agtron_oos']} 件含め"
+    )
     mmd_s2 = (
         f'  S2["② 製造ロット (7/8〜7/21)<br/>'
-        f"{data['recall_lot_count']} ロット・{data['recall_produced_qty']:,} 個 回収対象<br/>"
-        f'Agtron 規格外 {data["recall_agtron_oos"]} 件も全 {data["recall_qc_pass"]} 件 QC 合格"]'
+        f"回収・交換対象 {data['recall_lot_count']} ロット"
+        f"（{data['recall_produced_qty']:,} 個）<br/>"
+        f'{mmd_agtron}全 {data["recall_qc_pass"]} 件 QC 合格"]'
     )
     mmd_s3 = (
         f'  S3["③ CMMS 保全履歴 ({data["work_order_id"]})<br/>'
@@ -1780,18 +1984,18 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
         f'  S4["④ 問い合わせ (text_entity_link)<br/>'
         f"構造化 {data['inquiries_structured']} → 確定 {data['inquiries_confirmed_total']} 件 "
         f"(+{data['inquiries_recovered_full']})<br/>"
-        f"部分候補 {data['inquiries_partial_candidates']} 件 / "
-        f'CSAT {data["july_quality_csat"]:.2f}"]'
+        f"候補 {data['inquiries_partial_candidates']} 件 / "
+        f'7月品質平均 CSAT {data["july_quality_csat"]:.2f}"]'
     )
     mmd_s5 = (
         f'  S5["⑤ 7/25 土曜代替生産 (BEMS・勤怠)<br/>'
         f"RST-01 {data['backup_lots']} ロット ({data['backup_qty']} 個)<br/>"
         f"ガス {data['backup_gas_ratio']:.1f} 倍 "
         f"({data['normal_sat_gas_m3']:.1f}→{data['backup_gas_m3']:.1f} m³)・"
-        f'{data["backup_staff"]} 名出勤"]'
+        f'実出勤 {data["backup_staff"]} 名"]'
     )
     mmd_s6 = (
-        f'  S6["⑥ 小売・EC 返品 (orders)<br/>'
+        f'  S6["⑥ 小売・EC 返品 (orders・全社)<br/>'
         f"上期平均 {data['returns_h1_avg']:.1f} 件/月<br/>"
         f'→ 7 月 {data["returns_jul"]} 件・8 月 {data["returns_aug"]} 件"]'
     )
@@ -1805,11 +2009,11 @@ def render_fig03_rst02_graph(data: dict[str, Any]) -> tuple[str, str]:
                 mmd_s4,
                 mmd_s5,
                 mmd_s6,
-                "  S1 -->|過焙煎波及| S2",
+                "  S1 -->|温度上昇のまま製造| S2",
                 "  S2 -->|苦情集中| S4",
                 "  S4 -->|苦情契機で点検| S3",
                 "  S3 -->|7/25 代替指示| S5",
-                "  S2 -->|自主交換・返品増| S6",
+                "  S2 -.->|同時期の返品増（推測）| S6",
                 "  style S1 fill:#fff7ed,stroke:#c2410c,stroke-width:2px",
                 "  style S4 fill:#fff7ed,stroke:#c2410c,stroke-width:2px",
                 "  style S3 fill:#eff6ff,stroke:#1d4ed8,stroke-width:2px",
@@ -1881,14 +2085,14 @@ def render_fig04_benchmark(data: dict[str, Any]) -> str:
     )
     out.append(
         f'  <text x="{col_f1_x + 18}" y="126" font-family="{FONT_SANS}" font-size="14" '
-        f'font-weight="700" fill="{PALETTE["ink"]}">主要 4 ID</text>'
+        f'font-weight="700" fill="{PALETTE["ink"]}">主要 4 ID F1</text>'
     )
     out.append(
-        f'  <rect x="{col_f1_x + 102}" y="115" width="12" height="12" rx="2" '
+        f'  <rect x="{col_f1_x + 122}" y="115" width="12" height="12" rx="2" '
         f'fill="{PALETTE["teal_mid"]}"/>'
     )
     out.append(
-        f'  <text x="{col_f1_x + 120}" y="126" font-family="{FONT_SANS}" font-size="14" '
+        f'  <text x="{col_f1_x + 140}" y="126" font-family="{FONT_SANS}" font-size="14" '
         f'font-weight="700" fill="{PALETTE["ink"]}">全 5 種 F1</text>'
     )
     headers = [
@@ -2111,10 +2315,20 @@ def render_fig04_benchmark(data: dict[str, Any]) -> str:
         f'fill="{PALETTE["ink"]}">{_esc(summary_line)}</text>'
     )
 
+    uncached_part = (
+        f"・非キャッシュ時 luna 約${float(data['luna_uncached_9523_usd']):.2f}"
+        if data.get("luna_uncached_9523_usd") is not None
+        else ""
+    )
+    cls_part = (
+        f"・組込分類込約{int(data['builtin_total_with_classify_cuh'])} CU-h"
+        if data.get("builtin_total_with_classify_cuh") is not None
+        else ""
+    )
     out.extend(
         _svg_footer(
-            "出典：Contoso Coffee v1.0.0（6層 300件ゴールド正解）× Microsoft Foundry 実測"
-            "（単純標本換算；母集団層重み付けでは terra $5.83 / luna $0.86）。",
+            "出典：Contoso Coffee v1.0.0（6層 300件）× Microsoft Foundry 実測"
+            f"（層重み換算 terra $5.83 / luna $0.86{uncached_part}{cls_part}・容量/書込み別）",
             w,
             h,
         )
@@ -2333,11 +2547,15 @@ def render_fig05_estat_pit(data: dict[str, Any]) -> str:
         f'fill="{PALETTE["ink"]}">{data["example_as_of"]} 時点でまだ存在しない '
         f'2025-02 分（{ex["published_at"]} 公表）を参照</text>'
     )
+    prev_leak = int(data.get("prev_month_leak_days", 1004))
+    prev_eval = int(data.get("prev_month_eval_days", 1004))
+    pit_joined = int(data.get("pit_joined_days", 968))
+    pit_null = int(data.get("pit_initial_null_days", 67))
     out.append(
         f'  <text x="54" y="{card_y + 82}" font-family="{FONT_SANS}" font-size="14" '
         f'font-weight="700" fill="{PALETTE["red"]}">→ 全 {data["total_days"]:,} 日中 '
         f"{data['naive_leak_days']:,} 日（{data['naive_leak_rate_pct']:.1f}%）"
-        "が未来情報リーク！</text>"
+        f"先読み（前月も {prev_leak:,}/{prev_eval:,} 日）</text>"
     )
 
     # OK card (right)
@@ -2359,7 +2577,7 @@ def render_fig05_estat_pit(data: dict[str, Any]) -> str:
     out.append(
         f'  <text x="630" y="{card_y + 82}" font-family="{FONT_SANS}" font-size="14" '
         f'font-weight="700" fill="{PALETTE["teal"]}">→ 未来リーク {data["pit_leak_days"]} 日'
-        f"（0.0%）。{ex['published_at']} に初めて 2025-02 分を反映</text>"
+        f"（0.0%・結合 {pit_joined:,} 日 / 期初不足 {pit_null} 日）</text>"
     )
 
     # Bottom asymmetric practical takeaway cards (y=534..622)
@@ -2578,8 +2796,9 @@ def render_fig06_axis_a_eval(data: dict[str, Any]) -> str:
     )
     out.append(
         f'  <text x="{rp_x + 18}" y="{rp_y + 30}" font-family="{FONT_SANS}" font-size="16" '
-        f'font-weight="700" fill="{PALETTE["ink"]}">2. 総合合格・誤断定・応答時間</text>'
+        f'font-weight="700" fill="{PALETTE["ink"]}">2. 総合合格・訂正参考・応答（正常分）</text>'
     )
+    b02_corr_layers = (data.get("b02_corrected") or {}).get("layers") or {}
     for idx, item in enumerate(layers):
         cy = rp_y + 44 + idx * 82
         is_best = item["layer"] == "A3"
@@ -2622,14 +2841,23 @@ def render_fig06_axis_a_eval(data: dict[str, Any]) -> str:
         )
         lat = item.get("latency", {})
         med = lat.get("median_sec")
-        avg = lat.get("mean_sec")
-        lat_txt = (
-            f"応答: 中央値 {_fmt_1dp(float(med))}s / 平均 {_fmt_1dp(float(avg))}s"
-            if (med is not None and avg is not None)
-            else "応答: —"
-        )
+        corr_item = b02_corr_layers.get(item["layer"])
+        if med is not None and corr_item:
+            corr_pct = _fmt_pct_ratio(
+                corr_item.get("numeric_matched"),
+                corr_item.get("numeric_total"),
+                float(corr_item["numeric_match_rate"]),
+            )
+            lat_txt = (
+                f"正常中央値 {_fmt_1dp(float(med))}s | "
+                f"訂正 {corr_pct}・{corr_item['overall_passed_count']}/30"
+            )
+        elif med is not None:
+            lat_txt = f"応答(正常分): 中央値 {_fmt_1dp(float(med))}s"
+        else:
+            lat_txt = "応答(正常分): —"
         out.append(
-            f'  <text x="{rp_x + 24}" y="{cy + 67}" font-family="{FONT_MONO}" font-size="14" '
+            f'  <text x="{rp_x + 24}" y="{cy + 67}" font-family="{FONT_MONO}" font-size="13" '
             f'fill="{PALETTE["muted"]}">{_esc(lat_txt)}</text>'
         )
 
@@ -2645,7 +2873,8 @@ def render_fig06_axis_a_eval(data: dict[str, Any]) -> str:
     )
     out.append(
         f'  <text x="{bm_x + 18}" y="{bm_y + 24}" font-family="{FONT_SANS}" font-size="14" '
-        f'font-weight="700" fill="{PALETTE["ink"]}">3. 設問類型別（各 10 問）内訳</text>'
+        f'font-weight="700" fill="{PALETTE["ink"]}">'
+        "3. 設問類型別内訳（固定採点・実分母併記）</text>"
     )
     col_xs = [368, 566, 764, 962]
     for cx, item in zip(col_xs, layers, strict=False):
@@ -2655,10 +2884,29 @@ def render_fig06_axis_a_eval(data: dict[str, Any]) -> str:
             f"{_esc(item['layer_label'])}</text>"
         )
 
+    ref_cats = layers[-1].get("by_category", {})
+    a_den = ref_cats.get("A_numeric_normalization", {}).get("numeric_total")
+    b_den = ref_cats.get("B_cross_domain_causality", {}).get("numeric_total")
+    c_den = ref_cats.get("C_contradiction_weather", {}).get("abstain_required_count")
     cat_rows_spec = [
-        ("A_numeric_normalization", "類型 A：数値・正規化（10 問）"),
-        ("B_cross_domain_causality", "類型 B：部門横断・因果（10 問）"),
-        ("C_contradiction_weather", "類型 C：証拠矛盾・判別不能（10 問）"),
+        (
+            "A_numeric_normalization",
+            f"類型 A：数値・正規化（{int(a_den)} 項目）"
+            if a_den is not None
+            else "類型 A：数値・正規化",
+        ),
+        (
+            "B_cross_domain_causality",
+            f"類型 B：部門横断・因果（{int(b_den)} 項目）"
+            if b_den is not None
+            else "類型 B：部門横断・因果",
+        ),
+        (
+            "C_contradiction_weather",
+            f"類型 C：証拠矛盾・判別不能（留保 {int(c_den)} 問）"
+            if c_den is not None
+            else "類型 C：証拠矛盾・判別不能",
+        ),
     ]
     for r_idx, (cat_key, cat_title) in enumerate(cat_rows_spec):
         ry = bm_y + 44 + r_idx * 42
@@ -2704,21 +2952,51 @@ def render_fig06_axis_a_eval(data: dict[str, Any]) -> str:
         f'fill="{PALETTE["blue"]}">'
         "実測の要点（同一 30 問・非汚染指示文・MCP 独立セッション）</text>"
     )
+    b02_corr = data.get("b02_corrected", {})
+    b02_a3 = b02_corr.get("layers", {}).get("A3")
+    b02_note = ""
+    if b02_a3:
+        b02_pct = _fmt_pct_ratio(
+            b02_a3.get("numeric_matched"),
+            b02_a3.get("numeric_total"),
+            float(b02_a3["numeric_match_rate"]),
+        )
+        b02_note = (
+            f" B02訂正({b02_corr.get('active_staff', 38)}名)で "
+            f"A3 {b02_pct}・合格 {b02_a3['overall_passed_count']}/30。"
+        )
     takeaway = (
         f"A0→A3 で数値一致率 {_num_pct(a0)}→{_num_pct(a3)}、"
         f"根拠 ID {_id_pct(a0)}→{_id_pct(a3)}、"
         f"矛盾時非捏造保留率 {_abs_pct(a0)}→{_abs_pct(a3)}（誤断定 "
         f"{a0['fabricated_definitive_count']}→{a3['fabricated_definitive_count']} 件）。"
+        f"{b02_note}"
     )
     out.append(
         f'  <text x="52" y="738" font-family="{FONT_SANS}" font-size="14" '
         f'fill="{PALETTE["ink"]}">{_esc(takeaway)}</text>'
     )
 
+    ha3 = data.get("human_audit_a3") or {}
+    ha_note = (
+        f" 人手監査 A3 留保 {int(ha3['human_abstained_count'])}/"
+        f"{int(ha3['abstain_required_count'])}・誤断定 "
+        f"{int(ha3['human_fabricated_definitive_count'])}/"
+        f"{int(ha3['abstain_required_count'])} (C10)。"
+        if all(
+            k in ha3
+            for k in (
+                "human_abstained_count",
+                "abstain_required_count",
+                "human_fabricated_definitive_count",
+            )
+        )
+        else ""
+    )
     out.extend(
         _svg_footer(
-            "出典：Contoso Coffee v1.0.0 × Microsoft Fabric Data Agent（da_contoso_a0〜a3）"
-            f" 30問×4層=120回実測（SKU: {data.get('capacity_sku_used', 'F2')}）。",
+            "出典：Contoso Coffee v1.0.0 × Fabric Data Agent 30問×4層=120実行"
+            f"（SKU: {data.get('capacity_sku_used', 'F2')}）。{ha_note}",
             w,
             h,
         )

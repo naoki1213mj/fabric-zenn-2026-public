@@ -24,7 +24,11 @@ from pathlib import Path
 from typing import Any
 
 from scripts.fabric import STORAGE_API_RESOURCE, get_az_access_token, load_fabric_env
-from scripts.fabric.deploy_fabric_items import build_runtime_placeholders, deploy_semantic_model
+from scripts.fabric.deploy_fabric_items import (
+    build_runtime_placeholders,
+    deploy_semantic_model,
+    resolve_target_workspace_id,
+)
 from scripts.fabric.fabric_client import (
     FabricClient,
     encode_definition_parts,
@@ -898,6 +902,12 @@ def validate_pbir_against_semantic_model(
         raise ValueError("definition/report.json missing required $schema or baseTheme")
 
     sm_schema = parse_semantic_model_schema(sm_dir)
+    if DEFAULT_AXIS_A_TABLE not in sm_schema:
+        raise ValueError(
+            f"Semantic Model at {sm_dir} does not define `{DEFAULT_AXIS_A_TABLE}` "
+            "(likely the 16-table evaluation variant `sm_contoso_coffee_eval.SemanticModel`). "
+            f"Use the 17-table report model `{DEFAULT_SM_DIR.as_posix()}` for PBIR deployment."
+        )
     pages_meta = json.loads(pages_meta_path.read_text(encoding="utf-8"))
     if pages_meta.get("$schema") != SCHEMA_PAGES:
         raise ValueError("definition/pages/pages.json missing required $schema")
@@ -1100,6 +1110,38 @@ def verify_axis_a_dax_parity(
     return {"layers_verified": len(by_layer), "dax_by_layer": by_layer}
 
 
+def verify_live_report_semantic_model(
+    client: FabricClient,
+    workspace_id: str,
+    semantic_model_id: str,
+    *,
+    semantic_model_name: str = DEFAULT_SM_NAME,
+) -> None:
+    """Verify the deployed Semantic Model in Fabric includes report-stage tables/measures."""
+    import base64
+
+    live_defn = client.get_item_definition(workspace_id, semantic_model_id)
+    live_parts = {
+        str(p.get("path", "")): p for p in live_defn.get("definition", {}).get("parts", [])
+    }
+    eval_table_path = f"definition/tables/{DEFAULT_AXIS_A_TABLE}.tmdl"
+    if eval_table_path not in live_parts:
+        raise RuntimeError(
+            f"Deployed SemanticModel {semantic_model_name!r} does not contain "
+            f"`{DEFAULT_AXIS_A_TABLE}` (still on the 16-table evaluation variant). "
+            "Run `deploy_pbi_report --load-axis-a-table` or `--all` to upgrade it first."
+        )
+    daily_part = live_parts.get("definition/tables/fact_daily_store_reports.tmdl")
+    if daily_part and daily_part.get("payload"):
+        daily_txt = base64.b64decode(daily_part["payload"]).decode("utf-8", errors="replace")
+        if "Missing Daily Reports" not in daily_txt:
+            raise RuntimeError(
+                f"Deployed SemanticModel {semantic_model_name!r} is missing report-stage "
+                "daily report KPI measures (`Missing Daily Reports`). "
+                "Run `deploy_pbi_report --load-axis-a-table` or `--all` first."
+            )
+
+
 def deploy_pbi_report(
     client: FabricClient,
     workspace_id: str,
@@ -1108,6 +1150,7 @@ def deploy_pbi_report(
     sm_dir: Path = DEFAULT_SM_DIR,
     display_name: str = DEFAULT_REPORT_NAME,
     semantic_model_name: str = DEFAULT_SM_NAME,
+    verify_live_model: bool = False,
 ) -> dict[str, Any]:
     """Validate, deploy PBIR Power BI report, and verify ``getDefinition?format=PBIR``."""
     validation = validate_pbir_against_semantic_model(report_dir, sm_dir)
@@ -1115,6 +1158,13 @@ def deploy_pbi_report(
     if sm_item is None or not sm_item.get("id"):
         raise RuntimeError(f"SemanticModel {semantic_model_name!r} not found in workspace")
     sm_id = str(sm_item["id"])
+    if verify_live_model:
+        verify_live_report_semantic_model(
+            client,
+            workspace_id,
+            sm_id,
+            semantic_model_name=semantic_model_name,
+        )
 
     parts = resolve_pbir_parts(report_dir, semantic_model_id=sm_id)
     item = client.create_or_update_item(
@@ -1178,7 +1228,29 @@ def main() -> None:
     parser.add_argument("--deploy-report", action="store_true")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT_DIR)
-    parser.add_argument("--sm-dir", type=Path, default=DEFAULT_SM_DIR)
+    parser.add_argument(
+        "--sm-dir",
+        type=Path,
+        default=DEFAULT_SM_DIR,
+        help=(
+            "Report-stage 17-table Semantic Model directory "
+            "(default: fabric/semantic_models/sm_contoso_coffee.SemanticModel)."
+        ),
+    )
+    parser.add_argument(
+        "--semantic-model-name",
+        default=DEFAULT_SM_NAME,
+        help=(
+            "Target Fabric SemanticModel displayName to deploy/upgrade and bind the PBIR report "
+            "to (default: sm_contoso_coffee; pass e.g. sm_contoso_coffee_report to keep the "
+            "16-table eval model side-by-side)."
+        ),
+    )
+    parser.add_argument(
+        "--use-repro-workspace",
+        action="store_true",
+        help="Target FABRIC_REPRO_WORKSPACE_ID instead of FABRIC_WORKSPACE_ID.",
+    )
     parser.add_argument("--parquet", type=Path, default=DEFAULT_AXIS_A_PARQUET)
     parser.add_argument("--snapshot", type=Path, default=DEFAULT_AXIS_A_SNAPSHOT)
     args = parser.parse_args()
@@ -1201,13 +1273,20 @@ def main() -> None:
         return
 
     env = load_fabric_env()
-    ws_id = env["FABRIC_WORKSPACE_ID"]
+    ws_id = resolve_target_workspace_id(env, use_repro_workspace=args.use_repro_workspace)
     lh_id = env["FABRIC_LAKEHOUSE_ID"]
     client = FabricClient()
 
     output: dict[str, Any] = {}
 
     if args.all or args.load_axis_a_table:
+        sm_schema = parse_semantic_model_schema(args.sm_dir)
+        if DEFAULT_AXIS_A_TABLE not in sm_schema:
+            raise ValueError(
+                f"Cannot deploy report Semantic Model from {args.sm_dir}: missing "
+                f"`{DEFAULT_AXIS_A_TABLE}`. Pass `{DEFAULT_SM_DIR.as_posix()}` (17-table report "
+                "variant)."
+            )
         storage_token = get_az_access_token(STORAGE_API_RESOURCE)
         upload_res = upload_file_to_onelake(
             args.parquet,
@@ -1225,8 +1304,14 @@ def main() -> None:
             remote_rel_path=DEFAULT_AXIS_A_REMOTE_PATH,
         )
         sync_res = client.sync_sql_endpoint_metadata(ws_id, lh_id)
-        placeholders = build_runtime_placeholders(client, env)
-        sm_item = deploy_semantic_model(client, ws_id, args.sm_dir, placeholders=placeholders)
+        placeholders = build_runtime_placeholders(client, env, workspace_id=ws_id)
+        sm_item = deploy_semantic_model(
+            client,
+            ws_id,
+            args.sm_dir,
+            placeholders=placeholders,
+            display_name_override=args.semantic_model_name,
+        )
         sm_id = str(sm_item["id"])
         refresh_res = client.refresh_semantic_model(ws_id, sm_id)
         if str(refresh_res.get("status", "")) != "Completed":
@@ -1236,6 +1321,7 @@ def main() -> None:
             "upload": upload_res,
             "load_table_status": load_res.get("status", "Succeeded"),
             "sql_endpoint_tables_synced": len(sync_res.get("value", [])),
+            "semantic_model_name": args.semantic_model_name,
             "semantic_model_refresh_status": refresh_res.get("status"),
             "dax_parity": dax_res,
         }
@@ -1247,7 +1333,8 @@ def main() -> None:
             args.report_dir,
             sm_dir=args.sm_dir,
             display_name=DEFAULT_REPORT_NAME,
-            semantic_model_name=DEFAULT_SM_NAME,
+            semantic_model_name=args.semantic_model_name,
+            verify_live_model=True,
         )
 
     print(json.dumps(output, ensure_ascii=False, indent=2))

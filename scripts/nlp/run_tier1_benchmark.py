@@ -29,7 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pandas as pd
 
@@ -57,8 +57,10 @@ from scripts.nlp.tier1_foundry_extractor import (
     FoundryClientConfig,
     Tier1FoundryExtractor,
     TokenUsage,
+    _resolve_pricing_key,
     build_system_prompt,
     estimate_cost_usd,
+    try_resolve_pricing_key,
 )
 
 COGNITIVE_SERVICES_RESOURCE = "https://cognitiveservices.azure.com"
@@ -157,6 +159,183 @@ def resolve_foundry_endpoint(
     raise ValueError(
         "Foundry endpoint not found. Set FOUNDRY_OPENAI_ENDPOINT in environment or .env."
     )
+
+
+@dataclass(frozen=True)
+class DeploymentSpec:
+    """Separated Foundry API deployment name and optional list-price model key."""
+
+    deployment: str
+    pricing_model: str | None
+    pricing_source: Literal["explicit", "auto", "unknown"] = "unknown"
+
+
+def parse_model_spec(raw: str) -> tuple[str, str | None]:
+    """Parse ``deployment`` or ``deployment:pricing_model`` CLI syntax."""
+    text = str(raw or "").strip()
+    if not text:
+        raise ValueError("Model deployment specification must be non-empty.")
+    if ":" not in text:
+        return text, None
+    deployment, pricing = text.split(":", 1)
+    deployment = deployment.strip()
+    pricing = pricing.strip()
+    if not deployment or not pricing:
+        raise ValueError(
+            f"Invalid model:pricing_model specification {raw!r}; "
+            "expected 'deployment:pricing_model'."
+        )
+    return deployment, _resolve_pricing_key(pricing)
+
+
+def parse_pricing_map_args(raw_pairs: list[str] | None) -> dict[str, str]:
+    """Parse ``--pricing-map deployment=pricing_model`` arguments into a validated map."""
+    mapping: dict[str, str] = {}
+    for raw in raw_pairs or []:
+        item = str(raw or "").strip()
+        if "=" not in item:
+            raise ValueError(
+                f"Invalid --pricing-map entry {raw!r}; expected 'deployment=pricing_model'."
+            )
+        deployment, pricing = item.split("=", 1)
+        deployment = deployment.strip()
+        pricing = pricing.strip()
+        if not deployment or not pricing:
+            raise ValueError(
+                f"Invalid --pricing-map entry {raw!r}; expected 'deployment=pricing_model'."
+            )
+        mapping[deployment] = _resolve_pricing_key(pricing)
+    return mapping
+
+
+def _lookup_env_value(key: str, env_values: dict[str, str] | None = None) -> str:
+    return (
+        os.environ.get(key, "").strip()
+        or (env_values or {}).get(key, "").strip()
+    )
+
+
+def resolve_benchmark_deployments(
+    cli_models: list[str] | None,
+    *,
+    env_values: dict[str, str] | None = None,
+    pricing_map_args: list[str] | None = None,
+) -> list[DeploymentSpec]:
+    """Resolve target (deployment, pricing_model) specs from CLI, .env, or defaults.
+
+    Resolution order:
+    - Deployment list:
+      1. Explicit ``--models`` (accepts ``deployment`` or ``deployment:pricing_model``)
+      2. ``FOUNDRY_MODEL_DEPLOYMENT_MINI`` and/or ``FOUNDRY_MODEL_DEPLOYMENT_NANO``
+         (falling back to ``FOUNDRY_MODEL_DEPLOYMENT_BATCH`` for the nano slot)
+      3. ``DEFAULT_BENCHMARK_MODELS`` (``gpt-6.1-terra``, ``gpt-6-luna``)
+    - Pricing model per deployment:
+      1. Inline ``deployment:pricing_model``
+      2. ``--pricing-map deployment=pricing_model``
+      3. Optional env pricing hint (``FOUNDRY_PRICING_MODEL_MINI`` /
+         ``FOUNDRY_PRICING_MODEL_NANO`` / ``FOUNDRY_PRICING_MODEL`` when from env)
+      4. Automatic known-model match via ``try_resolve_pricing_key(deployment)``
+      5. ``None`` for unknown custom deployments (runs cleanly with ``estimated_cost_usd=None``)
+    """
+    pricing_map = parse_pricing_map_args(pricing_map_args)
+    specs: list[DeploymentSpec] = []
+    seen_deployments: set[str] = set()
+
+    if cli_models:
+        for raw in cli_models:
+            dep, inline_pricing = parse_model_spec(raw)
+            if dep in seen_deployments:
+                continue
+            seen_deployments.add(dep)
+            explicit_p = inline_pricing or pricing_map.get(dep)
+            if explicit_p is not None:
+                specs.append(
+                    DeploymentSpec(
+                        deployment=dep,
+                        pricing_model=explicit_p,
+                        pricing_source="explicit",
+                    )
+                )
+            else:
+                auto_p = try_resolve_pricing_key(dep)
+                specs.append(
+                    DeploymentSpec(
+                        deployment=dep,
+                        pricing_model=auto_p,
+                        pricing_source="auto" if auto_p is not None else "unknown",
+                    )
+                )
+        return specs
+
+    # When --models is omitted, check .env / process env deployment variables safely.
+    env_candidates: list[tuple[str, str | None]] = []
+    mini_dep = _lookup_env_value("FOUNDRY_MODEL_DEPLOYMENT_MINI", env_values)
+    if mini_dep:
+        mini_pricing_hint = _lookup_env_value("FOUNDRY_PRICING_MODEL_MINI", env_values) or None
+        env_candidates.append((mini_dep, mini_pricing_hint))
+
+    nano_dep = _lookup_env_value("FOUNDRY_MODEL_DEPLOYMENT_NANO", env_values) or _lookup_env_value(
+        "FOUNDRY_MODEL_DEPLOYMENT_BATCH", env_values
+    )
+    if nano_dep:
+        nano_pricing_hint = (
+            _lookup_env_value("FOUNDRY_PRICING_MODEL_NANO", env_values)
+            or _lookup_env_value("FOUNDRY_PRICING_MODEL_BATCH", env_values)
+            or None
+        )
+        env_candidates.append((nano_dep, nano_pricing_hint))
+
+    if env_candidates:
+        shared_pricing_hint = (
+            (_lookup_env_value("FOUNDRY_PRICING_MODEL", env_values) or None)
+            if len(env_candidates) == 1
+            else None
+        )
+        for raw_dep, env_hint in env_candidates:
+            dep, inline_pricing = parse_model_spec(raw_dep)
+            if dep in seen_deployments:
+                continue
+            seen_deployments.add(dep)
+            raw_hint = inline_pricing or pricing_map.get(dep) or env_hint or shared_pricing_hint
+            if raw_hint is not None:
+                specs.append(
+                    DeploymentSpec(
+                        deployment=dep,
+                        pricing_model=_resolve_pricing_key(raw_hint),
+                        pricing_source="explicit",
+                    )
+                )
+            else:
+                auto_p = try_resolve_pricing_key(dep)
+                specs.append(
+                    DeploymentSpec(
+                        deployment=dep,
+                        pricing_model=auto_p,
+                        pricing_source="auto" if auto_p is not None else "unknown",
+                    )
+                )
+        return specs
+
+    for dep in DEFAULT_BENCHMARK_MODELS:
+        explicit_p = pricing_map.get(dep)
+        if explicit_p is not None:
+            specs.append(
+                DeploymentSpec(
+                    deployment=dep,
+                    pricing_model=explicit_p,
+                    pricing_source="explicit",
+                )
+            )
+        else:
+            auto_p = try_resolve_pricing_key(dep)
+            specs.append(
+                DeploymentSpec(
+                    deployment=dep,
+                    pricing_model=auto_p,
+                    pricing_source="auto" if auto_p is not None else "unknown",
+                )
+            )
+    return specs
 
 
 def _parse_az_expiry_epoch(raw_expiry: str | None) -> float | None:
@@ -380,10 +559,12 @@ def _record_to_checkpoint_dict(
     http_429_count: int,
     provenance_hash: str,
     input_sha256: str,
+    pricing_model: str | None = None,
 ) -> dict[str, Any]:
     return {
         "inquiry_id": rec.inquiry_id,
         "model": model,
+        "pricing_model": pricing_model,
         "provenance_hash": provenance_hash,
         "input_sha256": input_sha256,
         "order_ids": rec.order_ids,
@@ -449,6 +630,7 @@ class ModelRunOutcome:
     resumed_count: int
     wall_seconds: float
     token_refreshes: int
+    pricing_model: str | None = None
     failed_attempts_total: int = 0
     failed_retries_total: int = 0
     failed_http_429_total: int = 0
@@ -484,11 +666,39 @@ def run_model_benchmark(
     err_path = ckpt_dir / f"{slug}_errors.jsonl"
     meta_path = ckpt_dir / f"{slug}_run_meta.json"
 
+    explicit_pricing = (pricing_model or "").strip() or None
+    if explicit_pricing is not None:
+        explicit_pricing = _resolve_pricing_key(explicit_pricing)
+
+    prior_meta: dict[str, Any] = {}
+    prior_wall = 0.0
+    prior_saved_pricing: str | None = None
+    if meta_path.is_file():
+        try:
+            loaded_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_meta, dict):
+                prior_meta = loaded_meta
+                raw_sp = loaded_meta.get("pricing_model")
+                if raw_sp and str(raw_sp).strip():
+                    prior_saved_pricing = try_resolve_pricing_key(str(raw_sp))
+        except Exception:
+            prior_meta = {}
+
+    # Priority: explicit argument > saved run metadata > exact known model name > None
+    resolved_pricing: str | None = (
+        explicit_pricing
+        if explicit_pricing is not None
+        else (prior_saved_pricing or try_resolve_pricing_key(model))
+    )
+
     provenance_hash = compute_run_provenance_hash(
         model=model,
         store_names=store_names,
         product_names=product_names,
     )
+    if prior_meta.get("provenance_hash") == provenance_hash:
+        prior_wall = float(prior_meta.get("wall_seconds", 0.0))
+
     existing_raw = load_checkpoint_predictions(ckpt_path)
     target_ids = [str(g["inquiry_id"]) for g in target_gold]
     input_hashes: dict[str, str] = {}
@@ -520,17 +730,60 @@ def run_model_benchmark(
     prior_failed_retries = sum(int(e.get("retries") or 0) for e in prior_errors)
     prior_failed_429 = sum(int(e.get("http_429_count") or 0) for e in prior_errors)
 
-    prior_wall = 0.0
-    if meta_path.is_file():
-        try:
-            prior_meta = json.loads(meta_path.read_text(encoding="utf-8"))
-            if prior_meta.get("provenance_hash") == provenance_hash:
-                prior_wall = float(prior_meta.get("wall_seconds", 0.0))
-        except Exception:
-            prior_wall = 0.0
+    def _refresh_record_cost(rec: dict[str, Any]) -> dict[str, Any]:
+        updated = dict(rec)
+        updated["pricing_model"] = resolved_pricing
+        if resolved_pricing is None:
+            updated["estimated_cost_usd"] = None
+        else:
+            u = TokenUsage(
+                input_tokens=int(updated.get("input_tokens") or 0),
+                cached_input_tokens=int(updated.get("cached_input_tokens") or 0),
+                output_tokens=int(updated.get("output_tokens") or 0),
+            )
+            updated["estimated_cost_usd"] = estimate_cost_usd(resolved_pricing, u)
+        return updated
 
     if not pending_ids:
-        subset_preds = {iid: existing[iid] for iid in target_ids if iid in existing}
+        subset_preds = {
+            iid: _refresh_record_cost(existing[iid]) for iid in target_ids if iid in existing
+        }
+        needs_ckpt_rewrite = any(
+            existing[iid].get("pricing_model") != subset_preds[iid].get("pricing_model")
+            or existing[iid].get("estimated_cost_usd")
+            != subset_preds[iid].get("estimated_cost_usd")
+            for iid in subset_preds
+        )
+        if needs_ckpt_rewrite:
+            merged_all = dict(existing_raw)
+            merged_all.update(subset_preds)
+            tmp_ckpt = ckpt_path.with_suffix(".jsonl.tmp")
+            tmp_ckpt.write_text(
+                "".join(
+                    json.dumps(r, ensure_ascii=False) + "\n" for r in merged_all.values()
+                ),
+                encoding="utf-8",
+            )
+            tmp_ckpt.replace(ckpt_path)
+
+        if (not meta_path.is_file()) or (prior_meta.get("pricing_model") != resolved_pricing):
+            updated_meta = dict(prior_meta)
+            updated_meta.setdefault("model", model)
+            updated_meta.setdefault("provenance_hash", provenance_hash)
+            updated_meta.setdefault("n_target", len(target_ids))
+            updated_meta.setdefault("n_completed", len(subset_preds))
+            updated_meta.setdefault("n_errors_last_run", 0)
+            updated_meta.setdefault("cumulative_failed_attempts", prior_failed_attempts)
+            updated_meta.setdefault("cumulative_failed_retries", prior_failed_retries)
+            updated_meta.setdefault("cumulative_failed_http_429", prior_failed_429)
+            updated_meta.setdefault("stale_invalidated_count", stale_invalidated)
+            updated_meta.setdefault("wall_seconds", round(prior_wall, 3))
+            updated_meta["pricing_model"] = resolved_pricing
+            updated_meta["updated_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
+            meta_path.write_text(
+                json.dumps(updated_meta, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
         return ModelRunOutcome(
             model=model,
             checkpoint_path=ckpt_path,
@@ -540,6 +793,7 @@ def run_model_benchmark(
             resumed_count=resumed_count,
             wall_seconds=prior_wall,
             token_refreshes=token_provider.refresh_count,
+            pricing_model=resolved_pricing,
             failed_attempts_total=prior_failed_attempts,
             failed_retries_total=prior_failed_retries,
             failed_http_429_total=prior_failed_429,
@@ -575,7 +829,8 @@ def run_model_benchmark(
                 model=model,
                 bearer_token=token,
                 api_mode="responses",
-                pricing_model=pricing_model,
+                pricing_model=resolved_pricing,
+                allow_unknown_pricing=(resolved_pricing is None),
                 allow_insecure_http=allow_insecure_http,
                 timeout_seconds=timeout_seconds,
                 max_retries=max_retries,
@@ -640,6 +895,7 @@ def run_model_benchmark(
             http_429_count=int(getattr(thread_state, "http_429", 0)),
             provenance_hash=provenance_hash,
             input_sha256=input_hashes[iid],
+            pricing_model=resolved_pricing,
         )
         return iid, row, None, row["retries"], row["http_429_count"]
 
@@ -714,6 +970,7 @@ def run_model_benchmark(
         json.dumps(
             {
                 "model": model,
+                "pricing_model": resolved_pricing,
                 "provenance_hash": provenance_hash,
                 "n_target": len(target_ids),
                 "n_completed": sum(1 for iid in target_ids if iid in existing),
@@ -732,7 +989,9 @@ def run_model_benchmark(
         encoding="utf-8",
     )
 
-    subset_preds = {iid: existing[iid] for iid in target_ids if iid in existing}
+    subset_preds = {
+        iid: _refresh_record_cost(existing[iid]) for iid in target_ids if iid in existing
+    }
     return ModelRunOutcome(
         model=model,
         checkpoint_path=ckpt_path,
@@ -742,6 +1001,7 @@ def run_model_benchmark(
         resumed_count=resumed_count,
         wall_seconds=total_wall,
         token_refreshes=token_provider.refresh_count,
+        pricing_model=resolved_pricing,
         failed_attempts_total=total_failed_attempts,
         failed_retries_total=total_failed_retries,
         failed_http_429_total=total_failed_429,
@@ -823,7 +1083,7 @@ def build_hybrid_predictions(
             "input_tokens": lpred.get("input_tokens", 0),
             "cached_input_tokens": lpred.get("cached_input_tokens", 0),
             "output_tokens": lpred.get("output_tokens", 0),
-            "estimated_cost_usd": lpred.get("estimated_cost_usd", 0.0),
+            "estimated_cost_usd": lpred.get("estimated_cost_usd"),
             "latency_ms": lpred.get("latency_ms", 0.0),
             "retries": lpred.get("retries", 0),
             "http_429_count": lpred.get("http_429_count", 0),
@@ -953,7 +1213,11 @@ def compute_telemetry_summary(
 ) -> dict[str, Any]:
     """Aggregate token usage, sample/stratified corpus costs, latency, and retries."""
     n = len(predictions_by_id)
-    if n == 0 or pricing_model is None:
+    has_llm_telemetry = any(
+        ("input_tokens" in rec or "output_tokens" in rec or "latency_ms" in rec)
+        for rec in predictions_by_id.values()
+    )
+    if n == 0 or (pricing_model is None and not has_llm_telemetry):
         return {
             "n_scored": n,
             "input_tokens": 0,
@@ -977,6 +1241,7 @@ def compute_telemetry_summary(
             "cumulative_failed_attempts": failed_attempts_total,
         }
 
+    resolved_pricing = try_resolve_pricing_key(pricing_model)
     total_usage = TokenUsage()
     latencies: list[float] = []
     retries = failed_retries_total
@@ -989,14 +1254,17 @@ def compute_telemetry_summary(
             output_tokens=int(rec.get("output_tokens") or 0),
         )
         total_usage = total_usage + u
-        per_id_cost[iid] = estimate_cost_usd(pricing_model, u)
+        if resolved_pricing is not None:
+            per_id_cost[iid] = estimate_cost_usd(resolved_pricing, u)
         lat = rec.get("latency_ms")
         if lat is not None:
             latencies.append(float(lat))
         retries += int(rec.get("retries") or 0)
         http_429 += int(rec.get("http_429_count") or 0)
 
-    sample_cost = estimate_cost_usd(pricing_model, total_usage)
+    sample_cost: float | None = (
+        estimate_cost_usd(resolved_pricing, total_usage) if resolved_pricing is not None else None
+    )
     uncached = max(total_usage.input_tokens - total_usage.cached_input_tokens, 0)
     cache_rate = (
         total_usage.cached_input_tokens / total_usage.input_tokens
@@ -1005,7 +1273,7 @@ def compute_telemetry_summary(
     )
 
     stratified_cost: float | None = None
-    if gold_records and population_stratum_counts:
+    if resolved_pricing is not None and gold_records and population_stratum_counts:
         costs_by_stratum: dict[str, list[float]] = {}
         for g in gold_records:
             iid = str(g["inquiry_id"])
@@ -1033,9 +1301,13 @@ def compute_telemetry_summary(
         "uncached_input_tokens": uncached,
         "output_tokens": total_usage.output_tokens,
         "cache_hit_rate": round(cache_rate, 6),
-        "cost_sample_usd": round(sample_cost, 6),
-        "cost_per_1k_usd": round(sample_cost * (1000.0 / n), 6),
-        "cost_full_9523_usd": round(sample_cost * (total_corpus_size / n), 4),
+        "cost_sample_usd": round(sample_cost, 6) if sample_cost is not None else None,
+        "cost_per_1k_usd": (
+            round(sample_cost * (1000.0 / n), 6) if sample_cost is not None else None
+        ),
+        "cost_full_9523_usd": (
+            round(sample_cost * (total_corpus_size / n), 4) if sample_cost is not None else None
+        ),
         "cost_full_9523_stratified_usd": stratified_cost,
         "latency_median_ms": round(_percentile(latencies, 50.0), 2) if latencies else None,
         "latency_mean_ms": round(sum(latencies) / len(latencies), 2) if latencies else None,
@@ -1305,6 +1577,11 @@ def compile_benchmark_summary(
 
     for model, outcome in model_outcomes.items():
         slug = _safe_model_slug(model)
+        eff_pricing = (
+            outcome.pricing_model
+            if outcome.pricing_model is not None
+            else try_resolve_pricing_key(model)
+        )
         methods[model] = evaluate_method_entry(
             method_id=model,
             label=f"Tier 1 {model}",
@@ -1312,7 +1589,7 @@ def compile_benchmark_summary(
             predictions_by_id=outcome.predictions_by_id,
             regex_preds=regex_preds,
             inquiries_by_id=inquiries_by_id,
-            pricing_model=model,
+            pricing_model=eff_pricing,
             wall_seconds=outcome.wall_seconds,
             error_count=len(outcome.errors_by_id),
             failed_attempts_total=outcome.failed_attempts_total,
@@ -1332,7 +1609,7 @@ def compile_benchmark_summary(
             predictions_by_id=hybrid_union,
             regex_preds=regex_preds,
             inquiries_by_id=inquiries_by_id,
-            pricing_model=model,
+            pricing_model=eff_pricing,
             wall_seconds=outcome.wall_seconds,
             error_count=len(outcome.errors_by_id),
             failed_attempts_total=outcome.failed_attempts_total,
@@ -1379,16 +1656,18 @@ def print_summary_table(summary: dict[str, Any]) -> None:
         imp_f1 = m["implicit_purchase_ref"]["f1"]
         s6 = m["stratum6_negative_control"]
         cost_9523 = m["telemetry"]["cost_full_9523_usd"]
+        cost_str = f"${cost_9523:7.2f}" if cost_9523 is not None else f"{'N/A':>8s}"
         s6_core = f"{s6['core_id_fp_records']}/{s6['n_evaluated']}"
         s6_any = f"{s6['any_entity_fp_records']}/{s6['n_evaluated']}"
         print(
             f"{mid:28s} | {_fmt_f1(core_f1):8s} | {_fmt_f1(all_f1):7s} | "
             f"{_fmt_f1(prod_f1):7s} | {_fmt_pct(s4_acc):6s} | {_fmt_f1(imp_f1):6s} | "
-            f"{s6_core:9s} | {s6_any:8s} | ${cost_9523:7.2f}"
+            f"{s6_core:9s} | {s6_any:8s} | {cost_str}"
         )
 
 
-def main(argv: list[str] | None = None) -> None:
+def build_arg_parser() -> argparse.ArgumentParser:
+    """Build CLI argument parser for the Tier 1 Microsoft Foundry benchmark runner."""
     parser = argparse.ArgumentParser(
         description=(
             "Run Tier 1 Microsoft Foundry gpt-6 benchmark against inquiry_gold_300.jsonl."
@@ -1397,8 +1676,22 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--models",
         nargs="+",
-        default=list(DEFAULT_BENCHMARK_MODELS),
-        help="Model deployment names to evaluate (default: gpt-6.1-terra gpt-6-luna).",
+        default=None,
+        help=(
+            "Model deployment names to evaluate (accepts 'deployment' or "
+            "'deployment:pricing_model'). When omitted, uses FOUNDRY_MODEL_DEPLOYMENT_MINI / "
+            "FOUNDRY_MODEL_DEPLOYMENT_NANO from env/.env if set, otherwise defaults to "
+            "'gpt-6.1-terra gpt-6-luna'."
+        ),
+    )
+    parser.add_argument(
+        "--pricing-map",
+        nargs="*",
+        default=None,
+        help=(
+            "Optional explicit deployment=pricing_model overrides for cost estimation "
+            "(e.g. --pricing-map my-luna-prod=gpt-6-luna)."
+        ),
     )
     parser.add_argument("--gold", type=Path, default=DEFAULT_GOLD_PATH)
     parser.add_argument("--data-root", type=Path, default=None)
@@ -1420,7 +1713,20 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Skip API calls and aggregate existing checkpoint JSONLs only.",
     )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = build_arg_parser()
     args = parser.parse_args(argv)
+
+    env_path = resolve_env_file(args.env_file)
+    env_values = load_dotenv_readonly(env_path) if env_path else {}
+    deployment_specs = resolve_benchmark_deployments(
+        args.models,
+        env_values=env_values,
+        pricing_map_args=args.pricing_map,
+    )
 
     data_root = resolve_data_root(args.data_root)
     gold_all = load_gold_300(args.gold)
@@ -1435,17 +1741,34 @@ def main(argv: list[str] | None = None) -> None:
     model_outcomes: dict[str, ModelRunOutcome] = {}
     if args.evaluate_only:
         target_ids = [str(g["inquiry_id"]) for g in target_gold]
-        for model in args.models:
+        for spec in deployment_specs:
+            model = spec.deployment
             slug = _safe_model_slug(model)
             ckpt_path = Path(args.checkpoint_dir) / f"{slug}_predictions.jsonl"
             err_path = Path(args.checkpoint_dir) / f"{slug}_errors.jsonl"
             meta_path = Path(args.checkpoint_dir) / f"{slug}_run_meta.json"
+            if not ckpt_path.is_file():
+                raise FileNotFoundError(
+                    f"Checkpoint file not found for deployment {model!r}: {ckpt_path}. "
+                    f"Specify --models matching existing checkpoints in {args.checkpoint_dir}."
+                )
             existing = load_checkpoint_predictions(ckpt_path)
             err_rows = _load_error_log(err_path)
             wall = 0.0
+            meta_pricing: str | None = None
             if meta_path.is_file():
                 meta_obj = json.loads(meta_path.read_text(encoding="utf-8"))
                 wall = float(meta_obj.get("wall_seconds", 0.0))
+                raw_mp = meta_obj.get("pricing_model")
+                if raw_mp and str(raw_mp).strip():
+                    meta_pricing = try_resolve_pricing_key(str(raw_mp))
+            # Priority: explicit CLI/env pricing > saved meta pricing > auto exact match > None
+            if spec.pricing_source == "explicit":
+                eff_pricing = spec.pricing_model
+            elif meta_pricing is not None:
+                eff_pricing = meta_pricing
+            else:
+                eff_pricing = spec.pricing_model
             unresolved_errs = {
                 str(e["inquiry_id"]): str(e.get("error") or "Error")
                 for e in err_rows
@@ -1460,22 +1783,24 @@ def main(argv: list[str] | None = None) -> None:
                 resumed_count=sum(1 for iid in target_ids if iid in existing),
                 wall_seconds=wall,
                 token_refreshes=0,
+                pricing_model=eff_pricing,
                 failed_attempts_total=len(err_rows),
                 failed_retries_total=sum(int(e.get("retries") or 0) for e in err_rows),
                 failed_http_429_total=sum(int(e.get("http_429_count") or 0) for e in err_rows),
             )
     else:
-        env_path = resolve_env_file(args.env_file)
-        env_values = load_dotenv_readonly(env_path) if env_path else {}
         endpoint = resolve_foundry_endpoint(env_values)
         token_provider = EntraTokenProvider()
         # Verify token acquisition once upfront before dispatching parallel workers.
         token_provider.get_token()
 
-        for model in args.models:
+        for spec in deployment_specs:
+            model = spec.deployment
+            pricing_label = spec.pricing_model or "unknown(cost=N/A)"
             print(
-                f"Starting Tier 1 benchmark for model={model} "
-                f"(target={len(target_gold)} items, workers={args.max_workers}, store=False)...",
+                f"Starting Tier 1 benchmark for deployment={model} "
+                f"(pricing_model={pricing_label}, target={len(target_gold)} items, "
+                f"workers={args.max_workers}, store=False)...",
                 flush=True,
             )
             outcome = run_model_benchmark(
@@ -1491,10 +1816,13 @@ def main(argv: list[str] | None = None) -> None:
                 max_retries=args.max_retries,
                 base_backoff_seconds=args.base_backoff,
                 timeout_seconds=args.timeout,
+                pricing_model=(
+                    spec.pricing_model if spec.pricing_source == "explicit" else None
+                ),
             )
             model_outcomes[model] = outcome
             print(
-                f"Completed model={model}: "
+                f"Completed deployment={model}: "
                 f"scored={len(outcome.predictions_by_id)}/{len(target_gold)}, "
                 f"new={outcome.newly_processed}, resumed={outcome.resumed_count}, "
                 f"errors={len(outcome.errors_by_id)}, wall={outcome.wall_seconds:.1f}s",

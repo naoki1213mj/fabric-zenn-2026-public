@@ -1,0 +1,147 @@
+table fact_inquiries
+	lineageTag: 1e262aab-eaec-53a1-945b-db7db2d527f4
+
+	measure 'Total Inquiries' = COUNTROWS(fact_inquiries)
+		formatString: #,##0
+		lineageTag: 55fdbc2d-95b2-59e8-95e2-ea71b55e9505
+
+	measure 'Uncategorized Inquiries' = CALCULATE(COUNTROWS(fact_inquiries), ISBLANK(fact_inquiries[category]))
+		formatString: #,##0
+		lineageTag: 8b8160c8-994e-530d-b300-e90cb304e5ab
+
+	measure 'Avg CSAT Score' = AVERAGE(fact_inquiries[csat_score])
+		formatString: 0.00
+		lineageTag: 45975db7-1c36-5a1e-ae1f-16b92f4edbef
+
+	column inquiry_id
+		dataType: string
+		lineageTag: 040cca85-8762-5098-b903-d940857f8fac
+		summarizeBy: none
+		sourceColumn: inquiry_id
+
+	column received_at
+		dataType: string
+		lineageTag: f2af1335-f627-5590-87f9-d116716d9561
+		summarizeBy: none
+		sourceColumn: received_at
+
+	column received_date
+		dataType: string
+		lineageTag: 3cb87e5d-d773-5b6e-9758-f08f61c8ad59
+		summarizeBy: none
+		sourceColumn: received_date
+
+	column received_ym
+		dataType: string
+		lineageTag: 176ac7a7-e528-515b-a663-89cb7264edda
+		summarizeBy: none
+		sourceColumn: received_ym
+
+	column channel
+		dataType: string
+		lineageTag: 9a5e1c82-83cf-538e-9e1d-505d114ed51b
+		summarizeBy: none
+		sourceColumn: channel
+
+	column customer_id
+		dataType: string
+		lineageTag: babd0a42-4630-570d-890e-1e6d1d70cbe0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column order_id
+		dataType: string
+		lineageTag: 72908d16-8b7f-5ffb-aec7-0345c79a3ce0
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column product_id
+		dataType: string
+		lineageTag: 999aec72-a5f1-54df-b29e-54f8c4a92859
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column store_id
+		dataType: string
+		lineageTag: 602664d7-1f00-5fb8-a131-bada92e37bb4
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column category
+		dataType: string
+		lineageTag: b9ad45d9-bc3e-5e12-a8a0-fb6995d808ee
+		summarizeBy: none
+		sourceColumn: category
+
+	column subcategory
+		dataType: string
+		lineageTag: 08c2ff72-cdda-5ea5-a6f4-f988f6544844
+		summarizeBy: none
+		sourceColumn: subcategory
+
+	column subject
+		dataType: string
+		lineageTag: 57ec69c0-4485-53c8-a483-c2f64b589f76
+		summarizeBy: none
+		sourceColumn: subject
+
+	column body
+		dataType: string
+		lineageTag: 942b76f7-e8c7-5572-9ec0-5c40c5cc5ac6
+		summarizeBy: none
+		sourceColumn: body
+
+	column status
+		dataType: string
+		lineageTag: f4d8dd8a-3bd6-55cb-8b60-215c8f68b8ee
+		summarizeBy: none
+		sourceColumn: status
+
+	column priority
+		dataType: string
+		lineageTag: e2b601ad-a5e0-5100-a394-0d52548170fc
+		summarizeBy: none
+		sourceColumn: priority
+
+	column assigned_team
+		dataType: string
+		lineageTag: c40575e5-11f4-5a7f-97d0-663c3585d8f7
+		summarizeBy: none
+		sourceColumn: assigned_team
+
+	column assignee_employee_id
+		dataType: string
+		lineageTag: 6d9087c8-9dcb-5636-93f4-5482e9158ae9
+		summarizeBy: none
+		sourceColumn: assignee_employee_id
+
+	column first_response_at
+		dataType: string
+		lineageTag: 5ff43feb-1995-5c02-bb04-0af1080c419c
+		summarizeBy: none
+		sourceColumn: first_response_at
+
+	column closed_at
+		dataType: string
+		lineageTag: 87f3997e-fbd1-5231-98c3-50cbcb4fb95e
+		summarizeBy: none
+		sourceColumn: closed_at
+
+	column csat_score
+		dataType: double
+		lineageTag: a9b8b46e-0242-5afa-874a-e27c941337f1
+		summarizeBy: none
+		sourceColumn: csat_score
+
+	column lot_no
+		dataType: string
+		lineageTag: c952b871-7a2a-5d90-84f5-cee98cf43d58
+		summarizeBy: none
+		sourceColumn: lot_no
+
+	partition fact_inquiries = entity
+		mode: directLake
+		source
+			entityName: fact_inquiries
+			schemaName: dbo
+			expressionSource: DatabaseQuery

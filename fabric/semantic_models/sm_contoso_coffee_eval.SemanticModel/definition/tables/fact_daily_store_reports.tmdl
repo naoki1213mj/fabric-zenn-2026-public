@@ -1,0 +1,119 @@
+table fact_daily_store_reports
+	lineageTag: 434b8b9d-539d-51d5-b9a0-32342d4d725b
+
+	column daily_report_key
+		dataType: string
+		lineageTag: 4e21d95e-0974-5d06-a71b-5df915ea3cca
+		summarizeBy: none
+		sourceColumn: daily_report_key
+
+	column store_id
+		dataType: string
+		lineageTag: 4a94f8b0-b339-50b0-9c6f-da444ff65c77
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column report_date
+		dataType: string
+		lineageTag: 74736251-d2f6-56ba-a2c9-97afbd99236e
+		summarizeBy: none
+		sourceColumn: report_date
+
+	column report_status
+		dataType: string
+		lineageTag: 4fda8fc1-c67f-510e-a079-bbfcb77ae4ba
+		summarizeBy: none
+		sourceColumn: report_status
+
+	column audit_status
+		dataType: string
+		lineageTag: 5a88c9d0-a0b8-51bb-af96-bbfa79e66120
+		summarizeBy: none
+		sourceColumn: audit_status
+
+	column breakdown_audit_status
+		dataType: string
+		lineageTag: 05dbafd2-c988-52d7-b7e0-6d7f86974414
+		summarizeBy: none
+		sourceColumn: breakdown_audit_status
+
+	column format_id
+		dataType: string
+		lineageTag: b6bf1480-a739-5aac-b449-1ecac7c8337c
+		summarizeBy: none
+		sourceColumn: format_id
+
+	column sales_unit
+		dataType: string
+		lineageTag: b7eeac9f-6a11-584f-bfd1-4cfc347b8396
+		summarizeBy: none
+		sourceColumn: sales_unit
+
+	column tax_basis
+		dataType: string
+		lineageTag: 4beaf970-9419-5f86-b92d-13a6c41b80fd
+		summarizeBy: none
+		sourceColumn: tax_basis
+
+	column sales_jpy_normalized
+		dataType: double
+		lineageTag: 3cdc317a-18f1-53c0-aa21-2735246b1867
+		summarizeBy: none
+		sourceColumn: sales_jpy_normalized
+
+	column pos_order_count
+		dataType: int64
+		formatString: 0
+		lineageTag: cc84841f-62a2-51d6-88ba-33d1fc6e5f72
+		summarizeBy: none
+		sourceColumn: pos_order_count
+
+	column pos_sales_incl_tax
+		dataType: double
+		lineageTag: 38c8c658-450f-5faa-8082-fb3267a65e2a
+		summarizeBy: none
+		sourceColumn: pos_sales_incl_tax
+
+	column pos_sales_excl_tax
+		dataType: double
+		lineageTag: c4df1902-544c-5fc7-b3a3-038436e2622b
+		summarizeBy: none
+		sourceColumn: pos_sales_excl_tax
+
+	column pos_diff_jpy
+		dataType: double
+		lineageTag: 6ee5d41e-6ad2-513a-a3a0-9fe6e44f272f
+		summarizeBy: none
+		sourceColumn: pos_diff_jpy
+
+	column sales_recommended_jpy
+		dataType: double
+		lineageTag: 93872609-034f-5134-860f-2ecf14a76775
+		summarizeBy: none
+		sourceColumn: sales_recommended_jpy
+
+	column customer_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 55b887d6-1846-594c-b937-7149215f5d0d
+		summarizeBy: none
+		sourceColumn: customer_count
+
+	column is_revision
+		dataType: boolean
+		lineageTag: 85b78394-98dc-506a-92cc-f26a9e54a150
+		summarizeBy: none
+		sourceColumn: is_revision
+
+	column is_duplicate_detected
+		dataType: boolean
+		lineageTag: acc3595e-50a7-51f8-b90d-e5db7b1f763f
+		summarizeBy: none
+		sourceColumn: is_duplicate_detected
+
+	partition fact_daily_store_reports = entity
+		mode: directLake
+		source
+			entityName: fact_daily_store_reports
+			schemaName: dbo
+			expressionSource: DatabaseQuery

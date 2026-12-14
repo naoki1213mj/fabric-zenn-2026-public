@@ -1,0 +1,85 @@
+table fact_pos_order_lines
+	lineageTag: 91311546-32f0-55b6-a246-fd81c92dd807
+
+	measure 'Total Line Quantity' = SUM(fact_pos_order_lines[quantity])
+		formatString: #,##0
+		lineageTag: 9ddb9d5c-601d-5719-b53f-ddc3c9a64e59
+
+	measure 'Total Line Subtotal Excl Tax' = SUM(fact_pos_order_lines[line_subtotal])
+		formatString: #,##0
+		lineageTag: 9be191c9-ee1e-5379-a5e2-20824bbaf3c1
+
+	column order_line_id
+		dataType: string
+		lineageTag: 4e964f56-5dfd-549d-b9d6-92b3c2eec3aa
+		summarizeBy: none
+		sourceColumn: order_line_id
+
+	column order_id
+		dataType: string
+		lineageTag: 5ad51101-42a4-5fc0-8fa0-4b676a59ac65
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column line_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 81ebccb1-084e-5020-b0b2-daa67ff72b11
+		summarizeBy: none
+		sourceColumn: line_no
+
+	column product_id
+		dataType: string
+		lineageTag: c758adbf-93b3-5004-85cf-826411fc6210
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: fb9a04ee-c547-5b1e-9bfc-4b12ec303ce5
+		summarizeBy: none
+		sourceColumn: quantity
+
+	column unit_price
+		dataType: double
+		lineageTag: 159ad34e-d8fd-57b4-91bd-47b6786a2de6
+		summarizeBy: none
+		sourceColumn: unit_price
+
+	column discount_amount
+		dataType: double
+		lineageTag: b7716388-8da6-5ea1-841f-3c2ad39c5f6d
+		summarizeBy: none
+		sourceColumn: discount_amount
+
+	column line_subtotal
+		dataType: double
+		lineageTag: 3686040a-e590-5a78-85ed-e088649e0659
+		summarizeBy: none
+		sourceColumn: line_subtotal
+
+	column tax_rate
+		dataType: double
+		lineageTag: 483b2597-e7df-5aa3-a77e-091f7d4e7335
+		summarizeBy: none
+		sourceColumn: tax_rate
+
+	column tax_amount
+		dataType: double
+		lineageTag: daad8904-293b-5afd-b6f6-9d56e7304cbb
+		summarizeBy: none
+		sourceColumn: tax_amount
+
+	column line_total
+		dataType: double
+		lineageTag: c23a9bc8-d543-5bcf-add2-bb083d5b8409
+		summarizeBy: none
+		sourceColumn: line_total
+
+	partition fact_pos_order_lines = entity
+		mode: directLake
+		source
+			entityName: fact_pos_order_lines
+			schemaName: dbo
+			expressionSource: DatabaseQuery

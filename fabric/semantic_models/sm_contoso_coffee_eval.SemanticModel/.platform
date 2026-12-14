@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sm_contoso_coffee_eval",
+    "description": "Evaluation-stage (A2/A3) Direct Lake Semantic Model (16 tables, 18 relationships, 27 DAX measures) without post-evaluation fact_axis_a_eval_results or report-only daily report KPI measures."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "00000000-0000-0000-0000-00000000b201"
+  }
+}

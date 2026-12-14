@@ -53,6 +53,9 @@ SAFE_PNG_CHUNKS: frozenset[bytes] = frozenset(
 DEFAULT_CHARTS_DIR = Path("articles/article-1/charts")
 DEFAULT_CHART_SNAPSHOT = DEFAULT_CHARTS_DIR / "chart_data_snapshot.json"
 DEFAULT_AXIS_A_SNAPSHOT = Path("foundry/eval/axis_a/axis_a_summary_snapshot.json")
+DEFAULT_AXIS_A_CORRECTED_SNAPSHOT = Path(
+    "foundry/eval/axis_a/axis_a_corrected_audit_snapshot.json"
+)
 DEFAULT_OUTPUT_DIR = Path("articles/article-1/images")
 DEFAULT_RAW_SUBDIR = Path("captures/raw")
 DEFAULT_CARD_CSS_WIDTH = 1200
@@ -188,27 +191,31 @@ SCREENSHOT_SPECS: tuple[ScreenshotSpec, ...] = (
         crop_h=726,
         banner_title=(
             "Power BI 事件簿（Page 1）：\n"
-            "Direct Lake 上で 4 系統矛盾 32/29 店舗日・74 件と 5 大事件を一覧化"
+            "大雨 16 時閉店 32 店舗日（閉店後 POS 29・2 対 2 対立 23）と 5 大事件"
         ),
         legend_items=(
             LegendItem(
                 "#F59E0B",
-                "橙枠：主要 KPI（大雨 16 時閉店 32 / 注文あり 29 / 16 時超注文 74 / "
-                "RST-02 ロット 51 / 値上げ解約 125）",
+                "橙枠：主要 KPI（大雨16時閉店 32 / 閉店後POS 29 / 16時超注文 74 / "
+                "RST-02 51 / 値上げ解約 125）",
             ),
             LegendItem(
                 "#EF4444",
-                "赤枠：4 系統矛盾 店舗日一覧"
-                "（大晦日 17 時・大雨 16 時閉店 CL0040 等の "
-                "conflict_2v2 を閉店後注文降順）",
+                "赤枠：4 系統矛盾一覧（大雨 16 時閉店 29 店舗日中、4 系統 2 対 2 対立は "
+                "23 店舗日・閉店後注文降順）",
+            ),
+            LegendItem(
+                "#0284C7",
+                "青枠：アプリ棒グラフは全期間OS合算 74.6%（Android全期間 49.6%・障害中 34.2%）",
             ),
         ),
         boxes=(
             HighlightBox(x=422, y=188, width=1070, height=116, color="#F59E0B"),
             HighlightBox(x=422, y=320, width=642, height=256, color="#EF4444"),
+            HighlightBox(x=1080, y=320, width=636, height=256, color="#0284C7"),
         ),
         banner_accent="#EF4444",
-        banner_height_css=212,
+        banner_height_css=252,
     ),
     ScreenshotSpec(
         slot_id="slot04",
@@ -220,7 +227,7 @@ SCREENSHOT_SPECS: tuple[ScreenshotSpec, ...] = (
         crop_h=722,
         banner_title=(
             "Power BI 天気補正残差＆Excel 監査（Page 2）：\n"
-            "日報の未提出 3 日・合計欄誤記 2 件・修正版 1 件を自動検知"
+            "合計欄誤記 2 件（京都 +¥900・名古屋 -¥1,018）と未提出 3 日を検知"
         ),
         legend_items=(
             LegendItem(
@@ -230,7 +237,7 @@ SCREENSHOT_SPECS: tuple[ScreenshotSpec, ...] = (
             LegendItem(
                 "#EF4444",
                 "赤枠：Excel 8 書式監査の上位 2 行"
-                "（京都四条店 10/01：+900 円差 ／ 名古屋栄店 10/24：-1,018 円差）",
+                "（京都四条店 10/01：+¥900 ／ 名古屋栄店 10/24：-¥1,018）",
             ),
         ),
         boxes=(
@@ -245,25 +252,30 @@ SCREENSHOT_SPECS: tuple[ScreenshotSpec, ...] = (
         raw_filename="slot05_pbi_page3_axis_a.png",
         output_filename="slot05-pbi-page3-axis-a-dark.png",
         crop_x=400,
-        crop_y=132,
+        crop_y=174,
         crop_w=1344,
-        crop_h=726,
+        crop_h=684,
         banner_title=(
             "Power BI 自動評価ダッシュボード（Page 3）：\n"
             "A2 で一時低下した数値一致率が A3（Ontology＋統制）で 81.6% へ反転"
         ),
         legend_items=(
             LegendItem(
+                "#F59E0B",
+                "橙枠：上部 KPI（68.0% 等）は 4 段階全体集計（固定採点 120 実行の平均・合計）",
+            ),
+            LegendItem(
                 "#EF4444",
-                "赤枠：整備度層別（A0→A1→A2→A3）主要 3 指標の集合縦棒グラフ"
-                "（数値一致率 56.3%→71.8%→62.1%→81.6%）",
+                "赤枠：段階別比較（A0 56.3%→A1 71.8%→A2 62.1%→A3 81.6%｜"
+                "B02訂正で A3 82.5%・11/30）",
             ),
         ),
         boxes=(
+            HighlightBox(x=422, y=188, width=1294, height=116, color="#F59E0B"),
             HighlightBox(x=422, y=322, width=708, height=258, color="#EF4444"),
         ),
         banner_accent="#EF4444",
-        banner_height_css=176,
+        banner_height_css=216,
     ),
 )
 
@@ -770,7 +782,7 @@ _EDITORIAL_BASE_CSS = """
     border-top: 1px solid var(--rule);
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: flex-end;
     gap: 20px;
     font-size: 1rem;
     line-height: 1.45;
@@ -851,6 +863,7 @@ def _editorial_document(
     extra_css: str = "",
 ) -> tuple[str, int, int]:
     """Assemble a clean self-contained technical HTML figure at 1200px CSS width."""
+    footer_left_html = "<br />".join(_esc(line) for line in footer_left.splitlines())
     doc = f"""<!doctype html>
 <html lang="ja">
 <head>
@@ -872,7 +885,7 @@ def _editorial_document(
 {body_html}
     </section>
     <footer class="fig-footer">
-      <span>{_esc(footer_left)}</span>
+      <span>{footer_left_html}</span>
       <span class="source">{_esc(footer_right)}</span>
     </footer>
   </main>
@@ -992,6 +1005,10 @@ def _build_fig01_html(d1: dict[str, Any]) -> tuple[str, int, int]:
         f'stroke="{p["accent"]}" stroke-width="2" stroke-dasharray="6 4" />'
     )
 
+    reg_open = d1.get("store_regular_open_time")
+    gold_ratio_pct = d1.get("gold_median_energy_ratio_pct")
+    c2v2_days = d1.get("all_period_rain16_conflict_2v2_days")
+
     # Left lane headers (closed side — clean typography only, no decorative vertical bar)
     svg_parts.extend(
         [
@@ -1001,23 +1018,33 @@ def _build_fig01_html(d1: dict[str, Any]) -> tuple[str, int, int]:
             "休業記録</text>",
             f'<text x="0" y="140" fill="{p["soft_text"]}" font-size="17">'
             f'{_esc(d1["closure_id"])} · 東京 {d1["tokyo_precip_mm"]:.1f} mm</text>',
-            f'<text x="0" y="206" fill="{p["ink"]}" font-size="20" font-weight="700">'
+            f'<text x="0" y="202" fill="{p["ink"]}" font-size="20" font-weight="700">'
             "空調・30分電力</text>",
-            f'<text x="0" y="232" fill="{p["soft_text"]}" font-size="17">'
+            f'<text x="0" y="227" fill="{p["soft_text"]}" font-size="17">'
             f'17–21時 {d1["energy_17_21_kwh"]:.2f} kWh</text>',
-            f'<text x="0" y="256" fill="{p["secondary"]}" font-size="17" font-weight="700">'
-            f'平常日曜比 {d1["energy_ratio_pct"]:.1f}%</text>',
+            f'<text x="0" y="252" fill="{p["secondary"]}" font-size="17" font-weight="700">'
+            f'同月日曜平均比 {d1["energy_ratio_pct"]:.1f}%</text>',
         ]
     )
+    if gold_ratio_pct is not None:
+        svg_parts.append(
+            f'<text x="0" y="276" fill="{p["soft_text"]}" font-size="16">'
+            f"Gold中央値比 {float(gold_ratio_pct):.2f}%</text>"
+        )
 
     # Row 1: Closure schedule bar
+    pre_close_lbl = (
+        f"表示範囲内の閉店前（09:00〜16:00・通常開店{reg_open}）"
+        if reg_open
+        else "表示範囲内の閉店前（09:00〜16:00）"
+    )
     svg_parts.extend(
         [
             f'<rect x="{axis_left:.1f}" y="78" width="{x_16 - axis_left - 3:.1f}" height="44" '
             f'rx="4" fill="{p["surface"]}" stroke="{p["rule_strong"]}" stroke-width="1.2" />',
             f'<text x="{(axis_left + x_16) / 2:.1f}" y="106" text-anchor="middle" '
-            f'fill="{p["muted"]}" font-size="18" font-weight="600">'
-            "通常営業（09:00〜16:00）</text>",
+            f'fill="{p["muted"]}" font-size="16" font-weight="600">'
+            f"{_esc(pre_close_lbl)}</text>",
             f'<rect x="{x_16 + 3:.1f}" y="78" width="{axis_right - x_16 - 3:.1f}" height="44" '
             f'rx="4" fill="#EFF3F8" stroke="{p["secondary"]}" stroke-width="1.5" />',
             f'<text x="{(x_16 + axis_right) / 2:.1f}" y="106" text-anchor="middle" '
@@ -1212,10 +1239,19 @@ def _build_fig01_html(d1: dict[str, Any]) -> tuple[str, int, int]:
     svg_parts.append("</svg>")
 
     body_html = f'      <div class="timeline-wrap">{"".join(svg_parts)}</div>'
+    c2v2_suffix = (
+        f"、うち 4 系統 2 対 2 対立は {int(c2v2_days)} 店舗日" if c2v2_days is not None else ""
+    )
+    gold_suffix = (
+        f"［Gold通常営業日中央値比 {float(gold_ratio_pct):.2f}%］"
+        if gold_ratio_pct is not None
+        else ""
+    )
     footer_left = (
-        f"※ 全期間の大雨 16 時閉店 {d1['all_period_rain16_store_days']} 店舗日中 "
-        f"{d1['all_period_rain16_conflict_days']} 店舗日（計 "
-        f"{d1['all_period_rain16_after_orders']} 件）で同様の記録対立"
+        f"※ 大雨 16 時閉店 {d1['all_period_rain16_store_days']} 店舗日中 "
+        f"{d1['all_period_rain16_conflict_days']} 店舗日で閉店後 POS（計 "
+        f"{d1['all_period_rain16_after_orders']} 件）{c2v2_suffix}\n"
+        f"※ 電力比 {d1['energy_ratio_pct']:.1f}% は同月他日曜平均比{gold_suffix}"
     )
     footer_right = "出典: Contoso Coffee v1.0.0・気象庁"
     return _editorial_document(
@@ -1223,7 +1259,7 @@ def _build_fig01_html(d1: dict[str, Any]) -> tuple[str, int, int]:
         body_html=body_html,
         footer_left=footer_left,
         footer_right=footer_right,
-        canvas_height_css=816 + extra_svg_h,
+        canvas_height_css=840 + extra_svg_h,
     )
 
 
@@ -1326,7 +1362,7 @@ def _build_fig02_html(d2: dict[str, Any]) -> tuple[str, int, int]:
         'xmlns="http://www.w3.org/2000/svg" role="img" '
         'aria-labelledby="fig02b-title fig02b-desc">',
         '<title id="fig02b-title">補正前後の異常度（z-score）の変化</title>',
-        '<desc id="fig02b-desc">雨天や祝日の偽陽性が平常帯へ縮小する一方、RST-02 回収期間は '
+        '<desc id="fig02b-desc">雨天や祝日の残差が平常帯へ縮小する一方、RST-02 回収期間は '
         "+0.36σ のままで売上残差からは検知できないことを示すダンベル比較図。</desc>",
         "<defs>"
         '<marker id="z-arr-sec" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto">'
@@ -1495,17 +1531,27 @@ def _build_fig02_html(d2: dict[str, Any]) -> tuple[str, int, int]:
         {"".join(bottom_svg)}
       </div>"""
 
+    z_base = d2.get("robust_z_ge3_baseline")
+    z_full = d2.get("robust_z_ge3_full")
+    z_new = d2.get("robust_z_ge3_new")
+    z_note = (
+        f"※ |z|>=3 異常候補は {int(z_base)}→{int(z_full)} 件（新規 {int(z_new)} 件）へ増加。"
+        "残差は店舗別ロバスト z-score（1.4826×MAD）\n"
+        if (z_base is not None and z_full is not None and z_new is not None)
+        else ""
+    )
     return _editorial_document(
         title="天気・祝日補正モデルの精度と売上残差の変化",
         body_html=body_html,
         footer_left=(
+            f"{z_note}"
             f"対象: 営業 {d2['n_open_store_days']:,} 店舗日・"
             f"気象 {d2['n_jma_stations_retail']} 観測所"
         ),
         footer_right=(
             f"出典: Contoso Coffee v1.0.0・気象庁 {d2['n_jma_stations_total']} 観測所"
         ),
-        canvas_height_css=900,
+        canvas_height_css=926,
         extra_css=extra_css,
     )
 
@@ -1561,11 +1607,11 @@ def _build_fig03_html(d3: dict[str, Any]) -> tuple[str, int, int]:
             f'<rect x="{cx + 12}" y="{y1 + h1 + 16}" width="176" height="26" rx="3" '
             f'fill="{p["paper"]}" />',
             f'<text x="{cx + 16}" y="{y1 + h1 + 35}" fill="{p["accent"]}" '
-            'font-size="17" font-weight="700">温度上昇のまま出荷</text>',
+            'font-size="17" font-weight="700">温度上昇のまま製造</text>',
         ]
     )
 
-    # 02 -> 03 (left) and 04 (right): shared trunk then separate non-overlapping elbows
+    # 02 -> 03 (left, solid) and 04 (right, dashed: concurrent company-wide increase, inferred)
     fork_y = y2 + h2 + 36  # 352
     svg_parts.extend(
         [
@@ -1576,15 +1622,16 @@ def _build_fig03_html(d3: dict[str, Any]) -> tuple[str, int, int]:
             'marker-end="url(#f3-arr-accent)" />',
             f'<path d="M {cx},{fork_y} H {r_cx - 8} Q {r_cx},{fork_y} {r_cx},{fork_y + 8} '
             f'V {y3 - 3}" fill="none" stroke="{p["muted"]}" stroke-width="2.0" '
-            'marker-end="url(#f3-arr-muted)" />',
+            'stroke-dasharray="6 4" marker-end="url(#f3-arr-muted)" />',
             f'<rect x="{(cx + l_cx) // 2 - 44}" y="{fork_y - 30}" width="88" height="24" '
             f'rx="3" fill="{p["paper"]}" />',
             f'<text x="{(cx + l_cx) // 2}" y="{fork_y - 12}" text-anchor="middle" '
             f'fill="{p["accent"]}" font-size="17" font-weight="700">苦情急増</text>',
-            f'<rect x="{(cx + r_cx) // 2 - 44}" y="{fork_y - 30}" width="88" height="24" '
+            f'<rect x="{(cx + r_cx) // 2 - 104}" y="{fork_y - 30}" width="208" height="24" '
             f'rx="3" fill="{p["paper"]}" />',
             f'<text x="{(cx + r_cx) // 2}" y="{fork_y - 12}" text-anchor="middle" '
-            f'fill="{p["soft_text"]}" font-size="17" font-weight="600">返品波及</text>',
+            f'fill="{p["soft_text"]}" font-size="17" font-weight="600">'
+            "同時期の返品増（推測）</text>",
         ]
     )
 
@@ -1677,6 +1724,25 @@ def _build_fig03_html(d3: dict[str, Any]) -> tuple[str, int, int]:
             ]
         )
 
+    agtron_missing = d3.get("recall_agtron_missing")
+    agtron_detail = (
+        f"Agtron 規格外 {d3['recall_agtron_oos']} 件・欠測 {int(agtron_missing)} 件を含む"
+        f"全 {d3['recall_qc_pass']} 件が QC 合格"
+        if agtron_missing is not None
+        else (
+            f"Agtron 規格外 {d3['recall_agtron_oos']} 件を含む"
+            f"全 {d3['recall_qc_pass']} 件が QC 合格"
+        )
+    )
+    att_rows = d3.get("backup_attendance_rows")
+    paid_leave = d3.get("backup_paid_leave_rows")
+    staff_detail = (
+        f"実出勤 {d3['backup_staff']} 名（勤怠{int(att_rows)}行・有給{int(paid_leave)}）・"
+        f"7月QA個人残業最大 {d3['qa_overtime_hours']:.1f}h"
+        if (att_rows is not None and paid_leave is not None)
+        else f"実出勤 {d3['backup_staff']} 名・7月QA個人残業最大 {d3['qa_overtime_hours']:.1f}h"
+    )
+
     # Draw all 6 nodes AFTER connectors
     _add_wide_node(
         nx=c_left,
@@ -1699,13 +1765,10 @@ def _build_fig03_html(d3: dict[str, Any]) -> tuple[str, int, int]:
         is_focal=False,
         code="02  製造ロット（MES）",
         headline=(
-            f"7/8〜7/21 不良ロット連続出荷：{d3['recall_lot_count']} ロット・"
-            f"{d3['recall_produced_qty']:,} 個"
+            f"7/8〜7/21 回収・交換対象 {d3['recall_lot_count']} ロット"
+            f"（製造数 {d3['recall_produced_qty']:,} 個）"
         ),
-        detail=(
-            f"Agtron 規格外 {d3['recall_agtron_oos']} ロットを含む"
-            f"全 {d3['recall_qc_pass']} 件が QC 合格で出荷"
-        ),
+        detail=agtron_detail,
     )
     _add_branch_node(
         nx=l_x,
@@ -1720,8 +1783,8 @@ def _build_fig03_html(d3: dict[str, Any]) -> tuple[str, int, int]:
             f"（+{d3['inquiries_recovered_full']} 件を本文復元）"
         ),
         detail=(
-            f"候補 {d3['inquiries_partial_candidates']} 件 · "
-            f"CSAT {d3['july_quality_csat']:.2f}（平常 {d3['overall_csat']:.2f}）"
+            f"候補 {d3['inquiries_partial_candidates']} 件・"
+            f"7月品質関連平均 CSAT {d3['july_quality_csat']:.2f}（全期間 {d3['overall_csat']:.2f}）"
         ),
     )
     _add_branch_node(
@@ -1731,12 +1794,12 @@ def _build_fig03_html(d3: dict[str, Any]) -> tuple[str, int, int]:
         nh=h3,
         is_focal=False,
         code="04  小売・EC 返品",
-        heading="ロット回収に伴い月間返品が急増",
+        heading="同時期に全社の月間返品が増加",
         metric=(
             f"7月 {d3['returns_jul']} 件（+{ret_jul_pct}%）・"
             f"8月 {d3['returns_aug']} 件（+{ret_aug_pct}%）"
         ),
-        detail=f"上期平均 {d3['returns_h1_avg']:.1f} 件/月から大幅に増加",
+        detail=f"上期平均 {d3['returns_h1_avg']:.1f} 件/月から増加（全社月間集計）",
     )
     _add_wide_node(
         nx=c_left,
@@ -1762,9 +1825,7 @@ def _build_fig03_html(d3: dict[str, Any]) -> tuple[str, int, int]:
             f"別ライン RST-01 稼働：{d3['backup_lots']} ロット・{d3['backup_qty']} 個・"
             f"ガス {d3['backup_gas_ratio']:.1f} 倍（{d3['backup_gas_m3']:.1f} m³）"
         ),
-        detail=(
-            f"工場 {d3['backup_staff']} 名出勤 · 品質保証の残業 {d3['qa_overtime_hours']:.1f}h"
-        ),
+        detail=staff_detail,
     )
 
     svg_parts.append("</svg>")
@@ -1774,7 +1835,7 @@ def _build_fig03_html(d3: dict[str, Any]) -> tuple[str, int, int]:
         body_html=f'      <div>{"".join(svg_parts)}</div>',
         footer_left=(
             f"※ 回収期間の店舗売上残差は {d3['pos_residual_z']:+.2f}σ"
-            f"（+¥{int(d3['pos_residual_jpy']):,}）と平常圏"
+            f"（+¥{int(d3['pos_residual_jpy']):,}）と平常圏。破線は同時期の関連推測"
         ),
         footer_right="出典: Contoso Coffee v1.0.0",
         canvas_height_css=1112,
@@ -1897,8 +1958,13 @@ def _build_fig04_html(d4: dict[str, Any]) -> tuple[str, int, int]:
         cy = sy(float(r["all5_f1"]))
         if mid == "hybrid_gpt-6-luna":
             sc_svg.append(
-                f'<polygon points="{_diamond_points(cx, cy, 9.2)}" '
+                f'<polygon points="{_diamond_points(cx, cy, 8.8)}" '
                 f'fill="{p["accent"]}" stroke="{p["surface"]}" stroke-width="1.8" />'
+            )
+        elif mid == "gpt-6-luna":
+            sc_svg.append(
+                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="7.4" '
+                f'fill="{p["surface"]}" stroke="{p["muted"]}" stroke-width="2.0" />'
             )
         elif mid == "ai_func_custom_gpt6_luna":
             sc_svg.append(
@@ -1917,19 +1983,49 @@ def _build_fig04_html(d4: dict[str, Any]) -> tuple[str, int, int]:
             )
 
     r_hyb = by_id.get("hybrid_gpt-6-luna")
+    r_luna = by_id.get("gpt-6-luna")
     if r_hyb and r_hyb.get("cost_9523_usd") is not None and r_hyb.get("all5_f1") is not None:
         hx, hy = sx(float(r_hyb["cost_9523_usd"])), sy(float(r_hyb["all5_f1"]))
+        hyb_cost = float(r_hyb["cost_9523_usd"])
+        if (
+            r_luna
+            and r_luna.get("all5_f1") is not None
+            and r_luna.get("cost_9523_usd") is not None
+            and abs(float(r_luna["cost_9523_usd"]) - hyb_cost) < 0.005
+        ):
+            joint_head = "ハイブリッド (luna) / luna 単体"
+            joint_sub = (
+                f"同コスト ${hyb_cost:.2f} · "
+                f"F1 {float(r_luna['all5_f1']):.4f}→{float(r_hyb['all5_f1']):.4f}"
+            )
+            box_w = 408
+        elif (
+            r_luna
+            and r_luna.get("all5_f1") is not None
+            and r_luna.get("cost_9523_usd") is not None
+        ):
+            joint_head = "ハイブリッド (luna) / luna 単体"
+            joint_sub = (
+                f"${float(r_luna['cost_9523_usd']):.2f}→${hyb_cost:.2f} · "
+                f"F1 {float(r_luna['all5_f1']):.4f}→{float(r_hyb['all5_f1']):.4f}"
+            )
+            box_w = 432
+        else:
+            joint_head = "ハイブリッド (luna)"
+            joint_sub = (
+                f"F1 {float(r_hyb['all5_f1']):.4f} · ${hyb_cost:.2f}（最高精度・$1未満）"
+            )
+            box_w = 336
         sc_svg.extend(
             [
                 f'<line x1="{hx + 11:.1f}" y1="{hy:.1f}" x2="352" y2="{hy:.1f}" '
                 f'stroke="{p["accent"]}" stroke-width="1.6" />',
-                f'<rect x="356" y="{hy - 14:.1f}" width="336" height="48" rx="3" '
+                f'<rect x="356" y="{hy - 14:.1f}" width="{box_w}" height="48" rx="3" '
                 f'fill="{p["surface"]}" />',
                 f'<text x="362" y="{hy + 5:.1f}" fill="{p["accent"]}" '
-                'font-size="19" font-weight="700">ハイブリッド (luna)</text>',
+                f'font-size="18" font-weight="700">{_esc(joint_head)}</text>',
                 f'<text x="362" y="{hy + 28:.1f}" fill="{p["muted"]}" font-family="{mono}" '
-                f'font-size="16" font-weight="600">F1 {float(r_hyb["all5_f1"]):.4f} · '
-                f'${float(r_hyb["cost_9523_usd"]):.2f}（最高精度・$1未満）</text>',
+                f'font-size="16" font-weight="600">{_esc(joint_sub)}</text>',
             ]
         )
 
@@ -1997,6 +2093,11 @@ def _build_fig04_html(d4: dict[str, Any]) -> tuple[str, int, int]:
     for r in rows:
         mid = str(r["method_id"])
         name, sub = display_names.get(mid, (str(r["label"]), str(r["subtitle"])))
+        if mid == "ai_func_builtin_gpt5_mini":
+            raw_sub = str(r.get("subtitle") or "")
+            raw_cost_disp = str(r.get("cost_display") or "")
+            if "未取得" in raw_cost_disp or "CU-h" not in raw_sub:
+                sub = raw_sub or "Fabric 内蔵"
         row_cls = ""
         if mid == "hybrid_gpt-6-luna":
             row_cls = ' class="row-focal"'
@@ -2042,16 +2143,19 @@ def _build_fig04_html(d4: dict[str, Any]) -> tuple[str, int, int]:
         builtin_f1 = (
             f"F1 {float(builtin['all5_f1']):.4f}" if builtin.get("all5_f1") is not None else ""
         )
+        cls_cuh = d4.get("builtin_total_with_classify_cuh")
+        cls_note = f"［分類込約{int(cls_cuh)} CU-h］" if cls_cuh is not None else ""
         builtin_note = (
             '        <p class="scatter-note">\n'
             "          ※ AI Functions 組み込み (gpt-5-mini) は Fabric CU 課金（生成のみ推計 "
-            f'<span class="nw">{_esc(builtin_cost)}</span>・{_esc(builtin_f1)}'
+            f'<span class="nw">{_esc(builtin_cost)}</span>{_esc(cls_note)}・{_esc(builtin_f1)}'
             "）のため下表に記載。\n"
             "        </p>"
         )
     hyb_t = by_id.get("hybrid_gpt-6.1-terra")
     hyb_l = by_id.get("hybrid_gpt-6-luna")
-    cache_pct = float(d4["llm_cache_hit_rate"]) * 100
+    raw_cache = d4.get("llm_cache_hit_rate")
+    cache_pct = float(raw_cache) * 100.0 if raw_cache is not None else None
 
     extra_css = """
   .scatter-note {
@@ -2130,7 +2234,7 @@ def _build_fig04_html(d4: dict[str, Any]) -> tuple[str, int, int]:
           <thead>
             <tr>
               <th>構成</th>
-              <th>主要4ID</th>
+              <th>主要4ID F1</th>
               <th>全5種F1</th>
               <th>未分類50件</th>
               <th>対照30件偽陽性</th>
@@ -2148,7 +2252,25 @@ def _build_fig04_html(d4: dict[str, Any]) -> tuple[str, int, int]:
         strat_parts.append(f"terra ${float(hyb_t['cost_9523_stratified_usd']):.2f}")
     if hyb_l and hyb_l.get("cost_9523_stratified_usd") is not None:
         strat_parts.append(f"luna ${float(hyb_l['cost_9523_stratified_usd']):.2f}")
-    strat_suffix = f"｜層重み換算: {' / '.join(strat_parts)}" if strat_parts else ""
+    uncached_luna = d4.get("luna_uncached_9523_usd")
+    uncached_txt = (
+        f"（非キャッシュ時 luna 約${float(uncached_luna):.2f}）"
+        if uncached_luna is not None
+        else ""
+    )
+    cache_part = (
+        f"Foundry 直接キャッシュ {cache_pct:.1f}%{uncached_txt}・"
+        if cache_pct is not None
+        else ""
+    )
+    line1 = (
+        f"{cache_part}"
+        f"エラー {d4['llm_error_count']} 件・store={str(bool(d4['store_flag'])).lower()}"
+    )
+    if strat_parts:
+        line2 = f"層重み換算: {' / '.join(strat_parts)} · 容量/書込み課金別"
+    else:
+        line2 = "※ Fabric 容量/書込み課金別"
 
     return _editorial_document(
         title=(
@@ -2156,12 +2278,9 @@ def _build_fig04_html(d4: dict[str, Any]) -> tuple[str, int, int]:
             f"（全 {len(rows)} 構成の精度とコスト）"
         ),
         body_html=body_html,
-        footer_left=(
-            f"Foundry 直接キャッシュ {cache_pct:.1f}%・エラー {d4['llm_error_count']} 件・"
-            f"store={str(bool(d4['store_flag'])).lower()}{strat_suffix}"
-        ),
+        footer_left=f"{line1}\n{line2}",
         footer_right="出典: Contoso Coffee v1.0.0・Foundry 実測",
-        canvas_height_css=1072,
+        canvas_height_css=1098,
         extra_css=extra_css,
     )
 
@@ -2292,6 +2411,13 @@ def _build_fig05_html(d5: dict[str, Any]) -> tuple[str, int, int]:
     s02_pub = str(ex2["published_at"])
     pit_0315 = str(ex2["as_of_2025_03_15_pit_obs_ym"])
     pit_0404 = str(ex2["as_of_2025_04_04_pit_obs_ym"])
+    prev_leak = d5.get("prev_month_leak_days")
+    prev_eval = d5.get("prev_month_eval_days")
+    pit_joined = d5.get("pit_joined_days")
+    pit_null = d5.get("pit_initial_null_days")
+    total_days_n = int(d5["total_days"])
+    pit_leak_n = int(d5["pit_leak_days"])
+    pit_leak_pct = (pit_leak_n / total_days_n) * 100.0 if total_days_n > 0 else 0.0
     extra_css = """
   .pit-table {
     width: 100%;
@@ -2325,14 +2451,30 @@ def _build_fig05_html(d5: dict[str, Any]) -> tuple[str, int, int]:
   .pit-rate { font-weight: 700; font-size: 1.25rem; white-space: nowrap; }
   .pit-rate-ng { color: var(--accent); }
   .pit-rate-ok { color: var(--secondary); }
+  .pit-rate-sub {
+    display: block; font-size: 1rem; font-weight: 500; font-family: var(--font-sans);
+    color: var(--soft-text); margin-top: 4px; white-space: nowrap;
+  }
 """
+    prev_sub_html = (
+        f'<span class="pit-rate-sub">※ 前月結合も履歴あり '
+        f"{int(prev_leak):,}/{int(prev_eval):,} 日先読み</span>"
+        if (prev_leak is not None and prev_eval is not None)
+        else ""
+    )
+    pit_sub_html = (
+        f'<span class="pit-rate-sub">公表済みを結合 {int(pit_joined):,} 日・'
+        f"期初履歴不足 {int(pit_null)} 日（NULL）</span>"
+        if (pit_joined is not None and pit_null is not None)
+        else ""
+    )
     body_html = f"""      <div class="section-block">
         {"".join(gantt)}
       </div>
       <div class="section-block">
         <div class="section-head">
           <div class="section-title">
-            結合方式ごとの未来参照件数（全 {int(d5['total_days']):,} 日）
+            結合方式ごとの未来参照件数（全 {total_days_n:,} 日・公表日程監査）
           </div>
         </div>
         <table class="pit-table">
@@ -2347,28 +2489,30 @@ def _build_fig05_html(d5: dict[str, Any]) -> tuple[str, int, int]:
             <tr class="row-ng">
               <td>
                 <span class="pit-method">調査月ベース結合</span>
-                <span class="pit-method-sub mono">同月結合（YYYY-MM、前月でも一部先読み）</span>
+                <span class="pit-method-sub mono">同月結合（YYYY-MM）</span>
               </td>
               <td class="num mono pit-rate pit-rate-ng">
-                {int(d5['naive_leak_days']):,} / {int(d5['total_days']):,} 日
-                （{float(d5['naive_leak_rate_pct']):.0f}%）
+                {int(d5['naive_leak_days']):,} / {total_days_n:,} 日
+                （{float(d5['naive_leak_rate_pct']):.1f}%）
+                {prev_sub_html}
               </td>
               <td>
-                同月 2025-03（{_esc(s03_pub)} 公表）・前月 {_esc(ex2['obs_year_month'])}
-                （{_esc(s02_pub)} 公表）とも未公表
+                同月 2025-03（{_esc(s03_pub)} 公表）・<br />
+                前月 {_esc(ex2['obs_year_month'])}（{_esc(s02_pub)} 公表）とも未公表
               </td>
             </tr>
             <tr>
               <td>
-                <span class="pit-method">公表日基準結合</span>
+                <span class="pit-method">公表日ベース（PIT）結合</span>
                 <span class="pit-method-sub mono">published_at &lt;= 基準日</span>
               </td>
               <td class="num mono pit-rate pit-rate-ok">
-                {int(d5['pit_leak_days'])} / {int(d5['total_days']):,} 日（0.0%）
+                {pit_leak_n} / {total_days_n:,} 日（{pit_leak_pct:.1f}%）
+                {pit_sub_html}
               </td>
               <td>
-                公表済の {_esc(pit_0315)} 分を参照し、{_esc(s02_pub)} に
-                {_esc(pit_0404)} 分へ切替
+                公表済の {_esc(pit_0315)} 分を参照、<br />
+                {_esc(s02_pub)} に {_esc(pit_0404)} 分へ切替
               </td>
             </tr>
           </tbody>
@@ -2382,10 +2526,10 @@ def _build_fig05_html(d5: dict[str, Any]) -> tuple[str, int, int]:
         body_html=body_html,
         footer_left=(
             f"公表遅延（全 34 か月）：{min_lag}〜{max_lag} 日"
-            f"（中央値 {float(d5['median_lag_days']):.1f} 日）"
+            f"（中央値 {float(d5['median_lag_days']):.1f} 日）· 公表日程監査"
         ),
         footer_right="出典: 総務省統計局「家計調査」公表日程（2024-01〜2026-10）",
-        canvas_height_css=828,
+        canvas_height_css=864,
         extra_css=extra_css,
     )
 
@@ -2393,11 +2537,55 @@ def _build_fig05_html(d5: dict[str, Any]) -> tuple[str, int, int]:
 def _extract_fig06_layers(
     d6: dict[str, Any],
     axis_a: dict[str, Any] | None,
+    axis_a_corrected: dict[str, Any] | None = None,
 ) -> tuple[int, int, list[dict[str, Any]]]:
     """Return (total_questions, total_runs, ordered_layer_dicts) and cross-check snapshots."""
     snap_layers = list(d6["layers"])
     snap_order = [str(entry["layer"]) for entry in snap_layers]
     snap_by_layer = {str(entry["layer"]): entry for entry in snap_layers}
+
+    if axis_a_corrected is not None:
+        b02_rescore = axis_a_corrected.get("b02_corrected_rescore", {})
+        spec = b02_rescore.get("correction_spec", {})
+        d6_b02 = d6.get("b02_corrected")
+        if not d6_b02:
+            raise ValueError("Missing fig06.b02_corrected in chart_data_snapshot.json")
+        if int(d6_b02["active_staff"]) != int(spec["f01_2026_07_25_active_staff"]):
+            raise ValueError(
+                f"Snapshot mismatch on b02_corrected.active_staff: "
+                f"audit={spec['f01_2026_07_25_active_staff']} vs chart={d6_b02['active_staff']}"
+            )
+        for lk in snap_order:
+            corr_audit = b02_rescore["layers"][lk]["corrected"]
+            corr_chart = d6_b02.get("layers", {}).get(lk)
+            if not corr_chart:
+                raise ValueError(f"Missing b02_corrected.layers.{lk} in chart_data_snapshot.json")
+            for k in ("numeric_matched", "numeric_total", "overall_passed_count"):
+                if int(corr_chart[k]) != int(corr_audit[k]):
+                    raise ValueError(
+                        f"Snapshot mismatch on b02_corrected.{lk}.{k}: "
+                        f"audit={corr_audit[k]} vs chart={corr_chart[k]}"
+                    )
+        a3_human_audit = (
+            axis_a_corrected.get("abstention_human_audit", {})
+            .get("summary_by_layer", {})
+            .get("A3")
+        )
+        d6_ha3 = d6.get("human_audit_a3")
+        if a3_human_audit is not None:
+            if not d6_ha3:
+                raise ValueError("Missing fig06.human_audit_a3 in chart_data_snapshot.json")
+            for k in (
+                "abstain_required_count",
+                "human_abstained_count",
+                "human_fabricated_definitive_count",
+            ):
+                if int(d6_ha3[k]) != int(a3_human_audit[k]):
+                    raise ValueError(
+                        f"Snapshot mismatch on human_audit_a3.{k}: "
+                        f"audit={a3_human_audit[k]} vs chart={d6_ha3[k]}"
+                    )
+
     if axis_a is None:
         return int(d6["total_questions"]), int(d6["total_runs"]), snap_layers
 
@@ -2461,6 +2649,23 @@ def _extract_fig06_layers(
                     f"Snapshot mismatch on {lk}.by_category.{ckey}.{field}: "
                     f"axis_a={av} vs chart_snapshot={sv}"
                 )
+            for cnt_key in (
+                "numeric_matched",
+                "numeric_total",
+                "abstain_required_count",
+                "abstention_passed_count",
+            ):
+                if (
+                    cnt_key in sl["by_category"][ckey]
+                    and cnt_key in al["by_category"][ckey]
+                    and int(al["by_category"][ckey][cnt_key])
+                    != int(sl["by_category"][ckey][cnt_key])
+                ):
+                    raise ValueError(
+                        f"Snapshot mismatch on {lk}.by_category.{ckey}.{cnt_key}: "
+                        f"axis_a={al['by_category'][ckey][cnt_key]} vs "
+                        f"chart_snapshot={sl['by_category'][ckey][cnt_key]}"
+                    )
         ordered.append(al)
     return int(axis_a["total_questions"]), int(axis_a["total_runs"]), ordered
 
@@ -2468,11 +2673,12 @@ def _extract_fig06_layers(
 def _build_fig06_html(
     d6: dict[str, Any],
     axis_a: dict[str, Any] | None = None,
+    axis_a_corrected: dict[str, Any] | None = None,
 ) -> tuple[str, int, int]:
     """Fig 06: Clean white 3-tier vertical stack — wide line chart + two full-width tables."""
     p = _EDITORIAL_PALETTE
     mono = "Cascadia Mono, Consolas, ui-monospace, monospace"
-    total_q, total_runs, layers = _extract_fig06_layers(d6, axis_a)
+    total_q, total_runs, layers = _extract_fig06_layers(d6, axis_a, axis_a_corrected)
 
     stage_meta = {
         "A0": ("A0", "生データ"),
@@ -2518,7 +2724,7 @@ def _build_fig06_html(
             f'height="{plot_b - plot_t:.1f}" fill="{p["band"]}" />',
             f'<text x="{xs[2]:.1f}" y="28" text-anchor="middle" '
             f'fill="{p["muted"]}" font-size="17" font-weight="700">'
-            "A2：2ソース間の選択迷い（推測）</text>",
+            "A2：参照先・集計条件の取り違え疑い（推測）</text>",
         ]
     )
 
@@ -2661,7 +2867,11 @@ def _build_fig06_html(
 
     line_svg.append("</svg>")
 
-    # Section 2 Table: Overall pass & fabrication (full-width single column)
+    # Section 2 Table: Overall pass, B02 corrected sensitivity, fabrication, latency
+    b02_corr = d6.get("b02_corrected") or {}
+    b02_layers = b02_corr.get("layers") or {}
+    b02_staff = b02_corr.get("active_staff")
+    b02_col_hdr = f"B02訂正参考（{int(b02_staff)}名）" if b02_staff is not None else "B02訂正参考"
     summary_rows_html: list[str] = []
     for ld in layers:
         code, desc = stage_meta.get(str(ld["layer"]), (str(ld["layer"]), ""))
@@ -2675,42 +2885,103 @@ def _build_fig06_html(
         op_pct_str = _fmt_half_up((op_cnt / int(ld["total_questions"])) * 100.0, 1)
         med_str = _fmt_half_up(float(ld["latency"]["median_sec"]), 1)
         tr_cls = ' class="row-a3"' if is_a3 else ""
+
+        corr_entry = b02_layers.get(code)
+        if corr_entry:
+            c_matched = int(corr_entry["numeric_matched"])
+            c_total = int(corr_entry["numeric_total"])
+            c_pct = _fmt_half_up((c_matched / c_total) * 100.0, 1)
+            c_pass = int(corr_entry["overall_passed_count"])
+            if is_a3:
+                corr_cell = (
+                    f'<td class="num mono accent-txt">{c_pct}% '
+                    f'<span class="sub-pct">({c_matched}/{c_total})</span> · '
+                    f"{c_pass}/{int(ld['total_questions'])}</td>"
+                )
+            else:
+                corr_cell = (
+                    f'<td class="num mono muted-txt">{c_pct}% · '
+                    f"{c_pass}/{int(ld['total_questions'])}</td>"
+                )
+        else:
+            corr_cell = '<td class="num mono muted-txt">—</td>'
+
         summary_rows_html.append(
             f"<tr{tr_cls}>"
             f'<td><strong class="mono">{_esc(code)}</strong> '
             f'<span class="stage-desc">{_esc(desc)}</span></td>'
             f'<td class="num mono">{op_cnt}/{int(ld["total_questions"])} '
             f'<span class="sub-pct">({op_pct_str}%)</span></td>'
+            f"{corr_cell}"
             f"<td{fab_cls}>{_esc(fab_txt)}</td>"
             f'<td class="num mono muted-txt">{med_str}s</td>'
             "</tr>"
         )
 
-    # Section 3 Table: 3-category A0 -> A3 comparison (full-width single column)
+    # Section 3 Table: 3-category A0 -> A3 comparison with exact pre-rounding deltas & denominators
     a0_cats = layers[0]["by_category"]
     a3_cats = layers[-1]["by_category"]
     cat_specs = (
-        ("A_numeric_normalization", "数値・正規化", "数値一致", "numeric_match_rate", False),
-        ("B_cross_domain_causality", "部門横断・因果", "数値一致", "numeric_match_rate", False),
+        (
+            "A_numeric_normalization",
+            "数値・正規化",
+            "数値一致",
+            "numeric_matched",
+            "numeric_total",
+            "項目",
+            "numeric_match_rate",
+            False,
+        ),
+        (
+            "B_cross_domain_causality",
+            "部門横断・因果",
+            "数値一致",
+            "numeric_matched",
+            "numeric_total",
+            "項目",
+            "numeric_match_rate",
+            False,
+        ),
         (
             "C_contradiction_weather",
             "矛盾・判別不能",
-            "非捏造保留",
+            "適切な留保",
+            "abstention_passed_count",
+            "abstain_required_count",
+            "問",
             "contradiction_abstention_rate",
             True,
         ),
     )
     cat_rows_html: list[str] = []
-    for ckey, clabel, metric_lbl, field, is_focal in cat_specs:
-        v0 = float(a0_cats[ckey][field]) * 100.0
-        v3 = float(a3_cats[ckey][field]) * 100.0
+    for ckey, clabel, metric_lbl, num_key, denom_key, unit, field, is_focal in cat_specs:
+        c0 = a0_cats[ckey]
+        c3 = a3_cats[ckey]
+        denom0 = c0.get(denom_key)
+        denom3 = c3.get(denom_key)
+        if (
+            c0.get(num_key) is not None
+            and denom0
+            and c3.get(num_key) is not None
+            and denom3
+        ):
+            v0 = (int(c0[num_key]) / int(denom0)) * 100.0
+            v3 = (int(c3[num_key]) / int(denom3)) * 100.0
+        else:
+            v0 = float(c0[field]) * 100.0
+            v3 = float(c3[field]) * 100.0
+        denom_txt = (
+            f"（{_esc(metric_lbl)} / {int(denom3)} {_esc(unit)}）"
+            if denom3 is not None
+            else f"（{_esc(metric_lbl)}）"
+        )
         diff_str = _fmt_half_up(v3 - v0, 1, signed=True)
         tr_cls = ' class="row-focal-cat"' if is_focal else ""
         diff_cls = ' class="num mono accent-txt"' if is_focal else ' class="num mono strong-txt"'
         cat_rows_html.append(
             f"<tr{tr_cls}>"
             f"<td><strong>{_esc(clabel)}</strong>"
-            f' <span class="cat-metric">（{_esc(metric_lbl)}）</span></td>'
+            f' <span class="cat-metric">{denom_txt}</span></td>'
             f'<td class="num mono muted-txt">{_fmt_half_up(v0, 1)}%</td>'
             f'<td class="num mono strong-txt">{_fmt_half_up(v3, 1)}%</td>'
             f"<td{diff_cls}>{diff_str} pt</td>"
@@ -2779,15 +3050,16 @@ def _build_fig06_html(
       </div>
       <div class="section-block">
         <div class="section-head">
-          <div class="section-title">厳格総合合格・誤断定・応答中央値</div>
+          <div class="section-title">厳格総合合格・B02訂正参考・誤断定・応答中央値</div>
         </div>
         <table class="eval-table">
           <thead>
             <tr>
               <th>整備度</th>
-              <th>厳格合格</th>
+              <th>厳格合格（固定）</th>
+              <th>{_esc(b02_col_hdr)}</th>
               <th>誤断定</th>
-              <th>応答中央値</th>
+              <th>応答中央値（正常分）</th>
             </tr>
           </thead>
           <tbody>
@@ -2797,7 +3069,7 @@ def _build_fig06_html(
       </div>
       <div class="section-block">
         <div class="section-head">
-          <div class="section-title">3 カテゴリ別の A0 → A3 変化（各 10 問）</div>
+          <div class="section-title">3 カテゴリ別の A0 → A3 変化（固定採点）</div>
         </div>
         <table class="eval-table">
           <thead>
@@ -2814,14 +3086,46 @@ def _build_fig06_html(
         </table>
       </div>"""
 
+    ha3 = d6.get("human_audit_a3") or {}
+    if all(
+        k in ha3
+        for k in (
+            "human_abstained_count",
+            "abstain_required_count",
+            "human_fabricated_definitive_count",
+        )
+    ):
+        ha_abs = int(ha3["human_abstained_count"])
+        ha_req = int(ha3["abstain_required_count"])
+        ha_fab = int(ha3["human_fabricated_definitive_count"])
+        c01_foot = (
+            f"* C01 否定誤検出（人手監査 A3 留保 {ha_abs}/{ha_req}・"
+            f"誤断定 {ha_fab}/{ha_req} C10）。"
+        )
+    else:
+        c01_foot = "* C01 は否定文の誤検出。"
+    b02_a3 = b02_layers.get("A3")
+    if b02_a3 and b02_staff is not None:
+        b02_a3_pct = _fmt_half_up(
+            (int(b02_a3["numeric_matched"]) / int(b02_a3["numeric_total"])) * 100.0, 1
+        )
+        b02_foot = (
+            f"B02訂正({int(b02_staff)}名)で A3 {b02_a3_pct}% "
+            f"({int(b02_a3['numeric_matched'])}/{int(b02_a3['numeric_total'])})・"
+            f"厳格 {int(b02_a3['overall_passed_count'])}/{total_q}。"
+        )
+    else:
+        b02_foot = ""
+
     return _editorial_document(
         title=f"データ整備度 A0〜A3 の自動評価結果（{total_q} 問 × {len(layers)} 層）",
         body_html=body_html,
         footer_left=(
-            "* C01 は否定文の誤検出（C10 見落としあり）。エラー 2 件は A0 のみ。"
+            f"{c01_foot}エラー 2 件は A0 のみ。\n"
+            f"変化量は丸め前算出。{b02_foot}"
         ),
         footer_right="出典: Contoso Coffee v1.0.0 × Fabric Data Agent 実測",
-        canvas_height_css=1196,
+        canvas_height_css=1228,
         extra_css=extra_css,
     )
 
@@ -2831,6 +3135,7 @@ def build_modern_chart_html(
     chart_snapshot: dict[str, Any],
     *,
     axis_a_snapshot: dict[str, Any] | None = None,
+    axis_a_corrected_snapshot: dict[str, Any] | None = None,
 ) -> tuple[str, int, int]:
     """Build a data-driven modern editorial HTML figure for ``fig01`` .. ``fig06``."""
     if chart_id == "fig01":
@@ -2844,7 +3149,9 @@ def build_modern_chart_html(
     if chart_id == "fig05":
         return _build_fig05_html(chart_snapshot["fig05"])
     if chart_id == "fig06":
-        return _build_fig06_html(chart_snapshot["fig06"], axis_a_snapshot)
+        return _build_fig06_html(
+            chart_snapshot["fig06"], axis_a_snapshot, axis_a_corrected_snapshot
+        )
     raise ValueError(f"Unknown Article 1 chart_id: {chart_id!r}")
 
 
@@ -2937,6 +3244,7 @@ def render_all_images(
     charts_dir: Path = DEFAULT_CHARTS_DIR,
     chart_snapshot_path: Path | None = None,
     axis_a_snapshot_path: Path | None = None,
+    axis_a_corrected_snapshot_path: Path | None = None,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
     browser_exe: Path | None = None,
     only: str = "all",
@@ -2992,11 +3300,21 @@ def render_all_images(
                 chart_snapshot_path=chart_snapshot_path,
                 axis_a_snapshot_path=axis_a_snapshot_path,
             )
+            corr_path = axis_a_corrected_snapshot_path or DEFAULT_AXIS_A_CORRECTED_SNAPSHOT
+            if corr_path.is_file():
+                axis_corrected_snapshot: dict[str, Any] | None = json.loads(
+                    corr_path.read_text(encoding="utf-8")
+                )
+            elif axis_a_corrected_snapshot_path is not None:
+                raise FileNotFoundError(f"Axis A corrected audit snapshot not found: {corr_path}")
+            else:
+                axis_corrected_snapshot = None
             for cspec in selected_charts:
                 html_doc, w_css, h_css = build_modern_chart_html(
                     cspec.chart_id,
                     chart_snapshot,
                     axis_a_snapshot=axis_snapshot,
+                    axis_a_corrected_snapshot=axis_corrected_snapshot,
                 )
                 out_path = output_dir / cspec.output_filename
                 pw, ph, size = render_html_to_png(

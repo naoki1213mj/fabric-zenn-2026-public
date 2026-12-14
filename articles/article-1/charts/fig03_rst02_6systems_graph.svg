@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 692" width="1200" height="692" role="img" aria-labelledby="fig03-rst02-6systems-title fig03-rst02-6systems-desc">
   <title id="fig03-rst02-6systems-title">焙煎機 RST-02 熱電対劣化：全店 POS 平均残差（+0.36σ）に表れない 6 系統因果グラフ</title>
-  <desc id="fig03-rst02-6systems-desc">焙煎機RST-02の熱電対劣化による過焙煎が、IoT温度ドリフトから製造51ロット、問い合わせ確定93件、CMMS修理WO-2026-0072、土曜代替生産、返品増加へと波及する6系統因果グラフ。</desc>
+  <desc id="fig03-rst02-6systems-desc">焙煎機RST-02の熱電対劣化による過焙煎について、IoT温度ドリフトから製造51ロット、問い合わせ確定93件、CMMS修理WO-2026-0072、土曜代替生産と同時期の返品増加を並置する6系統図。</desc>
   <defs>
     <marker id="fig03-rst02-6systems-arrow-muted" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
       <polygon points="0 0, 10 4, 0 8" fill="#475569"/>
@@ -28,7 +28,7 @@
   <text x="36" y="72" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#475569">2026-07-08〜25（熊谷工場 F01・全店・EC）。設備 IoT・製造ロット・CMMS・問い合わせ・代替生産（BEMS/勤怠）・返品を横断接続</text>
   <line x1="36" y1="88" x2="1164" y2="88" stroke="#e2e8f0" stroke-width="1.5"/>
   <line x1="376" y1="208" x2="430" y2="208" stroke="#c2410c" stroke-width="2.5" marker-end="url(#fig03-rst02-6systems-arrow-coral)"/>
-  <line x1="768" y1="208" x2="822" y2="208" stroke="#475569" stroke-width="2.5" marker-end="url(#fig03-rst02-6systems-arrow-muted)"/>
+  <line x1="768" y1="208" x2="822" y2="208" stroke="#475569" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#fig03-rst02-6systems-arrow-muted)"/>
   <path d="M 552 292 L 552 328 Q 552 336 544 336 L 216 336 Q 208 336 208 344 L 208 374" fill="none" stroke="#c2410c" stroke-width="2.5" marker-end="url(#fig03-rst02-6systems-arrow-coral)"/>
   <rect x="290" y="302" width="184" height="24" rx="4" fill="#ffffff" stroke="#fdba74" stroke-width="1"/>
   <text x="382" y="319" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="middle">焦げ臭・苦味苦情が急増</text>
@@ -48,16 +48,16 @@
   <text x="508.0" y="151" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">SYSTEM 2 / MES</text>
   <text x="446" y="182" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#0f172a">② 製造ロット（7/8〜7/21）</text>
   <text x="446" y="212" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">回収・交換対象：51 ロット・12,444 個</text>
-  <text x="446" y="238" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">Agtron 規格外 40 ロットも</text>
-  <text x="446" y="264" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">全 51 ロットが QC「合格」すり抜け</text>
+  <text x="446" y="238" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">Agtron 規格外 40 件・欠測 11 件を含む</text>
+  <text x="446" y="264" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">全 51 ロットが QC「合格」</text>
   <rect x="824" y="124" width="336" height="168" rx="8" fill="#ffffff"/>
   <rect x="824" y="124" width="336" height="168" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
   <rect x="838" y="136" width="151" height="22" rx="4" fill="#475569"/>
   <text x="913.5" y="151" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">SYSTEM 6 / POS・EC</text>
-  <text x="838" y="182" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#0f172a">⑥ 小売・EC 返品増加</text>
+  <text x="838" y="182" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#0f172a">⑥ 小売・EC 返品（同時期の全社増）</text>
   <text x="838" y="212" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">2026 上期平均：23.0 件 / 月</text>
   <text x="838" y="238" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">→ 2026-07：34 件（+48%）</text>
-  <text x="838" y="264" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">→ 2026-08：37 件（+61%）へ波及</text>
+  <text x="838" y="264" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">→ 2026-08：37 件（+61%）［関連推測］</text>
   <rect x="40" y="376" width="336" height="168" rx="8" fill="#ffffff"/>
   <rect x="40" y="376" width="336" height="168" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
   <rect x="54" y="388" width="161" height="22" rx="4" fill="#c2410c"/>
@@ -65,7 +65,7 @@
   <text x="54" y="434" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#0f172a">④ 問い合わせ（text_entity_link）</text>
   <text x="54" y="464" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">構造化列 63 件 → 本文復元で確定 93 件</text>
   <text x="54" y="490" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">（+30 件復元＋部分表記候補 9 件）</text>
-  <text x="54" y="516" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">7 月品質系 CSAT 2.61（平常 3.86）</text>
+  <text x="54" y="516" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">7月品質関連平均 CSAT 2.61（全期間 3.86）</text>
   <rect x="432" y="376" width="336" height="168" rx="8" fill="#ffffff"/>
   <rect x="432" y="376" width="336" height="168" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
   <rect x="446" y="388" width="131" height="22" rx="4" fill="#1d4ed8"/>
@@ -81,10 +81,10 @@
   <text x="838" y="434" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#0f172a">⑤ 7/25 土曜代替生産（F01）</text>
   <text x="838" y="464" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">RST-01 で 3 ロット・602 個を代替生産</text>
   <text x="838" y="490" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">都市ガス 3.8 倍（57.6→217.6 m³）</text>
-  <text x="838" y="516" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">通常 0 人の土曜に工場 40 名が出勤</text>
+  <text x="838" y="516" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="400" fill="#0f172a">実出勤 38 名（勤怠40行・有給2）</text>
   <rect x="40" y="574" width="1120" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="56" y="599" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">なぜ 6 系統横断が不可欠か：回収期間の店舗 POS 平均残差は +0.36σ（+¥3,835）と減収を示さず、POS 単体では特定困難</text>
-  <text x="56" y="621" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#475569">付随影響：品質保証部（D108）の 7 月最大残業が 47.4 時間（36 協定 45 時間超過）。Ontology / Graph による横断接続で全貌を初可視化。</text>
+  <text x="56" y="621" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#475569">付随影響：品質保証部（D108）の 7 月個人最大残業が 47.4 時間（36 協定 45 時間超過）。Ontology / Graph による横断接続で全貌を初可視化。</text>
   <line x1="36" y1="654" x2="1164" y2="654" stroke="#e2e8f0" stroke-width="1"/>
   <text x="36" y="676" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="12" fill="#64748b">出典：Contoso Coffee ダミーデータ v1.0.0（CC BY 4.0）実測値より自動生成。</text>
 </svg>

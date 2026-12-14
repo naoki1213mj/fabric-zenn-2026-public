@@ -1,0 +1,69 @@
+table fact_subscriptions
+	lineageTag: 24121352-7fc3-5cdc-9d39-bc9d9da77985
+
+	measure 'Price Hike Cancel Count' = CALCULATE(COUNTROWS(fact_subscriptions), fact_subscriptions[cancel_reason] = "値上げのため")
+		formatString: #,##0
+		lineageTag: 3cd8f623-402d-5a7c-bdab-611b3b914a85
+
+	column subscription_id
+		dataType: string
+		lineageTag: 71dbd519-8a13-5c64-aeb1-043f9552bba0
+		summarizeBy: none
+		sourceColumn: subscription_id
+
+	column customer_id
+		dataType: string
+		lineageTag: 5a724907-e0e6-5a05-9513-790be26d3876
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column product_id
+		dataType: string
+		lineageTag: c4367d89-2c84-5070-8016-eeb0e0b67730
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column start_date
+		dataType: string
+		lineageTag: 1c274413-5001-5e59-834c-be4603b0b4aa
+		summarizeBy: none
+		sourceColumn: start_date
+
+	column billing_day
+		dataType: int64
+		formatString: 0
+		lineageTag: f0b9f4f8-b3c2-54b0-9622-10c17779aeed
+		summarizeBy: none
+		sourceColumn: billing_day
+
+	column status
+		dataType: string
+		lineageTag: f57251df-6099-5043-844d-933d90e69569
+		summarizeBy: none
+		sourceColumn: status
+
+	column cancel_date
+		dataType: string
+		lineageTag: 6fbf15a8-f15c-54d4-839a-0e48b60d44fd
+		summarizeBy: none
+		sourceColumn: cancel_date
+
+	column cancel_reason
+		dataType: string
+		lineageTag: 7b6526c1-06a4-5938-a360-41e34fc52d90
+		summarizeBy: none
+		sourceColumn: cancel_reason
+
+	column skip_count
+		dataType: int64
+		formatString: 0
+		lineageTag: bf12eabb-a2ef-59c3-99b8-1e83de84325b
+		summarizeBy: none
+		sourceColumn: skip_count
+
+	partition fact_subscriptions = entity
+		mode: directLake
+		source
+			entityName: fact_subscriptions
+			schemaName: dbo
+			expressionSource: DatabaseQuery

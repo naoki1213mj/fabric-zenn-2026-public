@@ -5,7 +5,9 @@ over MCP Streamable HTTP in isolated per-question sessions, persists every singl
 response immediately to a gitignored JSONL checkpoint
 (`data/processed/eval_axis_a/raw_responses.jsonl`), scores all 120 runs deterministically
 via `foundry/eval/axis_a/scorer.py`, and emits:
-  - `foundry/eval/axis_a/axis_a_summary_snapshot.json` (redacted, committed summary)
+  - `data/processed/eval_axis_a/user_axis_a_summary.json` (gitignored user run summary;
+    the committed author reference `foundry/eval/axis_a/axis_a_summary_snapshot.json`
+    is never overwritten unless explicitly passed to `--snapshot-out`)
   - `data/processed/eval_axis_a/fact_axis_a_eval_results.parquet` (120-row Gold table)
 """
 
@@ -39,7 +41,8 @@ from scripts.fabric.fabric_client import FabricClient
 from scripts.fabric.query_data_agent import DataAgentMCPClient
 
 DEFAULT_RAW_JSONL = Path("data/processed/eval_axis_a/raw_responses.jsonl")
-DEFAULT_SNAPSHOT_PATH = Path("foundry/eval/axis_a/axis_a_summary_snapshot.json")
+AUTHOR_REFERENCE_SNAPSHOT_PATH = Path("foundry/eval/axis_a/axis_a_summary_snapshot.json")
+DEFAULT_SNAPSHOT_PATH = Path("data/processed/eval_axis_a/user_axis_a_summary.json")
 DEFAULT_PARQUET_PATH = Path("data/processed/eval_axis_a/fact_axis_a_eval_results.parquet")
 
 
@@ -243,6 +246,11 @@ def query_with_retry(
                 throttle_hits += 1
             can_retry = attempt < max_retries and (auth_err or is_retryable_error(exc))
             if not can_retry:
+                try:
+                    exc.attempts = attempt + 1  # type: ignore[attr-defined]
+                    exc.throttle_hits = throttle_hits  # type: ignore[attr-defined]
+                except Exception:
+                    pass
                 raise
             if auth_err and on_auth_error is not None:
                 on_auth_error()
@@ -370,7 +378,9 @@ def run_axis_a_evaluation(
                 "elapsed_sec": wall_elapsed,
                 "wall_elapsed_sec": wall_elapsed,
                 "attempts": int(getattr(exc, "attempts", 1)),
-                "throttle_hits": 1 if is_throttle_error(exc) else 0,
+                "throttle_hits": int(
+                    getattr(exc, "throttle_hits", 1 if is_throttle_error(exc) else 0)
+                ),
                 "has_error": True,
                 "error_message": redact_sensitive_text(str(exc)[:400], extra_secrets=extra_secrets),
                 "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -752,13 +762,79 @@ def _collect_env_secrets(env: dict[str, str]) -> list[str]:
     return [env[k].strip() for k in keys if env.get(k, "").strip()]
 
 
-def main() -> None:
+def compare_with_reference_snapshot(
+    user_snapshot: dict[str, Any],
+    reference_snapshot: dict[str, Any],
+) -> dict[str, Any]:
+    """Compare a user evaluation snapshot against the committed author reference snapshot."""
+    rate_keys = (
+        "numeric_match_rate",
+        "evidence_id_match_rate",
+        "contradiction_abstention_rate",
+        "overall_pass_rate",
+    )
+    count_keys = (
+        "fabricated_definitive_count",
+        "over_abstention_count",
+        "overall_passed_count",
+    )
+    user_layers = user_snapshot.get("layers") or {}
+    ref_layers = reference_snapshot.get("layers") or {}
+    comparison: dict[str, Any] = {}
+    for layer in user_snapshot.get("layers_order") or list(user_layers.keys()):
+        if layer not in user_layers or layer not in ref_layers:
+            continue
+        u_obj = user_layers[layer]
+        r_obj = ref_layers[layer]
+        layer_diff: dict[str, Any] = {}
+        for k in rate_keys:
+            u_val = float(u_obj[k])
+            r_val = float(r_obj[k])
+            layer_diff[k] = {
+                "user": round(u_val, 4),
+                "reference": round(r_val, 4),
+                "delta": round(u_val - r_val, 4),
+            }
+        for k in count_keys:
+            u_int = int(u_obj[k])
+            r_int = int(r_obj[k])
+            layer_diff[k] = {
+                "user": u_int,
+                "reference": r_int,
+                "delta": u_int - r_int,
+            }
+        comparison[layer] = layer_diff
+    return comparison
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    """Build CLI argument parser for Axis A evaluation runner."""
     parser = argparse.ArgumentParser(
         description="Run and score Axis A 120 evaluations (A0-A3 x 30 questions) with resume."
     )
     parser.add_argument("--questions", type=Path, default=DEFAULT_QUESTIONS_PATH)
     parser.add_argument("--raw-jsonl", type=Path, default=DEFAULT_RAW_JSONL)
-    parser.add_argument("--snapshot-out", type=Path, default=DEFAULT_SNAPSHOT_PATH)
+    parser.add_argument(
+        "--snapshot-out",
+        type=Path,
+        default=DEFAULT_SNAPSHOT_PATH,
+        help=(
+            "Output summary snapshot JSON path. Defaults to gitignored "
+            "data/processed/eval_axis_a/user_axis_a_summary.json so the committed "
+            "author reference snapshot is never overwritten by default."
+        ),
+    )
+    parser.add_argument(
+        "--reference-snapshot",
+        type=Path,
+        default=AUTHOR_REFERENCE_SNAPSHOT_PATH,
+        help="Committed author reference snapshot path used with --compare-reference.",
+    )
+    parser.add_argument(
+        "--compare-reference",
+        action="store_true",
+        help="Print per-layer metric deltas against --reference-snapshot after scoring.",
+    )
     parser.add_argument("--parquet-out", type=Path, default=DEFAULT_PARQUET_PATH)
     parser.add_argument(
         "--layers",
@@ -775,7 +851,12 @@ def main() -> None:
     parser.add_argument("--capacity-sku", default="F2")
     parser.add_argument("--temporary-scale-used", action="store_true")
     parser.add_argument("--scale-note", default="")
-    args = parser.parse_args()
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
 
     all_questions = load_axis_a_questions(args.questions)
     if args.question_ids:
@@ -880,6 +961,21 @@ def main() -> None:
             for layer, obj in snapshot["layers"].items()
         }
         print(json.dumps(compact, ensure_ascii=False, indent=2))
+        if args.compare_reference:
+            if not args.reference_snapshot.is_file():
+                raise FileNotFoundError(
+                    f"Reference snapshot not found for --compare-reference: "
+                    f"{args.reference_snapshot}"
+                )
+            ref_snapshot = json.loads(args.reference_snapshot.read_text(encoding="utf-8"))
+            diff = compare_with_reference_snapshot(snapshot, ref_snapshot)
+            print(
+                json.dumps(
+                    {"reference_comparison": diff},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
     else:
         smoke_summary = build_axis_a_summary_snapshot(
             target_questions, records, layers=args.layers, extra_secrets=extra_secrets

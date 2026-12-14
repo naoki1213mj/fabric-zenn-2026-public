@@ -1,0 +1,72 @@
+relationship rel_orders_store
+	fromColumn: fact_pos_orders.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_orders_calendar
+	fromColumn: fact_pos_orders.order_date
+	toColumn: dim_calendar.date
+
+relationship rel_lines_orders
+	fromColumn: fact_pos_order_lines.order_id
+	toColumn: fact_pos_orders.order_id
+
+relationship rel_lines_product
+	fromColumn: fact_pos_order_lines.product_id
+	toColumn: dim_product.product_id
+
+relationship rel_recon_store
+	fromColumn: fact_store_daily_reconciliation.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_recon_calendar
+	fromColumn: fact_store_daily_reconciliation.date
+	toColumn: dim_calendar.date
+
+relationship rel_residual_store
+	fromColumn: fact_weather_sales_residual.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_residual_calendar
+	fromColumn: fact_weather_sales_residual.sales_date
+	toColumn: dim_calendar.date
+
+relationship rel_lots_product
+	fromColumn: fact_production_lots.product_id
+	toColumn: dim_product.product_id
+
+relationship rel_lots_equipment
+	fromColumn: fact_production_lots.equipment_id
+	toColumn: dim_equipment.equipment_id
+
+relationship rel_failures_equipment
+	fromColumn: fact_equipment_failures.equipment_id
+	toColumn: dim_equipment.equipment_id
+
+relationship rel_inquiries_store
+	fromColumn: fact_inquiries.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_inquiries_product
+	fromColumn: fact_inquiries.product_id
+	toColumn: dim_product.product_id
+
+relationship rel_inquiries_calendar
+	isActive: false
+	fromColumn: fact_inquiries.received_date
+	toColumn: dim_calendar.date
+
+relationship rel_subs_product
+	fromColumn: fact_subscriptions.product_id
+	toColumn: dim_product.product_id
+
+relationship rel_reports_store
+	fromColumn: fact_daily_store_reports.store_id
+	toColumn: dim_store.store_id
+
+relationship rel_funnel_calendar
+	fromColumn: fact_app_checkout_funnel.event_date
+	toColumn: dim_calendar.date
+
+relationship rel_jma_calendar
+	fromColumn: fact_jma_daily_observations.obs_date
+	toColumn: dim_calendar.date

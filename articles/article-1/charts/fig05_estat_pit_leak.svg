@@ -66,11 +66,11 @@
   <rect x="36" y="406" width="552" height="108" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
   <text x="54" y="434" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#b91c1c">× NG：調査月（YYYY-MM）単純一致結合</text>
   <text x="54" y="462" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">2025-03-15 時点でまだ存在しない 2025-02 分（2025-04-04 公表）を参照</text>
-  <text x="54" y="488" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#b91c1c">→ 全 1,035 日中 1,035 日（100.0%）が未来情報リーク！</text>
+  <text x="54" y="488" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#b91c1c">→ 全 1,035 日中 1,035 日（100.0%）先読み（前月も 1,004/1,004 日）</text>
   <rect x="612" y="406" width="552" height="108" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
   <text x="630" y="434" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#0f766e">○ OK：point-in-time 結合（published_at &lt;= as_of_date）</text>
   <text x="630" y="462" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">2025-03-15 時点は公表済みの 2025-01 分（2025-03-11 公表）のみ結合</text>
-  <text x="630" y="488" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f766e">→ 未来リーク 0 日（0.0%）。2025-04-04 に初めて 2025-02 分を反映</text>
+  <text x="630" y="488" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f766e">→ 未来リーク 0 日（0.0%・結合 968 日 / 期初不足 67 日）</text>
   <rect x="36" y="534" width="620" height="88" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
   <text x="54" y="562" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="15" font-weight="700" fill="#0f172a">全 34 か月（2024-01〜2026-10）公表遅延の実測分布</text>
   <text x="54" y="588" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">最小 34 日 ／ 中央値 38.0 日 ／ 最大 42 日（翌々月上旬公表）</text>

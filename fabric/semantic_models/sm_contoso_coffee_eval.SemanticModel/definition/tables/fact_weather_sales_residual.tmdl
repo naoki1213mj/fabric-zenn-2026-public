@@ -1,0 +1,237 @@
+table fact_weather_sales_residual
+	lineageTag: 15c894d4-e704-5474-a793-151635fa9f98
+
+	measure 'Total Actual Store Sales' = SUM(fact_weather_sales_residual[actual_sales_jpy])
+		formatString: #,##0
+		lineageTag: 31d6ac47-11fd-5f8b-bd86-4291034b322d
+
+	measure 'Total Weather Adjusted Residual JPY' = SUM(fact_weather_sales_residual[residual_jpy])
+		formatString: #,##0.0
+		lineageTag: 2833a39c-c4ce-5de0-b08c-4917eca068ba
+
+	measure 'Avg Weather Residual Z' = AVERAGE(fact_weather_sales_residual[residual_z])
+		formatString: 0.0000
+		lineageTag: 969dcd00-1827-5eaf-8a01-404171832928
+
+	column store_sales_date_id
+		dataType: string
+		lineageTag: 2abeb21e-2242-5952-8c56-0712cc9d05df
+		summarizeBy: none
+		sourceColumn: store_sales_date_id
+
+	column store_id
+		dataType: string
+		lineageTag: 7789cf11-12ab-58da-ace5-a8869b468ac5
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column store_name
+		dataType: string
+		lineageTag: 655dd65c-8841-519a-b394-369b3e555a62
+		summarizeBy: none
+		sourceColumn: store_name
+
+	column sales_date
+		dataType: string
+		lineageTag: 6ee5b2f4-6468-5d11-86bd-4049fa1775d8
+		summarizeBy: none
+		sourceColumn: sales_date
+
+	column area_type
+		dataType: string
+		lineageTag: 90a1e433-bbe3-5094-b2cc-7efc4d3975fa
+		summarizeBy: none
+		sourceColumn: area_type
+
+	column jma_prec_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e766d8b-c1a0-5050-ae47-3f68ab3df7e3
+		summarizeBy: none
+		sourceColumn: jma_prec_no
+
+	column jma_block_no
+		dataType: int64
+		formatString: 0
+		lineageTag: a790fb96-50d4-5a0a-8d59-6ddabb8190a4
+		summarizeBy: none
+		sourceColumn: jma_block_no
+
+	column station_name
+		dataType: string
+		lineageTag: 6bf9afaf-4892-5c45-9fb1-7f1b1d11e65c
+		summarizeBy: none
+		sourceColumn: station_name
+
+	column operating_status
+		dataType: string
+		lineageTag: 2c709a05-09e5-5df8-8541-60992f5a8436
+		summarizeBy: none
+		sourceColumn: operating_status
+
+	column closure_type
+		dataType: string
+		lineageTag: 8188c3c3-577c-5f7a-be85-483af09eac09
+		summarizeBy: none
+		sourceColumn: closure_type
+
+	column closure_id
+		dataType: string
+		lineageTag: 79706889-33a3-5e30-9d81-f12aedfc4412
+		summarizeBy: none
+		sourceColumn: closure_id
+
+	column is_full_day_closure
+		dataType: boolean
+		lineageTag: 1d579ee6-e772-548e-ab82-4b8d24f1efba
+		summarizeBy: none
+		sourceColumn: is_full_day_closure
+
+	column is_holiday
+		dataType: boolean
+		lineageTag: 6a07f6eb-a923-5e72-9f5f-8782d23d4236
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 38230828-1f2b-520d-83b1-3cdb292624b3
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column weekday_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 808eed6f-fc38-56b3-8de9-74af3b719278
+		summarizeBy: none
+		sourceColumn: weekday_num
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 36f076c3-6638-5aa9-8c43-830d82044f7d
+		summarizeBy: none
+		sourceColumn: month
+
+	column order_count
+		dataType: int64
+		formatString: 0
+		lineageTag: d86bc745-edcf-5b28-b137-b456e4a96864
+		summarizeBy: none
+		sourceColumn: order_count
+
+	column actual_sales_jpy
+		dataType: int64
+		formatString: 0
+		lineageTag: d3416577-a28c-57f6-b3a9-03cbb39baa0e
+		summarizeBy: none
+		sourceColumn: actual_sales_jpy
+
+	column baseline_no_weather_jpy
+		dataType: double
+		lineageTag: 4b4288e0-65ea-54cb-b513-aba915c7c39d
+		summarizeBy: none
+		sourceColumn: baseline_no_weather_jpy
+
+	column baseline_residual_jpy
+		dataType: double
+		lineageTag: b8d26bed-165b-5a36-a5d3-3e745abf7c97
+		summarizeBy: none
+		sourceColumn: baseline_residual_jpy
+
+	column baseline_residual_z
+		dataType: double
+		lineageTag: 742b5f2f-6beb-50a4-917a-dbc481e14ad4
+		summarizeBy: none
+		sourceColumn: baseline_residual_z
+
+	column predicted_sales_jpy
+		dataType: double
+		lineageTag: cccb876c-fecf-5c65-ba07-82b084044f63
+		summarizeBy: none
+		sourceColumn: predicted_sales_jpy
+
+	column residual_jpy
+		dataType: double
+		lineageTag: 340c18ae-f5c6-5027-858d-413db0c7cc00
+		summarizeBy: none
+		sourceColumn: residual_jpy
+
+	column residual_z
+		dataType: double
+		lineageTag: 2d278c07-c017-5264-b017-22ad033a291f
+		summarizeBy: none
+		sourceColumn: residual_z
+
+	column weather_effect_jpy
+		dataType: double
+		lineageTag: ece786ec-1739-5cc6-a58b-5a8829c07d86
+		summarizeBy: none
+		sourceColumn: weather_effect_jpy
+
+	column holiday_location_effect_jpy
+		dataType: double
+		lineageTag: 5f672a07-053e-5c7a-8ee4-825d0a736364
+		summarizeBy: none
+		sourceColumn: holiday_location_effect_jpy
+
+	column precipitation_mm
+		dataType: double
+		lineageTag: 5558f1ac-7e1f-5b85-adee-160b7eab8854
+		summarizeBy: none
+		sourceColumn: precipitation_mm
+
+	column temp_max_c
+		dataType: double
+		lineageTag: d5f2e1b5-d6b2-5847-a9c6-6d0643c6610e
+		summarizeBy: none
+		sourceColumn: temp_max_c
+
+	column temp_mean_c
+		dataType: double
+		lineageTag: 6a093702-392c-5829-87f3-29dd303fc6cb
+		summarizeBy: none
+		sourceColumn: temp_mean_c
+
+	column temp_min_c
+		dataType: double
+		lineageTag: 438fac5a-8c59-58a1-bb1e-59804af5d8b8
+		summarizeBy: none
+		sourceColumn: temp_min_c
+
+	column sunshine_hours
+		dataType: double
+		lineageTag: e537dce1-0b0a-5a42-99f0-5131b974b7ef
+		summarizeBy: none
+		sourceColumn: sunshine_hours
+
+	column weather_day
+		dataType: string
+		lineageTag: 0293d180-06ea-5de2-857a-389fc047da6f
+		summarizeBy: none
+		sourceColumn: weather_day
+
+	column weather_night
+		dataType: string
+		lineageTag: c04054dd-0e12-5883-b8e9-e46ebe2cab42
+		summarizeBy: none
+		sourceColumn: weather_night
+
+	column is_heavy_rain
+		dataType: boolean
+		lineageTag: 2a80ff85-5362-570f-85ea-4bb2447549bf
+		summarizeBy: none
+		sourceColumn: is_heavy_rain
+
+	column weather_missing_flag
+		dataType: boolean
+		lineageTag: 089a4de1-4b3f-5e04-9976-3a632731939c
+		summarizeBy: none
+		sourceColumn: weather_missing_flag
+
+	partition fact_weather_sales_residual = entity
+		mode: directLake
+		source
+			entityName: fact_weather_sales_residual
+			schemaName: dbo
+			expressionSource: DatabaseQuery

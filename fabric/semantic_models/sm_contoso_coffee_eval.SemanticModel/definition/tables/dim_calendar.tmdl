@@ -1,0 +1,104 @@
+table dim_calendar
+	lineageTag: 03a03b62-8892-536d-ab95-ef5df6b6e9bb
+
+	column date
+		dataType: string
+		lineageTag: ae542351-5d0c-5f55-a601-99f85525dee0
+		summarizeBy: none
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 21a4dcdb-b3ef-5d9b-88e1-bb357ff05116
+		summarizeBy: none
+		sourceColumn: year
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 97e972b3-0bc9-5a30-9f16-47c2c98fcf42
+		summarizeBy: none
+		sourceColumn: month
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: 374f9909-0c57-5daf-adc4-70a42ae73fa7
+		summarizeBy: none
+		sourceColumn: day
+
+	column year_month
+		dataType: string
+		lineageTag: 02e09453-f522-5b95-aa66-1c117b2b7bdf
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column weekday_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 8bb643d6-fda1-50a4-84a8-e4826a943c79
+		summarizeBy: none
+		sourceColumn: weekday_num
+
+	column weekday_ja
+		dataType: string
+		lineageTag: 18d5af51-3855-5efa-92d6-336ce394a0ee
+		summarizeBy: none
+		sourceColumn: weekday_ja
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: eb234a70-a275-5bb1-a26c-10910406f9b9
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column is_holiday
+		dataType: boolean
+		lineageTag: f02b2f37-fd81-533e-8ee8-3894db128b4a
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+	column holiday_name
+		dataType: string
+		lineageTag: bc633a73-2027-50d2-9788-90f6db99ea2d
+		summarizeBy: none
+		sourceColumn: holiday_name
+
+	column is_business_day
+		dataType: boolean
+		lineageTag: ad0df0bc-6307-56d3-a16a-6635850c9071
+		summarizeBy: none
+		sourceColumn: is_business_day
+
+	column fiscal_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 992b663b-3f13-5e7b-bcd9-7cee0a1f6591
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+	column fiscal_quarter
+		dataType: string
+		lineageTag: b651db7d-daec-5d5d-86e3-e4e2907bdc0c
+		summarizeBy: none
+		sourceColumn: fiscal_quarter
+
+	column week_start_date
+		dataType: string
+		lineageTag: ce746385-5d31-5be1-b4c2-92520d082090
+		summarizeBy: none
+		sourceColumn: week_start_date
+
+	column season
+		dataType: string
+		lineageTag: b8d38cfc-7cf0-5761-b28f-7e989e736f0c
+		summarizeBy: none
+		sourceColumn: season
+
+	partition dim_calendar = entity
+		mode: directLake
+		source
+			entityName: dim_calendar
+			schemaName: dbo
+			expressionSource: DatabaseQuery

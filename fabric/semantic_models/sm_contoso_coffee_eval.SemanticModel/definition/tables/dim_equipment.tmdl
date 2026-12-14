@@ -1,0 +1,82 @@
+table dim_equipment
+	lineageTag: d2e349c2-7327-5a80-bd67-908d20cae806
+
+	column equipment_id
+		dataType: string
+		lineageTag: ff756ab6-680a-5e18-bd1f-1ba779fadbeb
+		summarizeBy: none
+		sourceColumn: equipment_id
+
+	column equipment_name
+		dataType: string
+		lineageTag: 2fa68769-058a-50de-b978-4de35f481b96
+		summarizeBy: none
+		sourceColumn: equipment_name
+
+	column equipment_type
+		dataType: string
+		lineageTag: 06944018-261e-5138-8fbc-d07e62db5d7b
+		summarizeBy: none
+		sourceColumn: equipment_type
+
+	column line
+		dataType: string
+		lineageTag: c6660f41-3734-5ac1-9787-33a1025cc396
+		summarizeBy: none
+		sourceColumn: line
+
+	column site_id
+		dataType: string
+		lineageTag: 6f8a6887-d24b-5f9d-bf1c-8043ee164609
+		summarizeBy: none
+		sourceColumn: site_id
+
+	column manufacturer
+		dataType: string
+		lineageTag: 4d012425-0ae0-5c83-8b7b-2b6b6470dd5e
+		summarizeBy: none
+		sourceColumn: manufacturer
+
+	column model
+		dataType: string
+		lineageTag: ee520614-6788-5be4-8630-dbb6fb8e27eb
+		summarizeBy: none
+		sourceColumn: model
+
+	column install_date
+		dataType: string
+		lineageTag: 024b26f9-081f-5580-87e5-6a2e5c2c7213
+		summarizeBy: none
+		sourceColumn: install_date
+
+	column rated_power_kw
+		dataType: double
+		lineageTag: 06f474c7-c781-51ea-bbb0-9efff3d304b9
+		summarizeBy: none
+		sourceColumn: rated_power_kw
+
+	column fuel
+		dataType: string
+		lineageTag: 5b8cdd68-10f4-5334-9678-a2f2aeef0ea5
+		summarizeBy: none
+		sourceColumn: fuel
+
+	column criticality
+		dataType: string
+		lineageTag: df96db01-9325-5685-bc5e-59c7f6ce8363
+		summarizeBy: none
+		sourceColumn: criticality
+
+	column pm_interval_days
+		dataType: int64
+		formatString: 0
+		lineageTag: d6ba1352-3f72-5f4d-95cd-d6735395593f
+		summarizeBy: none
+		sourceColumn: pm_interval_days
+
+	partition dim_equipment = entity
+		mode: directLake
+		source
+			entityName: dim_equipment
+			schemaName: dbo
+			expressionSource: DatabaseQuery

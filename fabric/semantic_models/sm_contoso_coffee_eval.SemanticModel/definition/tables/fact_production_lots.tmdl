@@ -1,0 +1,115 @@
+table fact_production_lots
+	lineageTag: 482b48d9-814a-5062-ba5e-5d25f46e9292
+
+	measure 'Recall Lot Count' = CALCULATE(COUNTROWS(fact_production_lots), fact_production_lots[is_recall_target] = TRUE())
+		formatString: #,##0
+		lineageTag: 46d1394b-2d69-5691-9635-2e90df21b131
+
+	measure 'Recall Produced Qty' = CALCULATE(SUM(fact_production_lots[produced_qty]), fact_production_lots[is_recall_target] = TRUE())
+		formatString: #,##0
+		lineageTag: 781a8842-8243-556b-9e1d-a91ede4d701d
+
+	column lot_id
+		dataType: string
+		lineageTag: 9c447994-0981-5562-a69e-586f44f840a0
+		summarizeBy: none
+		sourceColumn: lot_id
+
+	column product_id
+		dataType: string
+		lineageTag: a83eeffa-eaa0-5f62-ba49-91cdf1506cfa
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column production_date
+		dataType: string
+		lineageTag: b097e4f5-ce2f-5528-a115-ba3d2aaf4774
+		summarizeBy: none
+		sourceColumn: production_date
+
+	column equipment_id
+		dataType: string
+		lineageTag: 1d360b94-c45a-5a18-ab17-27f7feb48284
+		summarizeBy: none
+		sourceColumn: equipment_id
+
+	column shift
+		dataType: string
+		lineageTag: 37b0f384-c118-534d-8fc6-6d45e4af1d84
+		summarizeBy: none
+		sourceColumn: shift
+
+	column produced_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: ba3ec516-69d2-5c84-b1b4-5d78775e270b
+		summarizeBy: none
+		sourceColumn: produced_qty
+
+	column defect_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 7fc4f3ba-9c8a-536c-b27a-06cc25844732
+		summarizeBy: none
+		sourceColumn: defect_qty
+
+	column qc_result
+		dataType: string
+		lineageTag: ca195d28-8738-5bee-abe8-954e0f4e5285
+		summarizeBy: none
+		sourceColumn: qc_result
+
+	column roast_color_agtron
+		dataType: double
+		lineageTag: 2b6347ed-dafb-55b5-a6c7-9517bb2f8668
+		summarizeBy: none
+		sourceColumn: roast_color_agtron
+
+	column roast_spec_min
+		dataType: double
+		lineageTag: 09777292-a298-5450-a568-b440ddae45cc
+		summarizeBy: none
+		sourceColumn: roast_spec_min
+
+	column roast_spec_max
+		dataType: double
+		lineageTag: 68fb31f0-3c9c-53de-a9e5-928a8f870ab5
+		summarizeBy: none
+		sourceColumn: roast_spec_max
+
+	column moisture_pct
+		dataType: double
+		lineageTag: fbb65f3c-ab18-5a43-ae2e-05fd156d693f
+		summarizeBy: none
+		sourceColumn: moisture_pct
+
+	column best_before_date
+		dataType: string
+		lineageTag: 1cbda8e2-263e-583e-be42-0bb16a938c6c
+		summarizeBy: none
+		sourceColumn: best_before_date
+
+	column hold_status
+		dataType: string
+		lineageTag: 6d2a3861-e022-5a66-823f-da46eb28b7ee
+		summarizeBy: none
+		sourceColumn: hold_status
+
+	column is_recall_target
+		dataType: boolean
+		lineageTag: ab5641f0-103b-5899-8228-627203e399a4
+		summarizeBy: none
+		sourceColumn: is_recall_target
+
+	column qc_inspector_employee_id
+		dataType: string
+		lineageTag: 67ec3a80-0f11-5f00-83dd-ff69e5a41888
+		summarizeBy: none
+		sourceColumn: qc_inspector_employee_id
+
+	partition fact_production_lots = entity
+		mode: directLake
+		source
+			entityName: fact_production_lots
+			schemaName: dbo
+			expressionSource: DatabaseQuery

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="fig02-weather-residual-title fig02-weather-residual-desc">
   <title id="fig02-weather-residual-title">天気・祝日×立地補正によるモデル改善と「見える異常／見えない異常」の切り分け</title>
-  <desc id="fig02-weather-residual-desc">左パネルに売上予測モデルのNested CVおよび前方時系列検証のR2・RMSE改善、右パネルに大雨・祝日対照ケースでの偽陽性縮小とRST-02回収期間のPOS残差不可視を示す2パネル図。</desc>
+  <desc id="fig02-weather-residual-desc">左パネルに売上予測モデルのNested CVおよび前方時系列検証のR2・RMSE改善、右パネルに大雨・祝日対照ケースでの残差縮小とRST-02回収期間のPOS残差不可視を示す2パネル図。</desc>
   <defs>
     <marker id="fig02-weather-residual-arrow-muted" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
       <polygon points="0 0, 10 4, 0 8" fill="#475569"/>
@@ -62,7 +62,7 @@
   <text x="66" y="521" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="600" fill="#ffffff">RMSE ¥15,850</text>
   <rect x="52" y="576" width="432" height="64" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
   <text x="66" y="602" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">改善幅：Nested CV R² +0.1382 / 前方検証 +0.1513</text>
-  <text x="66" y="626" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">雨天偽陽性 36 店舗日・祝日偽陽性 7 店舗日が沈静化</text>
+  <text x="66" y="626" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" fill="#0f172a">雨天 36 店舗日・祝日 7 店舗日が閾値下回り</text>
   <rect x="520" y="108" width="644" height="548" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
   <text x="540" y="140" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="16" font-weight="700" fill="#0f172a">2. 対照ケース残差 z 変化 vs RST-02 不可視証明</text>
   <circle cx="548" cy="160" r="6" fill="#94a3b8"/>
@@ -85,7 +85,7 @@
   <line x1="973.6" y1="192" x2="973.6" y2="614" stroke="#e2e8f0" stroke-width="1"/>
   <text x="973.6" y="636" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="600" fill="#475569" text-anchor="middle">+2σ</text>
   <text x="538" y="224" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">京都四条店 2024-11-02</text>
-  <text x="538" y="244" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="13" fill="#475569">大雨 71.5mm（偽陽性解消）</text>
+  <text x="538" y="244" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="13" fill="#475569">大雨 71.5mm（平常帯へ縮小）</text>
   <line x1="819.9" y1="230" x2="875.3" y2="230" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#fig02-weather-residual-arrow-blue)"/>
   <circle cx="813.9" cy="230" r="5.5" fill="#94a3b8"/>
   <circle cx="884.3" cy="230" r="7" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
@@ -93,7 +93,7 @@
   <text x="1148.0" y="245" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="end">|z| 92.6% 縮小</text>
   <line x1="536" y1="266" x2="1148" y2="266" stroke="#e2e8f0" stroke-width="1"/>
   <text x="538" y="292" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">渋谷店 2024-11-02</text>
-  <text x="538" y="312" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="13" fill="#475569">大雨 33.5mm（偽陽性縮小）</text>
+  <text x="538" y="312" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="13" fill="#475569">大雨 33.5mm（異常度を縮小）</text>
   <line x1="787.6" y1="298" x2="809.5" y2="298" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#fig02-weather-residual-arrow-blue)"/>
   <circle cx="781.6" cy="298" r="5.5" fill="#94a3b8"/>
   <circle cx="818.5" cy="298" r="7" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
@@ -130,5 +130,5 @@
   <text x="1148.0" y="564" font-family="'Cascadia Mono', 'Consolas', 'Noto Sans JP', monospace" font-size="14" font-weight="700" fill="#c2410c" text-anchor="end">+0.36σ</text>
   <text x="1148.0" y="585" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="end">平均残差では減収見えず</text>
   <line x1="36" y1="682" x2="1164" y2="682" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="36" y="704" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="12" fill="#64748b">出典：Contoso Coffee v1.0.0 × 気象庁 14 観測所日別実測値（2024-01〜2026-10）。RST-02 回収期間（2026-07-08〜25）の平均残差は +¥3,835（+0.36σ）。</text>
+  <text x="36" y="704" font-family="'Noto Sans JP', 'Meiryo', 'Yu Gothic', sans-serif" font-size="12" fill="#64748b">|z|&gt;=3 異常候補は 119→157 件（新規 70 件）。残差は店舗別ロバスト z-score（1.4826×MAD）。RST-02 回収期間平均残差 +¥3,835（+0.36σ）。</text>
 </svg>

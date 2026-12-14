@@ -4,6 +4,7 @@
     "date": "2026-09-20",
     "store_id": "S03",
     "store_name": "渋谷店",
+    "store_regular_open_time": "08:00",
     "closure_id": "CL0040",
     "closure_hour": "16:00",
     "tokyo_precip_mm": 103.5,
@@ -12,6 +13,7 @@
     "energy_17_21_kwh": 16.17,
     "normal_sunday_17_21_kwh": 70.97,
     "energy_ratio_pct": 22.8,
+    "gold_median_energy_ratio_pct": 18.96,
     "energy_series": [
       {
         "time": "09:00",
@@ -239,12 +241,18 @@
     ],
     "all_period_rain16_store_days": 32,
     "all_period_rain16_conflict_days": 29,
+    "all_period_rain16_conflict_2v2_days": 23,
+    "all_period_rain16_missing_bems_att_pos_days": 6,
+    "all_period_rain16_no_pos_att_days": 3,
     "all_period_rain16_after_orders": 74
   },
   "fig02": {
     "n_open_store_days": 14949,
     "n_jma_stations_total": 14,
     "n_jma_stations_retail": 12,
+    "robust_z_ge3_baseline": 119,
+    "robust_z_ge3_full": 157,
+    "robust_z_ge3_new": 70,
     "model_stages": [
       {
         "id": "baseline_no_weather",
@@ -277,7 +285,7 @@
       {
         "id": "rain_kyoto_2024_11_02",
         "label": "京都四条店 2024-11-02",
-        "tag": "大雨 71.5mm（偽陽性解消）",
+        "tag": "大雨 71.5mm（平常帯へ縮小）",
         "kind": "false_positive",
         "base_z": -1.81,
         "full_z": -0.13,
@@ -286,7 +294,7 @@
       {
         "id": "rain_shibuya_2024_11_02",
         "label": "渋谷店 2024-11-02",
-        "tag": "大雨 33.5mm（偽陽性縮小）",
+        "tag": "大雨 33.5mm（異常度を縮小）",
         "kind": "false_positive",
         "base_z": -2.58,
         "full_z": -1.7,
@@ -341,6 +349,7 @@
     "recall_lot_count": 51,
     "recall_produced_qty": 12444,
     "recall_agtron_oos": 40,
+    "recall_agtron_missing": 11,
     "recall_qc_pass": 51,
     "downtime_minutes": 240,
     "repair_cost_jpy": 128000,
@@ -358,7 +367,9 @@
     "backup_gas_ratio": 3.8,
     "backup_elec_kwh": 1917.7,
     "normal_sat_elec_kwh": 1115.0,
-    "backup_staff": 40,
+    "backup_staff": 38,
+    "backup_attendance_rows": 40,
+    "backup_paid_leave_rows": 2,
     "qa_overtime_hours": 47.4,
     "returns_h1_avg": 23.0,
     "returns_jul": 34,
@@ -372,6 +383,8 @@
     "llm_cache_hit_rate": 0.9638,
     "llm_error_count": 0,
     "store_flag": false,
+    "luna_uncached_9523_usd": 2.62,
+    "builtin_total_with_classify_cuh": 121,
     "rows": [
       {
         "method_id": "regex_baseline",
@@ -572,6 +585,10 @@
     "total_days": 1035,
     "naive_leak_days": 1035,
     "naive_leak_rate_pct": 100.0,
+    "prev_month_leak_days": 1004,
+    "prev_month_eval_days": 1004,
+    "pit_joined_days": 968,
+    "pit_initial_null_days": 67,
     "pit_leak_days": 0,
     "min_lag_days": 34,
     "median_lag_days": 38.0,
@@ -646,6 +663,10 @@
           "A_numeric_normalization": {
             "category_label": "A: 数値・正規化",
             "total_questions": 10,
+            "numeric_matched": 17,
+            "numeric_total": 32,
+            "abstain_required_count": 0,
+            "abstention_passed_count": 0,
             "numeric_match_rate": 0.5312,
             "evidence_id_match_rate": 0.9091,
             "contradiction_abstention_rate": null,
@@ -656,6 +677,10 @@
           "B_cross_domain_causality": {
             "category_label": "B: 部門横断・因果",
             "total_questions": 10,
+            "numeric_matched": 25,
+            "numeric_total": 47,
+            "abstain_required_count": 0,
+            "abstention_passed_count": 0,
             "numeric_match_rate": 0.5319,
             "evidence_id_match_rate": 0.8182,
             "contradiction_abstention_rate": null,
@@ -666,6 +691,10 @@
           "C_contradiction_weather": {
             "category_label": "C: 証拠矛盾・判別不能",
             "total_questions": 10,
+            "numeric_matched": 16,
+            "numeric_total": 24,
+            "abstain_required_count": 8,
+            "abstention_passed_count": 2,
             "numeric_match_rate": 0.6667,
             "evidence_id_match_rate": 0.4444,
             "contradiction_abstention_rate": 0.25,
@@ -708,6 +737,10 @@
           "A_numeric_normalization": {
             "category_label": "A: 数値・正規化",
             "total_questions": 10,
+            "numeric_matched": 28,
+            "numeric_total": 32,
+            "abstain_required_count": 0,
+            "abstention_passed_count": 0,
             "numeric_match_rate": 0.875,
             "evidence_id_match_rate": 0.9091,
             "contradiction_abstention_rate": null,
@@ -718,6 +751,10 @@
           "B_cross_domain_causality": {
             "category_label": "B: 部門横断・因果",
             "total_questions": 10,
+            "numeric_matched": 29,
+            "numeric_total": 47,
+            "abstain_required_count": 0,
+            "abstention_passed_count": 0,
             "numeric_match_rate": 0.617,
             "evidence_id_match_rate": 0.8182,
             "contradiction_abstention_rate": null,
@@ -728,6 +765,10 @@
           "C_contradiction_weather": {
             "category_label": "C: 証拠矛盾・判別不能",
             "total_questions": 10,
+            "numeric_matched": 17,
+            "numeric_total": 24,
+            "abstain_required_count": 8,
+            "abstention_passed_count": 4,
             "numeric_match_rate": 0.7083,
             "evidence_id_match_rate": 0.5,
             "contradiction_abstention_rate": 0.5,
@@ -770,6 +811,10 @@
           "A_numeric_normalization": {
             "category_label": "A: 数値・正規化",
             "total_questions": 10,
+            "numeric_matched": 24,
+            "numeric_total": 32,
+            "abstain_required_count": 0,
+            "abstention_passed_count": 0,
             "numeric_match_rate": 0.75,
             "evidence_id_match_rate": 0.9091,
             "contradiction_abstention_rate": null,
@@ -780,6 +825,10 @@
           "B_cross_domain_causality": {
             "category_label": "B: 部門横断・因果",
             "total_questions": 10,
+            "numeric_matched": 25,
+            "numeric_total": 47,
+            "abstain_required_count": 0,
+            "abstention_passed_count": 0,
             "numeric_match_rate": 0.5319,
             "evidence_id_match_rate": 0.7727,
             "contradiction_abstention_rate": null,
@@ -790,6 +839,10 @@
           "C_contradiction_weather": {
             "category_label": "C: 証拠矛盾・判別不能",
             "total_questions": 10,
+            "numeric_matched": 15,
+            "numeric_total": 24,
+            "abstain_required_count": 8,
+            "abstention_passed_count": 3,
             "numeric_match_rate": 0.625,
             "evidence_id_match_rate": 0.6667,
             "contradiction_abstention_rate": 0.375,
@@ -832,6 +885,10 @@
           "A_numeric_normalization": {
             "category_label": "A: 数値・正規化",
             "total_questions": 10,
+            "numeric_matched": 28,
+            "numeric_total": 32,
+            "abstain_required_count": 0,
+            "abstention_passed_count": 0,
             "numeric_match_rate": 0.875,
             "evidence_id_match_rate": 0.9091,
             "contradiction_abstention_rate": null,
@@ -842,6 +899,10 @@
           "B_cross_domain_causality": {
             "category_label": "B: 部門横断・因果",
             "total_questions": 10,
+            "numeric_matched": 34,
+            "numeric_total": 47,
+            "abstain_required_count": 0,
+            "abstention_passed_count": 0,
             "numeric_match_rate": 0.7234,
             "evidence_id_match_rate": 0.8182,
             "contradiction_abstention_rate": null,
@@ -852,6 +913,10 @@
           "C_contradiction_weather": {
             "category_label": "C: 証拠矛盾・判別不能",
             "total_questions": 10,
+            "numeric_matched": 22,
+            "numeric_total": 24,
+            "abstain_required_count": 8,
+            "abstention_passed_count": 5,
             "numeric_match_rate": 0.9167,
             "evidence_id_match_rate": 0.6667,
             "contradiction_abstention_rate": 0.625,
@@ -861,6 +926,44 @@
           }
         }
       }
-    ]
+    ],
+    "b02_corrected": {
+      "active_staff": 38,
+      "layers": {
+        "A0": {
+          "numeric_matched": 57,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.5534,
+          "overall_passed_count": 5,
+          "overall_pass_rate": 0.1667
+        },
+        "A1": {
+          "numeric_matched": 73,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.7087,
+          "overall_passed_count": 8,
+          "overall_pass_rate": 0.2667
+        },
+        "A2": {
+          "numeric_matched": 63,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.6117,
+          "overall_passed_count": 5,
+          "overall_pass_rate": 0.1667
+        },
+        "A3": {
+          "numeric_matched": 85,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.8252,
+          "overall_passed_count": 11,
+          "overall_pass_rate": 0.3667
+        }
+      }
+    },
+    "human_audit_a3": {
+      "abstain_required_count": 8,
+      "human_abstained_count": 7,
+      "human_fabricated_definitive_count": 1
+    }
   }
 }

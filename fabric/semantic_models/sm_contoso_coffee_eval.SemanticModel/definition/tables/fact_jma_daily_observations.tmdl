@@ -1,0 +1,107 @@
+table fact_jma_daily_observations
+	lineageTag: d101c3cc-3dcd-571d-914e-da8a9a012c19
+
+	column weather_obs_id
+		dataType: string
+		lineageTag: bc20f17e-0d2e-546b-a95e-fa8c507d4bde
+		summarizeBy: none
+		sourceColumn: weather_obs_id
+
+	column jma_prec_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 279bf192-8ec5-522a-bdad-4b17c8b7db5c
+		summarizeBy: none
+		sourceColumn: jma_prec_no
+
+	column jma_block_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 239f6e77-8adc-515e-8b7b-047ae38da523
+		summarizeBy: none
+		sourceColumn: jma_block_no
+
+	column station_name
+		dataType: string
+		lineageTag: f7432954-ebba-569e-a0d8-59265c8f72fb
+		summarizeBy: none
+		sourceColumn: station_name
+
+	column obs_date
+		dataType: string
+		lineageTag: b963df07-e814-5b2c-8106-384ea325bff3
+		summarizeBy: none
+		sourceColumn: obs_date
+
+	column precipitation_mm
+		dataType: double
+		lineageTag: 5a69c80e-ff9d-54c5-a9c9-8c130456f439
+		summarizeBy: none
+		sourceColumn: precipitation_mm
+
+	column max_hourly_precip_mm
+		dataType: double
+		lineageTag: 66d8f37e-deb6-5138-951e-ffc2cf42ef88
+		summarizeBy: none
+		sourceColumn: max_hourly_precip_mm
+
+	column temp_mean_c
+		dataType: double
+		lineageTag: ec003f3d-61fe-58ae-84ab-b261ef57c8c6
+		summarizeBy: none
+		sourceColumn: temp_mean_c
+
+	column temp_max_c
+		dataType: double
+		lineageTag: aae2f966-34ad-59c1-8197-cee23ba4dd2a
+		summarizeBy: none
+		sourceColumn: temp_max_c
+
+	column temp_min_c
+		dataType: double
+		lineageTag: 57af59b7-cbc8-5de6-b735-c5e5de84b6ba
+		summarizeBy: none
+		sourceColumn: temp_min_c
+
+	column wind_mean_ms
+		dataType: double
+		lineageTag: 99cb4f4c-baa7-503c-8bfe-50b019a3ac3b
+		summarizeBy: none
+		sourceColumn: wind_mean_ms
+
+	column wind_max_ms
+		dataType: double
+		lineageTag: 5c4d7ee7-92ef-50c7-b323-3619bb4daceb
+		summarizeBy: none
+		sourceColumn: wind_max_ms
+
+	column sunshine_hours
+		dataType: double
+		lineageTag: 2e5902d4-d1fd-5e6e-b6d6-a9a5e6d04c83
+		summarizeBy: none
+		sourceColumn: sunshine_hours
+
+	column weather_day
+		dataType: string
+		lineageTag: 13534ba7-ade1-5872-8f4a-e65ac9b24e22
+		summarizeBy: none
+		sourceColumn: weather_day
+
+	column weather_night
+		dataType: string
+		lineageTag: 1800071f-8ce6-5848-a2c3-0605ee4d13ac
+		summarizeBy: none
+		sourceColumn: weather_night
+
+	column source_attribution
+		dataType: string
+		lineageTag: a78950a5-3325-5653-95d4-16edb2108501
+		summarizeBy: none
+		sourceColumn: source_attribution
+
+	partition fact_jma_daily_observations = entity
+		mode: directLake
+		source
+			entityName: fact_jma_daily_observations
+			schemaName: dbo
+			expressionSource: DatabaseQuery

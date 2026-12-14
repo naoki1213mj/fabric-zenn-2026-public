@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 from scripts.nlp.run_tier1_benchmark import (
+    DeploymentSpec,
     EntraTokenProvider,
     ModelRunOutcome,
     _sanitize_error,
@@ -20,9 +21,18 @@ from scripts.nlp.run_tier1_benchmark import (
     compute_implicit_purchase_metrics,
     compute_telemetry_summary,
     load_dotenv_readonly,
+    print_summary_table,
+    resolve_benchmark_deployments,
     resolve_foundry_endpoint,
     run_model_benchmark,
     select_smoke_subset,
+)
+from scripts.nlp.tier1_foundry_extractor import (
+    FoundryClientConfig,
+    Tier1FoundryExtractor,
+    TokenUsage,
+    estimate_cost_usd_or_none,
+    try_resolve_pricing_key,
 )
 
 
@@ -583,3 +593,287 @@ def test_partial_coverage_implicit_f1_and_stratified_cost_projection() -> None:
     assert tel["cost_full_9523_stratified_usd"] is not None
     # Negative control (cheaper output) dominates population -> stratified < unweighted
     assert tel["cost_full_9523_stratified_usd"] < tel["cost_full_9523_usd"]
+
+
+def test_resolve_benchmark_deployments_from_cli_pricing_map_and_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for var in (
+        "FOUNDRY_MODEL_DEPLOYMENT_MINI",
+        "FOUNDRY_MODEL_DEPLOYMENT_NANO",
+        "FOUNDRY_MODEL_DEPLOYMENT_BATCH",
+        "FOUNDRY_PRICING_MODEL",
+        "FOUNDRY_PRICING_MODEL_MINI",
+        "FOUNDRY_PRICING_MODEL_NANO",
+        "FOUNDRY_PRICING_MODEL_BATCH",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    # 1. Default compatibility when neither --models nor env vars are set
+    assert resolve_benchmark_deployments(None, env_values={}) == [
+        DeploymentSpec("gpt-6.1-terra", "gpt-6.1-terra", "auto"),
+        DeploymentSpec("gpt-6-luna", "gpt-6-luna", "auto"),
+    ]
+
+    # 2. Inline deployment:pricing_model and --pricing-map deployment=pricing_model
+    specs_cli = resolve_benchmark_deployments(
+        ["my-terra-prod:gpt-6.1-terra", "my-luna-prod", "gpt-6-luna-custom"],
+        pricing_map_args=["my-luna-prod=gpt-6-luna"],
+    )
+    assert specs_cli == [
+        DeploymentSpec("my-terra-prod", "gpt-6.1-terra", "explicit"),
+        DeploymentSpec("my-luna-prod", "gpt-6-luna", "explicit"),
+        # Prefix-only custom names are NOT guessed without an explicit mapping
+        DeploymentSpec("gpt-6-luna-custom", None, "unknown"),
+    ]
+
+    # 3. .env FOUNDRY_MODEL_DEPLOYMENT_MINI / NANO picked up when --models omitted
+    env_vals = {
+        "FOUNDRY_MODEL_DEPLOYMENT_MINI": "my-mini-deploy",
+        "FOUNDRY_MODEL_DEPLOYMENT_NANO": "my-luna-prod",
+    }
+    specs_env = resolve_benchmark_deployments(
+        None,
+        env_values=env_vals,
+        pricing_map_args=["my-luna-prod=gpt-6-luna"],
+    )
+    assert specs_env == [
+        DeploymentSpec("my-mini-deploy", None, "unknown"),
+        DeploymentSpec("my-luna-prod", "gpt-6-luna", "explicit"),
+    ]
+
+    # 4. Invalid explicit pricing model fails eagerly with clear error
+    with pytest.raises(ValueError, match="pricing table"):
+        resolve_benchmark_deployments(["my-deploy:not-a-known-model"])
+    with pytest.raises(ValueError, match="pricing table"):
+        resolve_benchmark_deployments(["my-deploy"], pricing_map_args=["my-deploy=unknown-xyz"])
+
+
+def test_custom_deployment_runs_with_mapped_or_unknown_pricing_without_crashing(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    gold, inquiries = _sample_gold_and_inquiries()
+    products_df = pd.DataFrame(
+        [
+            {"product_id": "P008", "product_name": "コロンビア スプレモ 200g"},
+            {"product_id": "P060", "product_name": "バウムクーヘン"},
+        ]
+    )
+    sent_models: list[str] = []
+
+    def fake_urlopen(req: Any, timeout: float = 30.0) -> _DummyHTTPResponse:
+        body = json.loads(req.data.decode("utf-8"))
+        sent_models.append(body["model"])
+        out_obj = {
+            "order_ids": [],
+            "lot_nos": [],
+            "partial_lot_nos": [],
+            "store_ids": [],
+            "product_ids": [],
+            "has_implicit_purchase_ref": False,
+            "predicted_category": "その他",
+        }
+        return _DummyHTTPResponse(
+            {
+                "output_text": json.dumps(out_obj, ensure_ascii=False),
+                "usage": {
+                    "input_tokens": 1000,
+                    "input_tokens_details": {"cached_tokens": 800},
+                    "output_tokens": 100,
+                },
+            }
+        )
+
+    # Direct extractor check: unknown/prefix-only names return None (no prefix guessing)
+    assert try_resolve_pricing_key("my-luna-prod") is None
+    assert try_resolve_pricing_key("gpt-6-luna-custom") is None
+    assert estimate_cost_usd_or_none("my-luna-prod", TokenUsage(1000, 0, 100)) is None
+    unknown_cfg = FoundryClientConfig(
+        endpoint="http://localhost:8080",
+        model="my-unknown-deploy",
+        bearer_token="tok",
+        allow_unknown_pricing=True,
+        allow_insecure_http=True,
+    )
+    unknown_client = Tier1FoundryExtractor(unknown_cfg, urlopen_fn=fake_urlopen)
+    batch_unknown = unknown_client.extract_batch(
+        [{"inquiry_id": "INQ-1", "subject": "s", "body": "b"}]
+    )
+    assert len(batch_unknown.records) == 1
+    assert batch_unknown.records[0].estimated_cost_usd is None
+    assert batch_unknown.total_cost_usd is None
+
+    provider = EntraTokenProvider(lambda: ("tok", 9_999_999_999.0))
+    # Case A: Custom deployment mapped to gpt-6-luna pricing
+    out_mapped = run_model_benchmark(
+        model="my-luna-prod",
+        pricing_model="gpt-6-luna",
+        endpoint="http://localhost:8080",
+        allow_insecure_http=True,
+        target_gold=gold[:2],
+        inquiries_by_id=inquiries,
+        store_names={"S03": "渋谷店"},
+        product_names={"P008": "コロンビア 200g"},
+        token_provider=provider,
+        checkpoint_dir=tmp_path / "mapped",
+        max_workers=1,
+        urlopen_fn=fake_urlopen,
+        sleep_fn=lambda _d: None,
+        jitter_fn=lambda: 0.0,
+        progress_every=0,
+    )
+    assert out_mapped.pricing_model == "gpt-6-luna"
+    assert out_mapped.predictions_by_id["INQ-1"]["estimated_cost_usd"] > 0.0
+    assert sent_models[-1] == "my-luna-prod"
+
+    # Case B: Custom deployment with unknown pricing completes with None costs
+    out_unknown = run_model_benchmark(
+        model="my-custom-unknown",
+        pricing_model=None,
+        endpoint="http://localhost:8080",
+        allow_insecure_http=True,
+        target_gold=gold[:2],
+        inquiries_by_id=inquiries,
+        store_names={"S03": "渋谷店"},
+        product_names={"P008": "コロンビア 200g"},
+        token_provider=provider,
+        checkpoint_dir=tmp_path / "unknown",
+        max_workers=1,
+        urlopen_fn=fake_urlopen,
+        sleep_fn=lambda _d: None,
+        jitter_fn=lambda: 0.0,
+        progress_every=0,
+    )
+    assert out_unknown.pricing_model is None
+    assert out_unknown.errors_by_id == {}
+    assert out_unknown.predictions_by_id["INQ-1"]["estimated_cost_usd"] is None
+
+    summary = compile_benchmark_summary(
+        gold_records=gold[:2],
+        inquiries_by_id=inquiries,
+        store_names={"S03": "渋谷店"},
+        products_df=products_df,
+        model_outcomes={
+            "my-luna-prod": out_mapped,
+            "my-custom-unknown": out_unknown,
+        },
+    )
+    mapped_entry = summary["methods"]["my-luna-prod"]
+    assert mapped_entry["pricing_model"] == "gpt-6-luna"
+    assert mapped_entry["telemetry"]["cost_full_9523_usd"] > 0.0
+
+    unknown_entry = summary["methods"]["my-custom-unknown"]
+    assert unknown_entry["pricing_model"] is None
+    assert unknown_entry["telemetry"]["input_tokens"] == 2000
+    assert unknown_entry["telemetry"]["cost_sample_usd"] is None
+    assert unknown_entry["telemetry"]["cost_full_9523_usd"] is None
+
+    # Console table formats None cost cleanly as N/A without crashing
+    print_summary_table(summary)
+    out_txt = capsys.readouterr().out
+    assert "my-custom-unknown" in out_txt
+    assert "N/A" in out_txt
+
+    # Case C: Full resume with a newly supplied explicit pricing_model updates costs & metadata
+    calls_before_resume = len(sent_models)
+    out_resumed_mapped = run_model_benchmark(
+        model="my-custom-unknown",
+        pricing_model="gpt-6-luna",
+        endpoint="http://localhost:8080",
+        allow_insecure_http=True,
+        target_gold=gold[:2],
+        inquiries_by_id=inquiries,
+        store_names={"S03": "渋谷店"},
+        product_names={"P008": "コロンビア 200g"},
+        token_provider=provider,
+        checkpoint_dir=tmp_path / "unknown",
+        max_workers=1,
+        urlopen_fn=fake_urlopen,
+        sleep_fn=lambda _d: None,
+        jitter_fn=lambda: 0.0,
+        progress_every=0,
+    )
+    assert len(sent_models) == calls_before_resume  # zero new HTTP calls
+    assert out_resumed_mapped.pricing_model == "gpt-6-luna"
+    assert out_resumed_mapped.predictions_by_id["INQ-1"]["estimated_cost_usd"] > 0.0
+    saved_meta = json.loads(
+        (tmp_path / "unknown" / "my-custom-unknown_run_meta.json").read_text(encoding="utf-8")
+    )
+    assert saved_meta["pricing_model"] == "gpt-6-luna"
+    # Persisted checkpoint JSONL is also updated with the refreshed pricing & cost
+    ckpt_lines = [
+        json.loads(line)
+        for line in (tmp_path / "unknown" / "my-custom-unknown_predictions.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if line.strip()
+    ]
+    assert all(r["pricing_model"] == "gpt-6-luna" for r in ckpt_lines)
+    assert all(r["estimated_cost_usd"] > 0.0 for r in ckpt_lines)
+
+    # Subsequent resume without pricing_model preserves the saved metadata pricing
+    out_resumed_preserved = run_model_benchmark(
+        model="my-custom-unknown",
+        pricing_model=None,
+        endpoint="http://localhost:8080",
+        allow_insecure_http=True,
+        target_gold=gold[:2],
+        inquiries_by_id=inquiries,
+        store_names={"S03": "渋谷店"},
+        product_names={"P008": "コロンビア 200g"},
+        token_provider=provider,
+        checkpoint_dir=tmp_path / "unknown",
+        max_workers=1,
+        urlopen_fn=fake_urlopen,
+        sleep_fn=lambda _d: None,
+        jitter_fn=lambda: 0.0,
+        progress_every=0,
+    )
+    assert out_resumed_preserved.pricing_model == "gpt-6-luna"
+
+
+def test_evaluate_only_fails_fast_when_checkpoint_missing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from scripts.nlp.run_tier1_benchmark import main as run_tier1_main
+
+    # Stage minimal fake data_root + gold file so main() reaches --evaluate-only check
+    gold, inquiries = _sample_gold_and_inquiries()
+    gold_path = tmp_path / "gold.jsonl"
+    gold_path.write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in gold) + "\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "06_customer_support").mkdir()
+    (tmp_path / "06_customer_support/inquiries.jsonl").write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in inquiries.values()) + "\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "01_retail_ec").mkdir()
+    pd.DataFrame([{"store_id": "S03", "store_name": "渋谷店", "store_type": "直営店"}]).to_csv(
+        tmp_path / "01_retail_ec/stores.csv", index=False
+    )
+    pd.DataFrame([{"product_id": "P008", "product_name": "コロンビア 200g"}]).to_csv(
+        tmp_path / "01_retail_ec/products.csv", index=False
+    )
+    monkeypatch.setenv("FOUNDRY_MODEL_DEPLOYMENT_MINI", "custom-missing-deploy")
+    monkeypatch.delenv("FOUNDRY_MODEL_DEPLOYMENT_NANO", raising=False)
+    monkeypatch.delenv("FOUNDRY_MODEL_DEPLOYMENT_BATCH", raising=False)
+
+    with pytest.raises(FileNotFoundError, match="Checkpoint file not found"):
+        run_tier1_main(
+            [
+                "--evaluate-only",
+                "--gold",
+                str(gold_path),
+                "--data-root",
+                str(tmp_path),
+                "--checkpoint-dir",
+                str(tmp_path / "empty_ckpt"),
+                "--summary-out",
+                str(tmp_path / "summary.json"),
+            ]
+        )
+

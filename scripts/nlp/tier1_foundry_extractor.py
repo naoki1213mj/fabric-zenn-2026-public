@@ -176,6 +176,7 @@ class FoundryClientConfig:
     api_mode: Literal["responses", "chat_completions"] = "responses"
     api_version: str = DEFAULT_CHAT_API_VERSION
     pricing_model: str | None = None
+    allow_unknown_pricing: bool = False
     allow_insecure_http: bool = False
     timeout_seconds: float = 60.0
     max_retries: int = 3
@@ -205,8 +206,14 @@ class FoundryClientConfig:
                 "Authentication required: supply Entra bearer_token (FOUNDRY_ACCESS_TOKEN) "
                 "or api_key (FOUNDRY_API_KEY)."
             )
-        # Validate pricing key eagerly BEFORE any paid HTTP request is dispatched.
-        _resolve_pricing_key(self.pricing_model or self.model)
+        explicit_pricing = (self.pricing_model or "").strip() or None
+        if explicit_pricing is not None:
+            # Explicit pricing_model must always match a known list-price entry.
+            _resolve_pricing_key(explicit_pricing)
+            object.__setattr__(self, "pricing_model", explicit_pricing)
+        elif not self.allow_unknown_pricing:
+            # Validate pricing key eagerly BEFORE any paid HTTP request is dispatched.
+            _resolve_pricing_key(self.model)
         object.__setattr__(self, "endpoint", ep)
 
 
@@ -239,7 +246,7 @@ class ExtractionRecord:
     has_implicit_purchase_ref: bool
     predicted_category: str | None
     usage: TokenUsage
-    estimated_cost_usd: float
+    estimated_cost_usd: float | None
     latency_ms: float
 
     def to_eval_dict(self) -> dict[str, Any]:
@@ -264,17 +271,26 @@ class BatchExtractionResult:
     records: list[ExtractionRecord] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
     total_usage: TokenUsage = field(default_factory=TokenUsage)
-    total_cost_usd: float = 0.0
+    total_cost_usd: float | None = 0.0
     total_latency_ms: float = 0.0
 
 
-def _resolve_pricing_key(model: str) -> str:
+def try_resolve_pricing_key(model: str | None) -> str | None:
+    """Resolve an exact known pricing table model key, or return None for custom names."""
+    if model is None:
+        return None
     lower = model.strip().lower()
+    if not lower:
+        return None
     if lower in MODEL_PRICING_USD_PER_1M:
         return lower
-    for key in sorted(MODEL_PRICING_USD_PER_1M.keys(), key=len, reverse=True):
-        if lower.startswith(key):
-            return key
+    return None
+
+
+def _resolve_pricing_key(model: str) -> str:
+    resolved = try_resolve_pricing_key(model)
+    if resolved is not None:
+        return resolved
     raise ValueError(
         f"No 2026-12-12 pricing table entry for model {model!r}. "
         f"Known models: {sorted(MODEL_PRICING_USD_PER_1M)}"
@@ -292,6 +308,14 @@ def estimate_cost_usd(model: str, usage: TokenUsage) -> float:
         + cached * rates["cached_input"]
         + output * rates["output"]
     ) / 1_000_000.0
+
+
+def estimate_cost_usd_or_none(model: str | None, usage: TokenUsage) -> float | None:
+    """Estimate request cost in USD, returning None when the model has no known list price."""
+    key = try_resolve_pricing_key(model)
+    if key is None:
+        return None
+    return estimate_cost_usd(key, usage)
 
 
 def _dedup_preserve(items: list[str]) -> list[str]:
@@ -421,6 +445,7 @@ class Tier1FoundryExtractor:
         cls,
         *,
         api_mode: Literal["responses", "chat_completions"] = "responses",
+        allow_unknown_pricing: bool = False,
         store_names: dict[str, str] | None = None,
         product_names: dict[str, str] | None = None,
         urlopen_fn: Callable[..., Any] | None = None,
@@ -443,6 +468,7 @@ class Tier1FoundryExtractor:
             api_key=api_key,
             api_mode=api_mode,
             pricing_model=pricing_model,
+            allow_unknown_pricing=allow_unknown_pricing,
         )
         return cls(
             cfg,
@@ -562,7 +588,11 @@ class Tier1FoundryExtractor:
 
         usage = _extract_usage(response_json, self.config.api_mode)
         pricing_model = self.config.pricing_model or self.config.model
-        cost = estimate_cost_usd(pricing_model, usage)
+        cost = (
+            estimate_cost_usd_or_none(pricing_model, usage)
+            if self.config.allow_unknown_pricing
+            else estimate_cost_usd(pricing_model, usage)
+        )
 
         return ExtractionRecord(
             inquiry_id=inquiry_id,
@@ -594,7 +624,10 @@ class Tier1FoundryExtractor:
                 extracted = self.extract_one(iid, subj, body)
                 result.records.append(extracted)
                 result.total_usage = result.total_usage + extracted.usage
-                result.total_cost_usd += extracted.estimated_cost_usd
+                if extracted.estimated_cost_usd is None:
+                    result.total_cost_usd = None
+                elif result.total_cost_usd is not None:
+                    result.total_cost_usd += extracted.estimated_cost_usd
                 result.total_latency_ms += extracted.latency_ms
             except Exception as exc:
                 if not continue_on_error:

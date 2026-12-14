@@ -1,0 +1,114 @@
+table fact_equipment_failures
+	lineageTag: 7f8d687c-7fc1-5f98-9e9b-42d9f6fb348c
+
+	measure 'Total Downtime Minutes' = SUM(fact_equipment_failures[downtime_minutes])
+		formatString: #,##0
+		lineageTag: 70176991-20ad-521b-93e9-4ae1a5ec3132
+
+	measure 'Total Repair Cost JPY' = SUM(fact_equipment_failures[repair_cost_jpy])
+		formatString: #,##0
+		lineageTag: 9e95b8e9-7384-5313-920c-df842f62d335
+
+	column work_order_id
+		dataType: string
+		lineageTag: cf7d61f3-17d2-53f0-a952-832c211d93d3
+		summarizeBy: none
+		sourceColumn: work_order_id
+
+	column equipment_id
+		dataType: string
+		lineageTag: 28ef1594-7651-5050-950c-57dfdc32a399
+		summarizeBy: none
+		sourceColumn: equipment_id
+
+	column event_type
+		dataType: string
+		lineageTag: dae5a3b2-0ebd-5ebf-8894-d05a4f9e27d7
+		summarizeBy: none
+		sourceColumn: event_type
+
+	column occurred_at
+		dataType: string
+		lineageTag: 2929dbf8-c236-5078-84a8-d56d157e8848
+		summarizeBy: none
+		sourceColumn: occurred_at
+
+	column occurred_date
+		dataType: string
+		lineageTag: 5409de38-84a0-5972-b583-c2ea99fb0a1c
+		summarizeBy: none
+		sourceColumn: occurred_date
+
+	column recovered_at
+		dataType: string
+		lineageTag: 7c508e93-4cf3-5d5d-896c-86c7e94f12b1
+		summarizeBy: none
+		sourceColumn: recovered_at
+
+	column downtime_minutes
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ffb8a12-35fd-509e-a784-94c65a358cf7
+		summarizeBy: none
+		sourceColumn: downtime_minutes
+
+	column detected_by
+		dataType: string
+		lineageTag: f5b82627-40ad-55c1-96f9-2bef7bd68047
+		summarizeBy: none
+		sourceColumn: detected_by
+
+	column failure_mode
+		dataType: string
+		lineageTag: dea2a9c9-e834-573e-9898-1b8bb988dac6
+		summarizeBy: none
+		sourceColumn: failure_mode
+
+	column symptom
+		dataType: string
+		lineageTag: 4ad1a087-bb9e-5bf4-8b24-b8fd28351995
+		summarizeBy: none
+		sourceColumn: symptom
+
+	column root_cause
+		dataType: string
+		lineageTag: 9f0248d4-3ecb-55fc-addf-ea7b5c3b1ba6
+		summarizeBy: none
+		sourceColumn: root_cause
+
+	column action_taken
+		dataType: string
+		lineageTag: 4808fdd9-eacf-544a-8213-21f312aa17e4
+		summarizeBy: none
+		sourceColumn: action_taken
+
+	column parts_replaced
+		dataType: string
+		lineageTag: ad0d108a-1130-5331-ab2f-fee2febfd3cb
+		summarizeBy: none
+		sourceColumn: parts_replaced
+
+	column repair_cost_jpy
+		dataType: double
+		lineageTag: d3648aca-3c68-55a3-a16a-19bd3b7bb7f3
+		summarizeBy: none
+		sourceColumn: repair_cost_jpy
+
+	column production_impact
+		dataType: string
+		lineageTag: 44392607-bf58-5557-872d-a03d5f9e1f12
+		summarizeBy: none
+		sourceColumn: production_impact
+
+	column technician_employee_id
+		dataType: string
+		lineageTag: ac881b0e-1e35-5b12-a312-53506e8e4e4e
+		summarizeBy: none
+		sourceColumn: technician_employee_id
+
+	partition fact_equipment_failures = entity
+		mode: directLake
+		source
+			entityName: fact_equipment_failures
+			schemaName: dbo
+			expressionSource: DatabaseQuery

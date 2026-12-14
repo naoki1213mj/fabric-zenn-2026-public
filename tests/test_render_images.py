@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import re
 import struct
 import zlib
@@ -14,6 +15,7 @@ import pytest
 
 from scripts.charts.render_article1_images import (
     CHART_SPECS,
+    DEFAULT_AXIS_A_CORRECTED_SNAPSHOT,
     DEFAULT_AXIS_A_SNAPSHOT,
     DEFAULT_CHARTS_DIR,
     DEFAULT_OUTPUT_DIR,
@@ -256,26 +258,73 @@ def test_modern_editorial_figures_match_snapshots_and_ban_ai_slop_and_jargon() -
             "103.5 mm",
             "16.17 kWh",
             "22.8%",
+            "18.96%",
+            "表示範囲内の閉店前",
+            "通常開店08:00",
             "1.89〜2.13",
             "¥4,860",
             "29 店舗日",
+            "23 店舗日",
             "74 件",
             "CL0040",
         ),
-        "fig02": ("0.3665", "0.4540", "0.5047", "0.4644", "+0.36σ", "+¥3,835"),
+        "fig02": (
+            "0.3665",
+            "0.4540",
+            "0.5047",
+            "0.4644",
+            "+0.36σ",
+            "+¥3,835",
+            "119→157",
+            "新規 70 件",
+            "1.4826×MAD",
+        ),
         "fig03": (
-            "51 ロット",
+            "温度上昇のまま製造",
+            "回収・交換対象 51 ロット",
             "12,444",
+            "欠測 11 件",
+            'stroke-dasharray="6 4"',
+            "同時期の返品増（推測）",
+            "同時期に全社の月間返品が増加",
             "復元後 計 93 件",
             "+30 件を本文復元",
+            "7月品質関連平均 CSAT 2.61",
             "WO-2026-0072",
             "3.8 倍",
             "217.6 m³",
-            "47.4h",
+            "実出勤 38 名",
+            "勤怠40行・有給2",
+            "7月QA個人残業最大 47.4h",
         ),
-        "fig04": ("0.9910", "$0.91", "0.9800", "$1.05", "0/30 (0%)", "9,523"),
-        "fig05": ("1,035", "34〜42 日", "38.0 日", "2025-03-15", "2025-04-04", "2025-05-09"),
+        "fig04": (
+            "ハイブリッド (luna) / luna 単体",
+            "0.9892→0.9910",
+            "主要4ID F1",
+            "分類込約121 CU-h",
+            "約$2.62",
+            "容量/書込み課金別",
+            "0.9910",
+            "$0.91",
+            "0.9800",
+            "$1.05",
+            "0/30 (0%)",
+            "9,523",
+        ),
+        "fig05": (
+            "1,035",
+            "100.0%",
+            "1,004/1,004",
+            "968 日",
+            "67 日（NULL）",
+            "34〜42 日",
+            "38.0 日",
+            "2025-03-15",
+            "2025-04-04",
+            "2025-05-09",
+        ),
         "fig06": (
+            "参照先・集計条件の取り違え疑い（推測）",
             "56.3%",
             "71.8%",
             "62.1%",
@@ -291,10 +340,26 @@ def test_modern_editorial_figures_match_snapshots_and_ban_ai_slop_and_jargon() -
             "62.5%",
             "+37.5 pt",
             "10/30",
+            "B02訂正参考（38名）",
+            "82.5%",
+            "85/103",
+            "11/30",
+            "応答中央値（正常分）",
+            "数値一致 / 32 項目",
+            "数値一致 / 47 項目",
+            "適切な留保 / 8 問",
+            "+19.1 pt",
+            "人手監査 A3 留保 7/8",
+            "変化量は丸め前算出",
             "1/8*",
             "46.1s",
             "120",
         ),
+    }
+    forbidden_per_chart: dict[str, tuple[str, ...]] = {
+        "fig01": ("通常営業（09:00〜16:00）",),
+        "fig03": ("温度上昇のまま出荷", "不良ロット連続出荷", "返品波及", "工場 40 名出勤"),
+        "fig06": ("2ソース間の選択迷い", "各 10 問", "+19.2 pt"),
     }
 
     for cspec in CHART_SPECS:
@@ -319,6 +384,27 @@ def test_modern_editorial_figures_match_snapshots_and_ban_ai_slop_and_jargon() -
             )
         for token in expected_tokens[cspec.chart_id]:
             assert token in html_doc, f"{cspec.chart_id} missing measured token: {token!r}"
+        for old_tok in forbidden_per_chart.get(cspec.chart_id, ()):
+            assert old_tok not in html_doc, (
+                f"{cspec.chart_id} still contains superseded text: {old_tok!r}"
+            )
+
+    # Verify slot03-slot05 banner accuracy and zero internal jargon
+    slot_expected: dict[str, tuple[str, ...]] = {
+        "slot03": ("74.6%", "49.6%", "34.2%", "23 店舗日"),
+        "slot04": ("京都 +¥900", "名古屋 -¥1,018"),
+        "slot05": ("68.0%", "4 段階全体集計", "82.5%", "11/30"),
+    }
+    for spec in SCREENSHOT_SPECS:
+        if spec.slot_id not in slot_expected:
+            continue
+        html_doc, _, _ = build_screenshot_html(spec, _make_synthetic_png_for_spec(spec))
+        assert "軸 A" not in html_doc and "軸A" not in html_doc
+        if spec.slot_id == "slot05":
+            # Ensure crop excludes the raw Power BI top title line (y=147..169) containing 軸 A
+            assert spec.crop_y >= 174
+        for tok in slot_expected[spec.slot_id]:
+            assert tok in html_doc, f"{spec.slot_id} banner missing expected token: {tok!r}"
 
 
 def test_modern_chart_builder_rejects_unknown_id_and_snapshot_mismatch(
@@ -352,6 +438,37 @@ def test_modern_chart_builder_rejects_unknown_id_and_snapshot_mismatch(
     tampered_order["layers_order"] = ["A0", "A1", "A2"]
     with pytest.raises(ValueError, match="layers_order"):
         build_modern_chart_html("fig06", chart_snap, axis_a_snapshot=tampered_order)
+
+    # Cross-check against axis_a_corrected_audit_snapshot.json catches tampered B02/audit values
+    axis_corr = json.loads(
+        (REPO_ROOT / DEFAULT_AXIS_A_CORRECTED_SNAPSHOT).read_text(encoding="utf-8")
+    )
+    tampered_b02 = copy.deepcopy(chart_snap)
+    tampered_b02["fig06"]["b02_corrected"]["layers"]["A3"]["numeric_matched"] = 1
+    with pytest.raises(ValueError, match="b02_corrected.A3.numeric_matched"):
+        build_modern_chart_html(
+            "fig06",
+            tampered_b02,
+            axis_a_snapshot=axis_snap,
+            axis_a_corrected_snapshot=axis_corr,
+        )
+
+    tampered_ha = copy.deepcopy(chart_snap)
+    tampered_ha["fig06"]["human_audit_a3"]["human_abstained_count"] = 2
+    with pytest.raises(ValueError, match="human_audit_a3.human_abstained_count"):
+        build_modern_chart_html(
+            "fig06",
+            tampered_ha,
+            axis_a_snapshot=axis_snap,
+            axis_a_corrected_snapshot=axis_corr,
+        )
+
+    tampered_denom = copy.deepcopy(chart_snap)
+    tampered_denom["fig06"]["layers"][0]["by_category"]["A_numeric_normalization"][
+        "numeric_total"
+    ] = 99
+    with pytest.raises(ValueError, match="numeric_total"):
+        build_modern_chart_html("fig06", tampered_denom, axis_a_snapshot=axis_snap)
 
     # Missing Axis A snapshot must fail loudly by default (not silently skipped)
     with pytest.raises(FileNotFoundError, match="Axis A summary snapshot not found"):
@@ -409,8 +526,9 @@ def test_modern_chart_edge_cases_cardinality_partial_bench_and_cli_selection(
                 f"Overlapping fig01 receipt labels: {id1}@({x1},{y1}) vs {id2}@({x2},{y2})"
             )
 
-    # Fig04 handles partial method list & unevaluated control rows cleanly
+    # Fig04 handles partial method list, missing cache rate, & differing costs cleanly
     partial_fig04 = copy.deepcopy(chart_snap)
+    partial_fig04["fig04"]["llm_cache_hit_rate"] = None
     partial_fig04["fig04"]["rows"] = [
         {
             "method_id": "regex_baseline",
@@ -430,6 +548,28 @@ def test_modern_chart_edge_cases_cardinality_partial_bench_and_cli_selection(
     assert w4 == 1200
     assert "未評価" in fig04_html
     assert "N/A" in fig04_html
+
+    diff_cost_fig04 = copy.deepcopy(chart_snap)
+    for r in diff_cost_fig04["fig04"]["rows"]:
+        if r["method_id"] == "gpt-6-luna":
+            r["cost_9523_usd"] = 1.25
+        elif r["method_id"] == "ai_func_builtin_gpt5_mini":
+            r["cost_display"] = "Fabric CU (未取得)"
+            r["subtitle"] = "Fabric 内蔵・65.4秒"
+    fig04_diff_html, _, _ = build_modern_chart_html(
+        "fig04", diff_cost_fig04, axis_a_snapshot=axis_snap
+    )
+    assert "同コスト" not in fig04_diff_html
+    assert "$1.25→$0.91" in fig04_diff_html
+    assert "2.95 CU-h" not in fig04_diff_html
+
+    # Fig05 computes PIT leak rate dynamically rather than hardcoding 0.0%
+    nonzero_pit_fig05 = copy.deepcopy(chart_snap)
+    nonzero_pit_fig05["fig05"]["pit_leak_days"] = 10
+    fig05_nz_html, _, _ = build_modern_chart_html(
+        "fig05", nonzero_pit_fig05, axis_a_snapshot=axis_snap
+    )
+    assert "10 / 1,035 日（1.0%）" in fig05_nz_html
 
     # --only all --ids slot01 must not load chart snapshots when no chart is selected
     raw_dir = tmp_path / "raw"

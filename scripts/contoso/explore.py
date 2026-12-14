@@ -27,6 +27,28 @@ from scripts.contoso.weather import DEFAULT_JMA_CACHE_DIR, fetch_jma_month_cache
 
 DEFAULT_OUTPUT_JSON = Path("data/processed/exploration_summary.json")
 
+
+def _has_nonempty_clock(series: pd.Series) -> pd.Series:
+    return series.notna() & series.astype(str).str.strip().ne("")
+
+
+def summarize_active_attendance_day(att_day: pd.DataFrame) -> dict[str, int]:
+    """Separate active clocked-in unique staff from total attendance rows and paid leave."""
+    work_mins = pd.to_numeric(att_day["work_minutes"], errors="coerce")
+    has_clock = _has_nonempty_clock(att_day["clock_in"]) | _has_nonempty_clock(att_day["clock_out"])
+    active_mask = work_mins.notna() & (work_mins > 0.0) & has_clock
+    leave_series = (
+        att_day["leave_type"].fillna("").astype(str)
+        if "leave_type" in att_day.columns
+        else pd.Series("", index=att_day.index)
+    )
+    paid_leave_mask = leave_series.str.contains("有給") & work_mins.notna() & (work_mins == 0.0)
+    return {
+        "active_staff": int(att_day.loc[active_mask, "employee_id"].nunique()),
+        "attendance_rows": int(len(att_day)),
+        "paid_leave_rows": int(paid_leave_mask.sum()),
+    }
+
 # Minimal, targeted JMA station-months for candidate & contrast date verification
 JMA_TARGET_DATES: list[dict[str, Any]] = [
     {
@@ -477,6 +499,7 @@ def run_exploration(
         / 60.0
     )
     f01_0725_att = att[(att["site_id"] == "F01") & (att["work_date"] == "2026-07-25")]
+    f01_0725_staff_summary = summarize_active_attendance_day(f01_0725_att)
     wo_rst02 = fails[fails["work_order_id"] == "WO-2026-0072"].iloc[0]
 
     event_rst02 = {
@@ -508,7 +531,9 @@ def run_exploration(
         "normal_sat_2026_07_18_f01_elec_kwh": round(float(f01_0718["electricity_kwh"].sum()), 1),
         "backup_2026_07_25_f01_gas_m3": round(float(f01_0725["gas_m3"].sum()), 1),
         "normal_sat_2026_07_18_f01_gas_m3": round(float(f01_0718["gas_m3"].sum()), 1),
-        "backup_2026_07_25_f01_staff": int(len(f01_0725_att)),
+        "backup_2026_07_25_f01_staff": f01_0725_staff_summary["active_staff"],
+        "backup_2026_07_25_f01_attendance_rows": f01_0725_staff_summary["attendance_rows"],
+        "backup_2026_07_25_f01_paid_leave_rows": f01_0725_staff_summary["paid_leave_rows"],
         "backup_2026_07_25_f01_holiday_work_true": int(f01_0725_att["holiday_work"].sum()),
         "returns_2026_07": int((ret_orders["ret_ym"] == "2026-07").sum()),
         "returns_2026_08": int((ret_orders["ret_ym"] == "2026-08").sum()),

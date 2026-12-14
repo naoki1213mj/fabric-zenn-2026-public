@@ -1,0 +1,179 @@
+table fact_store_daily_reconciliation
+	lineageTag: 347f5bd4-b773-5397-8d9a-25b866e0c72d
+
+	measure 'Conflict Store Days' = CALCULATE(COUNTROWS(fact_store_daily_reconciliation), fact_store_daily_reconciliation[conflict_flag] = TRUE())
+		formatString: #,##0
+		lineageTag: a370c322-e30e-5d1d-9217-4841bd391d0e
+
+	measure 'Rain16 Store Days' = CALCULATE(COUNTROWS(fact_store_daily_reconciliation), CONTAINSSTRING(fact_store_daily_reconciliation[closure_reason], "大雨"), CONTAINSSTRING(fact_store_daily_reconciliation[closure_reason], "16"))
+		formatString: #,##0
+		lineageTag: d73c604b-b5cf-5c58-b84b-56b286d05c08
+
+	measure 'Rain16 Days With Post Close Orders' = CALCULATE(COUNTROWS(fact_store_daily_reconciliation), CONTAINSSTRING(fact_store_daily_reconciliation[closure_reason], "大雨"), CONTAINSSTRING(fact_store_daily_reconciliation[closure_reason], "16"), fact_store_daily_reconciliation[post_close_order_count] > 0)
+		formatString: #,##0
+		lineageTag: 0e81b2bc-b6ef-5d06-be6a-73fe64bbf985
+
+	measure 'Rain16 Post Close Orders' = CALCULATE(SUM(fact_store_daily_reconciliation[post_close_order_count]), CONTAINSSTRING(fact_store_daily_reconciliation[closure_reason], "大雨"), CONTAINSSTRING(fact_store_daily_reconciliation[closure_reason], "16"))
+		formatString: #,##0
+		lineageTag: dfb9e184-3bc6-5e80-8394-4dddea3910bf
+
+	measure 'NYE17 Store Days' = CALCULATE(COUNTROWS(fact_store_daily_reconciliation), CONTAINSSTRING(fact_store_daily_reconciliation[closure_reason], "大晦日"))
+		formatString: #,##0
+		lineageTag: 15f2f6ae-5d6e-55fb-9b25-2a9f88fbc2c8
+
+	measure 'NYE17 Post Close Orders' = CALCULATE(SUM(fact_store_daily_reconciliation[post_close_order_count]), CONTAINSSTRING(fact_store_daily_reconciliation[closure_reason], "大晦日"))
+		formatString: #,##0
+		lineageTag: a5687ddf-37bf-5ce1-bcae-fd7ad78e6357
+
+	measure 'CL0040 Post Close Orders' = CALCULATE(SUM(fact_store_daily_reconciliation[post_close_order_count]), fact_store_daily_reconciliation[closure_id] = "CL0040")
+		formatString: #,##0
+		lineageTag: 4b5ea581-b4bc-5c18-875f-3862d465467d
+
+	column store_date_key
+		dataType: string
+		lineageTag: 5e22eafa-421d-50a3-8388-a9afa06b79e5
+		summarizeBy: none
+		sourceColumn: store_date_key
+
+	column store_id
+		dataType: string
+		lineageTag: 3580bca2-2de9-54ae-81f1-e991414c3c4e
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column date
+		dataType: string
+		lineageTag: 7ce2da4a-aadd-5ca6-87e8-4eef389dccd1
+		summarizeBy: none
+		sourceColumn: date
+
+	column sales_day_status
+		dataType: string
+		lineageTag: 059d65e5-6d83-5b49-b9f4-f0d719cb9380
+		summarizeBy: none
+		sourceColumn: sales_day_status
+
+	column closure_id
+		dataType: string
+		lineageTag: a759905e-a647-5e90-ac47-294f570b1df6
+		summarizeBy: none
+		sourceColumn: closure_id
+
+	column closure_type
+		dataType: string
+		lineageTag: 12d9c83e-d901-5cf0-a55e-48c613dbecb3
+		summarizeBy: none
+		sourceColumn: closure_type
+
+	column closure_reason
+		dataType: string
+		lineageTag: cd73be71-e20c-54f5-8517-243d3d5a34dd
+		summarizeBy: none
+		sourceColumn: closure_reason
+
+	column expected_close_time
+		dataType: string
+		lineageTag: f7646682-30de-5402-9288-1ade3ec1e950
+		summarizeBy: none
+		sourceColumn: expected_close_time
+
+	column total_completed_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 29b1392b-fb00-5a5d-9413-0ee93ed2ad38
+		summarizeBy: none
+		sourceColumn: total_completed_orders
+
+	column post_close_order_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 806129f5-a185-5eb1-bfb6-0e55baa878cf
+		summarizeBy: none
+		sourceColumn: post_close_order_count
+
+	column last_order_time
+		dataType: string
+		lineageTag: c3b138c6-422f-563d-9e5e-cab6075fd161
+		summarizeBy: none
+		sourceColumn: last_order_time
+
+	column last_post_close_order_id
+		dataType: string
+		lineageTag: c8637f22-5d76-596a-be54-80e3a3d5cb74
+		summarizeBy: none
+		sourceColumn: last_post_close_order_id
+
+	column evening_energy_kwh
+		dataType: double
+		lineageTag: 3c478fba-a37c-55bc-89b6-98496a52b471
+		summarizeBy: none
+		sourceColumn: evening_energy_kwh
+
+	column evening_energy_ratio
+		dataType: double
+		lineageTag: d4016c5f-2aad-5b12-8a4a-752e0370fe8b
+		summarizeBy: none
+		sourceColumn: evening_energy_ratio
+
+	column first_hvac_stop_time
+		dataType: string
+		lineageTag: 704c7228-3fcf-5ceb-a925-7a8c584731f9
+		summarizeBy: none
+		sourceColumn: first_hvac_stop_time
+
+	column attendance_staff_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 390250ff-3c8d-5846-97e0-a32f28d80fef
+		summarizeBy: none
+		sourceColumn: attendance_staff_count
+
+	column late_shift_count
+		dataType: int64
+		formatString: 0
+		lineageTag: f1fda5f4-2dfc-5da3-8a7e-827531d40f40
+		summarizeBy: none
+		sourceColumn: late_shift_count
+
+	column closure_signal
+		dataType: string
+		lineageTag: cf97896a-b93d-5edc-a09f-c9f31ac426ec
+		summarizeBy: none
+		sourceColumn: closure_signal
+
+	column facility_signal
+		dataType: string
+		lineageTag: a1e358bd-589b-538d-80ff-3fa61a24c842
+		summarizeBy: none
+		sourceColumn: facility_signal
+
+	column pos_signal
+		dataType: string
+		lineageTag: 160de24e-ac64-5ee0-8438-7cf254c6066f
+		summarizeBy: none
+		sourceColumn: pos_signal
+
+	column attendance_signal
+		dataType: string
+		lineageTag: 33b51743-009f-5295-af2c-194900d8fcac
+		summarizeBy: none
+		sourceColumn: attendance_signal
+
+	column evidence_status
+		dataType: string
+		lineageTag: 2789b435-1a14-5651-9c55-d52edece4c19
+		summarizeBy: none
+		sourceColumn: evidence_status
+
+	column conflict_flag
+		dataType: boolean
+		lineageTag: 33c443ac-83d3-5762-9c7e-5c7446fdebe3
+		summarizeBy: none
+		sourceColumn: conflict_flag
+
+	partition fact_store_daily_reconciliation = entity
+		mode: directLake
+		source
+			entityName: fact_store_daily_reconciliation
+			schemaName: dbo
+			expressionSource: DatabaseQuery

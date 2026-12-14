@@ -609,3 +609,655 @@ def test_get_az_access_token_rejects_unsafe_resource_and_disables_shell() -> Non
     assert kwargs["shell"] is False
     assert kwargs["timeout"] == 30
     _TOKEN_CACHE.pop(FABRIC_API_RESOURCE, None)
+
+
+def test_eval_and_report_semantic_models_separation_and_structure() -> None:
+    import re
+
+    from scripts.fabric.deploy_pbi_report import (
+        DEFAULT_REPORT_DIR,
+        validate_pbir_against_semantic_model,
+    )
+
+    repo_root = Path(__file__).resolve().parents[1]
+    sm_eval = repo_root / "fabric" / "semantic_models" / "sm_contoso_coffee_eval.SemanticModel"
+    sm_report = repo_root / "fabric" / "semantic_models" / "sm_contoso_coffee.SemanticModel"
+
+    # 1. Evaluation variant: 16 tables, 18 relationships, 27 measures, zero eval-results dependency
+    eval_platform = json.loads((sm_eval / ".platform").read_text(encoding="utf-8"))
+    report_platform = json.loads((sm_report / ".platform").read_text(encoding="utf-8"))
+    assert eval_platform["metadata"]["type"] == "SemanticModel"
+    assert eval_platform["metadata"]["displayName"] == "sm_contoso_coffee_eval"
+    assert eval_platform["config"]["logicalId"] != report_platform["config"]["logicalId"]
+
+    eval_tables = sorted((sm_eval / "definition" / "tables").glob("*.tmdl"))
+    report_tables = sorted((sm_report / "definition" / "tables").glob("*.tmdl"))
+    assert len(eval_tables) == 16
+    assert len(report_tables) == 17
+    assert not (sm_eval / "definition" / "tables" / "fact_axis_a_eval_results.tmdl").exists()
+    assert (sm_report / "definition" / "tables" / "fact_axis_a_eval_results.tmdl").is_file()
+
+    eval_model_txt = (sm_eval / "definition" / "model.tmdl").read_text(encoding="utf-8")
+    report_model_txt = (sm_report / "definition" / "model.tmdl").read_text(encoding="utf-8")
+    assert "fact_axis_a_eval_results" not in eval_model_txt
+    assert "fact_axis_a_eval_results" in report_model_txt
+    assert len(re.findall(r"^ref table ", eval_model_txt, re.MULTILINE)) == 16
+    assert len(re.findall(r"^ref table ", report_model_txt, re.MULTILINE)) == 17
+
+    eval_rels = (sm_eval / "definition" / "relationships.tmdl").read_text(encoding="utf-8")
+    assert len(re.findall(r"^relationship ", eval_rels, re.MULTILINE)) == 18
+
+    eval_measures = sum(
+        len(re.findall(r"^\tmeasure\s+", p.read_text(encoding="utf-8"), re.MULTILINE))
+        for p in eval_tables
+    )
+    report_measures = sum(
+        len(re.findall(r"^\tmeasure\s+", p.read_text(encoding="utf-8"), re.MULTILINE))
+        for p in report_tables
+    )
+    assert eval_measures == 27
+    assert report_measures == 40
+
+    # A2's original condition: daily report KPI measures are absent in eval variant
+    eval_daily_path = sm_eval / "definition" / "tables" / "fact_daily_store_reports.tmdl"
+    eval_daily_txt = eval_daily_path.read_text(encoding="utf-8")
+    report_daily_txt = (
+        sm_report / "definition" / "tables" / "fact_daily_store_reports.tmdl"
+    ).read_text(encoding="utf-8")
+    assert "Missing Daily Reports" not in eval_daily_txt
+    assert "Daily Report Rows" not in eval_daily_txt
+    assert "Missing Daily Reports" in report_daily_txt
+
+    # Parameterized SQL endpoint placeholders only
+    eval_expr = (sm_eval / "definition" / "expressions.tmdl").read_text(encoding="utf-8")
+    assert "{{SQL_ENDPOINT_SERVER}}" in eval_expr
+    assert "{{SQL_ENDPOINT_ID}}" in eval_expr
+
+    # PBIR validation succeeds on 17-table report model and rejects 16-table eval model
+    val = validate_pbir_against_semantic_model(repo_root / DEFAULT_REPORT_DIR, sm_report)
+    assert val["pages"] == 3
+    with pytest.raises(ValueError, match="fact_axis_a_eval_results"):
+        validate_pbir_against_semantic_model(repo_root / DEFAULT_REPORT_DIR, sm_eval)
+
+
+def test_deploy_sm_variant_resolution_and_in_memory_display_name_override() -> None:
+    from scripts.fabric.deploy_fabric_items import (
+        EVAL_SEMANTIC_MODEL_DIR,
+        REPORT_SEMANTIC_MODEL_DIR,
+        deploy_semantic_model,
+        resolve_semantic_model_target,
+    )
+
+    repo_root = Path(__file__).resolve().parents[1]
+    assert resolve_semantic_model_target(variant="eval") == (
+        EVAL_SEMANTIC_MODEL_DIR,
+        "sm_contoso_coffee",
+    )
+    assert resolve_semantic_model_target(variant="report") == (
+        REPORT_SEMANTIC_MODEL_DIR,
+        "sm_contoso_coffee",
+    )
+    assert resolve_semantic_model_target(
+        variant="eval", display_name="sm_contoso_coffee_eval"
+    ) == (EVAL_SEMANTIC_MODEL_DIR, "sm_contoso_coffee_eval")
+    assert resolve_semantic_model_target(model_dir=repo_root / EVAL_SEMANTIC_MODEL_DIR) == (
+        repo_root / EVAL_SEMANTIC_MODEL_DIR,
+        "sm_contoso_coffee_eval",
+    )
+
+    captured: dict[str, Any] = {}
+
+    class _DummyClient:
+        def create_or_update_item(
+            self,
+            workspace_id: str,
+            display_name: str,
+            item_type: str,
+            *,
+            parts: list[dict[str, str]] | None = None,
+            description: str | None = None,
+            definition_format: str | None = None,
+            update_metadata: bool = False,
+        ) -> dict[str, Any]:
+            captured["display_name"] = display_name
+            captured["parts"] = parts or []
+            return {"id": "sm-1", "displayName": display_name}
+
+    sm_eval_abs = repo_root / EVAL_SEMANTIC_MODEL_DIR
+    deploy_semantic_model(
+        _DummyClient(),  # type: ignore[arg-type]
+        "ws-1",
+        sm_eval_abs,
+        placeholders={"SQL_ENDPOINT_SERVER": "srv", "SQL_ENDPOINT_ID": "id1"},
+        display_name_override="sm_contoso_coffee",
+    )
+    assert captured["display_name"] == "sm_contoso_coffee"
+    plat_part = next(p for p in captured["parts"] if p["path"] == ".platform")
+    in_mem_plat = json.loads(base64.b64decode(plat_part["payload"]).decode("utf-8"))
+    assert in_mem_plat["metadata"]["displayName"] == "sm_contoso_coffee"
+    # On-disk .platform remains untouched
+    disk_plat = json.loads((sm_eval_abs / ".platform").read_text(encoding="utf-8"))
+    assert disk_plat["metadata"]["displayName"] == "sm_contoso_coffee_eval"
+
+
+def test_build_local_parity_baseline_and_preflight_checks(tmp_path: Path) -> None:
+    import ast
+
+    import pandas as pd
+
+    from scripts.fabric.upload_to_onelake import (
+        REQUIRED_BASELINE_KEYS,
+        build_local_parity_baseline,
+        collect_stage1_upload_manifest,
+        validate_stage1_gold_parquets,
+    )
+
+    raw_root = tmp_path / "raw"
+    gold_dir = tmp_path / "gold"
+    gold_dir.mkdir(parents=True)
+    gold_300 = tmp_path / "inquiry_gold_300.jsonl"
+    gold_300.write_text('{"inquiry_id": "INQ-1"}\n', encoding="utf-8")
+
+    # Populate all required raw CSV/JSONL files
+    raw_files = [
+        "00_common/calendar.csv",
+        "01_retail_ec/stores.csv",
+        "01_retail_ec/products.csv",
+        "01_retail_ec/product_price_history.csv",
+        "01_retail_ec/customers.csv",
+        "01_retail_ec/subscriptions.csv",
+        "01_retail_ec/store_closures.csv",
+        "01_retail_ec/promotions.csv",
+        "01_retail_ec/order_lines/order_lines_2024.csv",
+        "01_retail_ec/order_lines/order_lines_2025.csv",
+        "01_retail_ec/order_lines/order_lines_2026.csv",
+        "02_manufacturing_iot/equipment.csv",
+        "02_manufacturing_iot/failure_history.csv",
+        "02_manufacturing_iot/sensor_definitions.csv",
+        "02_manufacturing_iot/sensor_readings/sensor_readings_2026-06.csv",
+        "04_hr_attendance/departments.csv",
+        "04_hr_attendance/employees.csv",
+        "04_hr_attendance/attendance.csv",
+        "04_hr_attendance/overtime_requests.csv",
+        "04_hr_attendance/resignations.csv",
+        "05_facility_energy/sites.csv",
+        "05_facility_energy/hvac_settings_log.csv",
+        "05_facility_energy/energy_usage_30min/energy_usage_30min_2024.csv",
+        "05_facility_energy/energy_usage_30min/energy_usage_30min_2025.csv",
+        "05_facility_energy/energy_usage_30min/energy_usage_30min_2026.csv",
+        "06_customer_support/inquiries.csv",
+        "06_customer_support/inquiries.jsonl",
+        "08_app_logs/app_releases.csv",
+    ]
+    for rel in raw_files:
+        p = raw_root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("col\n1\n", encoding="utf-8")
+
+    # Orders CSVs (3 years) + production_lots CSV with realistic parity values
+    for yr, rows in (
+        (
+            "2024",
+            "order_status,total_incl_tax,subtotal_excl_tax\n完了,1100,1000\nキャンセル,550,500\n",
+        ),
+        ("2025", "order_status,total_incl_tax,subtotal_excl_tax\n完了,2200,2000\n"),
+        ("2026", "order_status,total_incl_tax,subtotal_excl_tax\n完了,3300,3000\n"),
+    ):
+        p = raw_root / f"01_retail_ec/orders/orders_{yr}.csv"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(rows, encoding="utf-8")
+
+    lots_p = raw_root / "02_manufacturing_iot/production_lots.csv"
+    lots_p.parent.mkdir(parents=True, exist_ok=True)
+    lots_p.write_text(
+        "hold_status,produced_qty\n回収・交換対象,200\n回収・交換対象,300\n通常,500\n",
+        encoding="utf-8",
+    )
+
+    # Create 9 of 10 Gold Parquets first (with full downstream-required schemas)
+    # -> preflight must report exact missing file + regeneration command
+    pd.DataFrame(
+        {
+            "store_date_key": ["S01_2026-01-01"],
+            "store_id": ["S01"],
+            "store_name": ["Shibuya"],
+            "date": ["2026-01-01"],
+            "year_month": ["2026-01"],
+            "sales_day_status": ["open"],
+        }
+    ).to_parquet(gold_dir / "dim_store_date.parquet", index=False)
+    pd.DataFrame(
+        {
+            "store_date_key": ["S03_2026-09-20", "S01_2025-12-31", "S02_2026-09-20"],
+            "store_id": ["S03", "S01", "S02"],
+            "date": ["2026-09-20", "2025-12-31", "2026-09-20"],
+            "sales_day_status": ["shortened", "shortened", "shortened"],
+            "closure_id": ["CL0040", "CL0010", "CL0041"],
+            "closure_type": ["短縮営業", "短縮営業", "短縮営業"],
+            "closure_reason": ["大雨のため16時閉店", "大晦日17時閉店", "大雨のため16時閉店"],
+            "expected_close_time": ["16:00", "17:00", "16:00"],
+            "total_completed_orders": [10, 12, 8],
+            "post_close_order_count": [4, 7, 0],
+            "evening_energy_kwh": [10.0, 12.0, 9.0],
+            "evening_energy_ratio": [0.2, 0.25, 0.18],
+            "attendance_staff_count": [4, 5, 3],
+            "late_shift_count": [2, 2, 0],
+            "evidence_status": ["conflict_2v2", "conflict_2v2", "consistent"],
+            "conflict_flag": [True, True, False],
+        }
+    ).to_parquet(gold_dir / "fact_store_daily_reconciliation.parquet", index=False)
+    pd.DataFrame(
+        {
+            "daily_report_key": ["k1"],
+            "store_id": ["S01"],
+            "report_date": ["2026-01-01"],
+            "report_status": ["submitted"],
+            "audit_status": ["exact_match"],
+            "breakdown_audit_status": ["exact_match"],
+            "format_id": ["F1"],
+            "sales_unit": ["JPY"],
+            "tax_basis": ["incl"],
+            "sales_jpy_normalized": [100000.0],
+            "pos_order_count": [100],
+            "pos_sales_incl_tax": [100000.0],
+            "pos_sales_excl_tax": [90909.0],
+            "pos_diff_jpy": [0.0],
+            "sales_recommended_jpy": [100000.0],
+            "customer_count": [95],
+            "is_revision": [False],
+            "is_duplicate_detected": [False],
+        }
+    ).to_parquet(gold_dir / "gold_daily_store_reports.parquet", index=False)
+    pd.DataFrame(
+        {
+            "revision_key": ["r1"],
+            "store_id": ["S01"],
+            "report_date": ["2026-01-01"],
+            "source_file": ["f1.xlsx"],
+            "selected_flag": [True],
+            "report_status": ["submitted"],
+            "audit_status": ["exact_match"],
+        }
+    ).to_parquet(gold_dir / "gold_daily_report_revisions.parquet", index=False)
+    pd.DataFrame(
+        {
+            "po_line_id": ["po1"],
+            "po_number": ["PO-1"],
+            "store_id": ["S01"],
+            "order_date": ["2026-01-01"],
+            "po_format_id": ["P1"],
+            "quantity": [10.0],
+            "unit_normalized": ["kg"],
+        }
+    ).to_parquet(gold_dir / "gold_purchase_order_lines.parquet", index=False)
+    pd.DataFrame(
+        {
+            "event_id": ["e1"],
+            "event_date": ["2026-01-01"],
+            "event_name": ["purchase"],
+            "session_id": ["s1"],
+            "os_family": ["Android"],
+            "app_version": ["5.4.0"],
+        }
+    ).to_parquet(gold_dir / "gold_app_events.parquet", index=False)
+    pd.DataFrame(
+        {
+            "funnel_key": ["f1"],
+            "event_date": ["2026-01-01"],
+            "os_family": ["Android"],
+            "app_version": ["5.4.0"],
+            "payment_info_sessions": [10],
+            "error_sessions": [2],
+            "purchase_sessions": [8],
+            "completed_payment_sessions": [8],
+            "payment_completion_rate": [0.8],
+            "add_payment_events": [10],
+            "error_events": [2],
+            "timeout_error_events": [1],
+            "purchase_events": [8],
+        }
+    ).to_parquet(gold_dir / "gold_app_payment_funnel.parquet", index=False)
+    pd.DataFrame(
+        {
+            "weather_obs_id": ["w1", "w2"],
+            "jma_prec_no": [44, 44],
+            "jma_block_no": [47662, 47662],
+            "station_name": ["東京", "東京"],
+            "obs_date": ["2026-01-01", "2026-01-02"],
+            "precipitation_mm": [0.0, 5.0],
+            "temp_mean_c": [10.0, 11.0],
+            "temp_max_c": [15.0, 14.0],
+            "temp_min_c": [5.0, 6.0],
+            "sunshine_hours": [8.0, 2.0],
+            "source_attribution": ["JMA", "JMA"],
+        }
+    ).to_parquet(gold_dir / "jma_daily_observations.parquet", index=False)
+    pd.DataFrame(
+        {
+            "link_id": ["l1", "l2", "l3"],
+            "inquiry_id": ["I1", "I2", "I3"],
+            "entity_type": ["order", "lot", "store"],
+            "entity_id": ["O1", "L1", "S01"],
+            "extraction_method": ["regex", "regex", "regex"],
+            "match_type": ["exact", "exact", "exact"],
+            "match_confidence": [1.0, 1.0, 1.0],
+            "was_missing_in_structured": [True, False, True],
+        }
+    ).to_parquet(gold_dir / "text_entity_link.parquet", index=False)
+
+    with pytest.raises(FileNotFoundError, match="fact_weather_sales_residual.parquet"):
+        validate_stage1_gold_parquets(gold_dir)
+
+    # Add 10th Gold Parquet (weather residual) including NULL & tied residual_z edge cases
+    pd.DataFrame(
+        {
+            "store_sales_date_id": ["a", "b", "c", "d", "e", "f"],
+            "store_id": ["S02", "S01", "S03", "S04", "S05", "S06"],
+            "store_name": ["n2", "n1", "n3", "n4", "n5", "n6"],
+            "sales_date": [
+                "2026-05-03",
+                "2026-05-03",
+                "2026-10-31",
+                "2024-05-04",
+                "2026-01-01",
+                "2026-01-02",
+            ],
+            "area_type": ["urban"] * 6,
+            "operating_status": ["open", "open", "open", "open", "closed", "open"],
+            "is_holiday": [False] * 6,
+            "is_weekend": [False] * 6,
+            "actual_sales_jpy": [100000] * 6,
+            "baseline_no_weather_jpy": [90000.0] * 6,
+            "baseline_residual_jpy": [10000.0] * 6,
+            "baseline_residual_z": [1.0] * 6,
+            "predicted_sales_jpy": [90000.0] * 6,
+            "residual_jpy": [80000.123, 50000.456, 10000.0, -60000.789, 999999.0, None],
+            "residual_z": [6.5, 6.5, 1.1, -3.4, 99.0, None],
+            "weather_effect_jpy": [0.0] * 6,
+            "holiday_location_effect_jpy": [0.0] * 6,
+            "precipitation_mm": [0.0] * 6,
+            "is_heavy_rain": [False] * 6,
+            "weather_missing_flag": [False] * 6,
+        }
+    ).to_parquet(gold_dir / "fact_weather_sales_residual.parquet", index=False)
+
+    baseline = build_local_parity_baseline(gold_dir, raw_data_root=raw_root)
+    for key in REQUIRED_BASELINE_KEYS:
+        assert key in baseline
+    assert baseline["orders_total_rows"] == 4
+    assert baseline["orders_completed_rows"] == 3
+    assert baseline["orders_completed_total_incl_tax_jpy"] == 6600.0
+    assert baseline["orders_completed_total_excl_tax_jpy"] == 6000.0
+    assert baseline["rain16_store_days"] == 2
+    assert baseline["rain16_days_with_post_close_orders"] == 1
+    assert baseline["rain16_post_close_order_sum"] == 4
+    assert baseline["nye17_store_days"] == 1
+    assert baseline["nye17_post_close_order_sum"] == 7
+    assert baseline["cl0040_post_close_orders"] == 4
+    assert baseline["rst02_recall_lots"] == 2
+    assert baseline["rst02_recall_qty"] == 500
+    assert baseline["text_entity_link_rows"] == 3
+    assert baseline["jma_daily_observations_rows"] == 2
+    assert baseline["weather_residual_rows"] == 6
+    assert baseline["weather_residual_open_rows"] == 5
+    # Tie-breaker: S01 before S02 when residual_z == 6.5; NULL residual_z excluded
+    assert baseline["weather_residual_top_pos"][0]["store_id"] == "S01"
+    assert baseline["weather_residual_top_pos"][1]["store_id"] == "S02"
+    assert baseline["weather_residual_top_pos"][1]["residual_jpy"] == 80000.12
+    assert baseline["weather_residual_top_neg"][0]["store_id"] == "S04"
+
+    # Incomplete downstream schema must be rejected by preflight
+    bad_daily = gold_dir / "gold_daily_store_reports.parquet"
+    orig_daily_bytes = bad_daily.read_bytes()
+    pd.DataFrame(
+        {"daily_report_key": ["k1"], "store_id": ["S01"], "report_date": ["2026-01-01"]}
+    ).to_parquet(bad_daily, index=False)
+    with pytest.raises(ValueError, match="report_status"):
+        validate_stage1_gold_parquets(gold_dir)
+    bad_daily.write_bytes(orig_daily_bytes)
+
+    # Without baseline JSON and auto_generate_baseline=False -> actionable error
+    with pytest.raises(FileNotFoundError, match="--generate-baseline"):
+        collect_stage1_upload_manifest(
+            raw_data_root=raw_root,
+            gold_dir=gold_dir,
+            gold_300_path=gold_300,
+            require_baseline=True,
+            auto_generate_baseline=False,
+        )
+
+    # With auto_generate_baseline=True -> writes JSON & includes all 10 Parquets + JSON
+    pairs = collect_stage1_upload_manifest(
+        raw_data_root=raw_root,
+        gold_dir=gold_dir,
+        gold_300_path=gold_300,
+        require_baseline=True,
+        auto_generate_baseline=True,
+    )
+    remote_paths = {remote for _, remote in pairs}
+    assert "Files/gold_parquet/local_parity_baseline.json" in remote_paths
+    assert "Files/gold_parquet/jma_daily_observations.parquet" in remote_paths
+    assert "Files/gold_parquet/fact_weather_sales_residual.parquet" in remote_paths
+    assert (gold_dir / "local_parity_baseline.json").is_file()
+
+    # Verify nb_01 notebook parses cleanly, guards missing baseline, rejects JSON null,
+    # and matches local NULL/tie-breaking SQL semantics
+    repo_root = Path(__file__).resolve().parents[1]
+    nb01_src = (
+        repo_root / "fabric" / "notebooks" / "nb_01_build_gold_a1.Notebook" / "notebook-content.py"
+    ).read_text(encoding="utf-8")
+    ast.parse(nb01_src)
+    assert "baseline_path.is_file()" in nb01_src
+    assert "isinstance(parsed_baseline, dict)" in nb01_src
+    assert "skipped_missing_baseline" in nb01_src
+    assert "residual_z IS NOT NULL" in nb01_src
+    assert "ORDER BY residual_z DESC, store_id ASC, sales_date ASC" in nb01_src
+
+
+def test_repro_workspace_switch_and_cicd_rest_uses_eval_model_by_default() -> None:
+    import os
+    from unittest import mock
+
+    from fabric.cicd.deploy_with_fabric_cicd import deploy_via_rest
+    from scripts.fabric.deploy_fabric_items import resolve_target_workspace_id
+
+    assert (
+        resolve_target_workspace_id({"FABRIC_WORKSPACE_ID": "ws-main"}, use_repro_workspace=False)
+        == "ws-main"
+    )
+    assert (
+        resolve_target_workspace_id(
+            {"FABRIC_WORKSPACE_ID": "ws-main", "FABRIC_REPRO_WORKSPACE_ID": "ws-repro"},
+            use_repro_workspace=True,
+        )
+        == "ws-repro"
+    )
+    with pytest.raises(ValueError, match="FABRIC_REPRO_WORKSPACE_ID"):
+        resolve_target_workspace_id({"FABRIC_WORKSPACE_ID": "ws-main"}, use_repro_workspace=True)
+
+    repo_root = Path(__file__).resolve().parents[1]
+    seen_sm_dirs: list[tuple[str, str, str | None]] = []
+    seen_da_env_ws: list[str | None] = []
+
+    def fake_deploy_sm(
+        _client: Any,
+        ws_id: str,
+        sm_dir: Path,
+        *,
+        placeholders: dict[str, str],
+        display_name_override: str | None = None,
+        allow_downgrade: bool = False,
+    ) -> dict[str, Any]:
+        seen_sm_dirs.append((ws_id, sm_dir.name, display_name_override))
+        return {"displayName": display_name_override or sm_dir.name}
+
+    def fake_deploy_da(_da_dir: Path) -> dict[str, Any]:
+        seen_da_env_ws.append(os.environ.get("FABRIC_WORKSPACE_ID"))
+        return {"da_contoso_a0": {"status": "PUBLISHED"}}
+
+    prev_env = os.environ.get("FABRIC_WORKSPACE_ID")
+    with (
+        mock.patch(
+            "fabric.cicd.deploy_with_fabric_cicd.load_fabric_env",
+            return_value={
+                "FABRIC_WORKSPACE_ID": "ws-main",
+                "FABRIC_REPRO_WORKSPACE_ID": "ws-repro",
+                "FABRIC_LAKEHOUSE_ID": "lh-repro",
+            },
+        ),
+        mock.patch("fabric.cicd.deploy_with_fabric_cicd.FabricClient"),
+        mock.patch(
+            "fabric.cicd.deploy_with_fabric_cicd.build_runtime_placeholders",
+            return_value={"WORKSPACE_ID": "ws-repro"},
+        ),
+        mock.patch(
+            "fabric.cicd.deploy_with_fabric_cicd.deploy_notebook",
+            side_effect=lambda _c, _w, d, placeholders: {"displayName": d.stem},
+        ),
+        mock.patch(
+            "fabric.cicd.deploy_with_fabric_cicd.deploy_semantic_model",
+            side_effect=fake_deploy_sm,
+        ),
+        mock.patch(
+            "fabric.cicd.deploy_with_fabric_cicd.deploy_ontology",
+            side_effect=lambda _c, _w, d, placeholders: {"displayName": d.stem},
+        ),
+        mock.patch(
+            "fabric.cicd.deploy_with_fabric_cicd.deploy_all_data_agents",
+            side_effect=fake_deploy_da,
+        ),
+    ):
+        res = deploy_via_rest(repo_root / "fabric", use_repro_workspace=True, sm_variant="eval")
+
+    assert seen_sm_dirs == [
+        ("ws-repro", "sm_contoso_coffee_eval.SemanticModel", "sm_contoso_coffee")
+    ]
+    assert seen_da_env_ws == ["ws-repro"]
+    assert res["SemanticModel"] == ["sm_contoso_coffee"]
+    assert os.environ.get("FABRIC_WORKSPACE_ID") == prev_env
+
+
+def test_downgrade_guard_live_report_check_cicd_staging_and_baseline_upload(
+    tmp_path: Path,
+) -> None:
+    from fabric.cicd.deploy_with_fabric_cicd import stage_fabric_cicd_directory
+    from scripts.fabric.deploy_fabric_items import EVAL_SEMANTIC_MODEL_DIR, deploy_semantic_model
+    from scripts.fabric.deploy_pbi_report import verify_live_report_semantic_model
+    from scripts.fabric.upload_to_onelake import upload_file_list
+
+    repo_root = Path(__file__).resolve().parents[1]
+    sm_eval_abs = repo_root / EVAL_SEMANTIC_MODEL_DIR
+
+    # 1. Downgrade guard blocks overwriting live 17-table report SM unless allow_downgrade=True
+    class _ReportLiveClient:
+        def __init__(self) -> None:
+            self.created_or_updated = 0
+
+        def find_item(self, ws_id: str, name: str, item_type: str) -> dict[str, Any] | None:
+            return {"id": "sm-live-1", "displayName": name}
+
+        def get_item_definition(self, ws_id: str, item_id: str) -> dict[str, Any]:
+            return {
+                "definition": {
+                    "parts": [
+                        {"path": "definition/tables/fact_axis_a_eval_results.tmdl"},
+                    ]
+                }
+            }
+
+        def create_or_update_item(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+            self.created_or_updated += 1
+            return {"id": "sm-live-1", "displayName": "sm_contoso_coffee"}
+
+    live_client = _ReportLiveClient()
+    with pytest.raises(RuntimeError, match="Refusing to downgrade"):
+        deploy_semantic_model(
+            live_client,  # type: ignore[arg-type]
+            "ws-1",
+            sm_eval_abs,
+            placeholders={"SQL_ENDPOINT_SERVER": "s", "SQL_ENDPOINT_ID": "i"},
+            display_name_override="sm_contoso_coffee",
+            allow_downgrade=False,
+        )
+    assert live_client.created_or_updated == 0
+
+    deploy_semantic_model(
+        live_client,  # type: ignore[arg-type]
+        "ws-1",
+        sm_eval_abs,
+        placeholders={"SQL_ENDPOINT_SERVER": "s", "SQL_ENDPOINT_ID": "i"},
+        display_name_override="sm_contoso_coffee",
+        allow_downgrade=True,
+    )
+    assert live_client.created_or_updated == 1
+
+    # 2. Live report SM guard rejects deployed 16-table eval model before PBIR bind
+    class _EvalOnlyLiveClient:
+        def get_item_definition(self, ws_id: str, item_id: str) -> dict[str, Any]:
+            return {"definition": {"parts": [{"path": "definition/tables/dim_store.tmdl"}]}}
+
+    with pytest.raises(RuntimeError, match="fact_axis_a_eval_results"):
+        verify_live_report_semantic_model(
+            _EvalOnlyLiveClient(),  # type: ignore[arg-type]
+            "ws-1",
+            "sm-eval-id",
+        )
+
+    # 3. fabric-cicd staging isolates exactly one SM variant under sm_contoso_coffee
+    with stage_fabric_cicd_directory(repo_root / "fabric", sm_variant="eval") as staged_eval:
+        sm_dirs = list((staged_eval / "semantic_models").glob("*.SemanticModel"))
+        assert [d.name for d in sm_dirs] == ["sm_contoso_coffee.SemanticModel"]
+        staged_plat = json.loads((sm_dirs[0] / ".platform").read_text(encoding="utf-8"))
+        assert staged_plat["metadata"]["displayName"] == "sm_contoso_coffee"
+        assert not (
+            sm_dirs[0] / "definition" / "tables" / "fact_axis_a_eval_results.tmdl"
+        ).exists()
+        assert not (staged_eval / "reports").exists()
+
+    with stage_fabric_cicd_directory(
+        repo_root / "fabric", sm_variant="report", include_report=True
+    ) as staged_rep:
+        sm_dirs = list((staged_rep / "semantic_models").glob("*.SemanticModel"))
+        assert [d.name for d in sm_dirs] == ["sm_contoso_coffee.SemanticModel"]
+        assert (sm_dirs[0] / "definition" / "tables" / "fact_axis_a_eval_results.tmdl").is_file()
+        assert (staged_rep / "reports").is_dir()
+
+    # 4. upload_file_list always re-uploads local_parity_baseline.json even on same size,
+    #    and require_md5_for_skip=True re-uploads when remote lacks Content-MD5
+    f_base = tmp_path / "local_parity_baseline.json"
+    f_base.write_bytes(b"0123456789")
+    f_static = tmp_path / "static.csv"
+    f_static.write_bytes(b"0123456789")
+
+    def same_size_no_md5_opener(req: Any, timeout: int = 120) -> _FakeHTTPResponse:
+        if req.get_method() == "HEAD":
+            return _FakeHTTPResponse(b"", status=200, headers={"Content-Length": "10"})
+        return _FakeHTTPResponse(b"", status=200)
+
+    strict_res = upload_file_to_onelake(
+        f_static,
+        workspace_id="ws-1",
+        lakehouse_id="lh-1",
+        remote_rel_path="Files/raw/static.csv",
+        token="tok",
+        skip_if_same_size=True,
+        require_md5_for_skip=True,
+        opener=same_size_no_md5_opener,
+    )
+    assert strict_res["status"] == "uploaded"
+
+    batch = upload_file_list(
+        [
+            (f_base, "Files/gold_parquet/local_parity_baseline.json"),
+            (f_static, "Files/raw/static.csv"),
+        ],
+        workspace_id="ws-1",
+        lakehouse_id="lh-1",
+        token_provider=lambda _r: "tok",
+        skip_if_same_size=True,
+        max_workers=1,
+        opener=same_size_no_md5_opener,
+    )
+    by_path = {d["remote_path"]: d["status"] for d in batch["details"]}
+    assert by_path["Files/gold_parquet/local_parity_baseline.json"] == "uploaded"
+    assert by_path["Files/raw/static.csv"] == "skipped"

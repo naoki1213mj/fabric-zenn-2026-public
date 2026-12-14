@@ -23,7 +23,8 @@ Guarantees:
 - ASCII English snake_case table/column names
 - Managed Delta tables with column mapping disabled
 - Primary key columns typed string or integer (no float/bool/complex types)
-- 100% numeric parity assertion against local_parity_baseline.json
+- 100% numeric parity assertion against local_parity_baseline.json when present
+  (skips parity comparison with an explicit warning if the baseline file is absent)
 """
 
 from __future__ import annotations
@@ -674,18 +675,36 @@ for tbl in sorted(table_counts.keys()):
         col_mapping_violations.append(f"{tbl}: {mode}")
 
 baseline_path = Path("/lakehouse/default/Files/gold_parquet/local_parity_baseline.json")
-local_baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+baseline_found = baseline_path.is_file()
+local_baseline: dict[str, Any] | None = None
+if baseline_found:
+    parsed_baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    if not isinstance(parsed_baseline, dict):
+        raise ValueError(
+            f"Invalid local_parity_baseline.json at {baseline_path}: "
+            f"expected JSON object, got {type(parsed_baseline).__name__}"
+        )
+    local_baseline = parsed_baseline
+else:
+    print(
+        "[A1 WARNING] local_parity_baseline.json not found at "
+        f"{baseline_path}; skipping local numeric parity comparison. "
+        "To enable strict parity verification, upload inputs with "
+        "`uv run python -m scripts.fabric.upload_to_onelake --raw-data-root <raw-data-root>` "
+        "(auto-generates and uploads local_parity_baseline.json), or generate it locally "
+        "with `--generate-baseline` and then upload."
+    )
 
 ord_stats = spark.sql(
     """
     SELECT
         COUNT(*) AS orders_total_rows,
-        SUM(CASE WHEN is_completed THEN 1 ELSE 0 END) AS orders_completed_rows,
-        SUM(
-            CASE WHEN is_completed THEN total_incl_tax ELSE 0 END
+        COALESCE(SUM(CASE WHEN is_completed THEN 1 ELSE 0 END), 0) AS orders_completed_rows,
+        COALESCE(
+            SUM(CASE WHEN is_completed THEN total_incl_tax ELSE 0 END), 0.0
         ) AS orders_completed_total_incl_tax_jpy,
-        SUM(
-            CASE WHEN is_completed THEN subtotal_excl_tax ELSE 0 END
+        COALESCE(
+            SUM(CASE WHEN is_completed THEN subtotal_excl_tax ELSE 0 END), 0.0
         ) AS orders_completed_total_excl_tax_jpy
     FROM fact_pos_orders
     """
@@ -695,7 +714,9 @@ rain16_stats = spark.sql(
     """
     SELECT
         COUNT(*) AS store_days,
-        SUM(CASE WHEN post_close_order_count > 0 THEN 1 ELSE 0 END) AS days_with_orders,
+        COALESCE(
+            SUM(CASE WHEN post_close_order_count > 0 THEN 1 ELSE 0 END), 0
+        ) AS days_with_orders,
         COALESCE(SUM(post_close_order_count), 0) AS order_sum
     FROM fact_store_daily_reconciliation
     WHERE closure_reason LIKE '%大雨%' AND closure_reason LIKE '%16%'
@@ -706,7 +727,9 @@ nye17_stats = spark.sql(
     """
     SELECT
         COUNT(*) AS store_days,
-        SUM(CASE WHEN post_close_order_count > 0 THEN 1 ELSE 0 END) AS days_with_orders,
+        COALESCE(
+            SUM(CASE WHEN post_close_order_count > 0 THEN 1 ELSE 0 END), 0
+        ) AS days_with_orders,
         COALESCE(SUM(post_close_order_count), 0) AS order_sum
     FROM fact_store_daily_reconciliation
     WHERE closure_reason LIKE '%大晦日%'
@@ -740,7 +763,9 @@ top_pos_rows = [
         SELECT store_id, sales_date, residual_jpy, residual_z
         FROM fact_weather_sales_residual
         WHERE operating_status = 'open'
-        ORDER BY residual_z DESC
+          AND residual_z IS NOT NULL
+          AND residual_jpy IS NOT NULL
+        ORDER BY residual_z DESC, store_id ASC, sales_date ASC
         LIMIT 3
         """
     ).collect()
@@ -758,7 +783,9 @@ top_neg_rows = [
         SELECT store_id, sales_date, residual_jpy, residual_z
         FROM fact_weather_sales_residual
         WHERE operating_status = 'open'
-        ORDER BY residual_z ASC
+          AND residual_z IS NOT NULL
+          AND residual_jpy IS NOT NULL
+        ORDER BY residual_z ASC, store_id ASC, sales_date ASC
         LIMIT 3
         """
     ).collect()
@@ -797,8 +824,12 @@ spike1_sql_truth = [
 fabric_metrics = {
     "orders_total_rows": int(ord_stats["orders_total_rows"]),
     "orders_completed_rows": int(ord_stats["orders_completed_rows"]),
-    "orders_completed_total_incl_tax_jpy": float(ord_stats["orders_completed_total_incl_tax_jpy"]),
-    "orders_completed_total_excl_tax_jpy": float(ord_stats["orders_completed_total_excl_tax_jpy"]),
+    "orders_completed_total_incl_tax_jpy": round(
+        float(ord_stats["orders_completed_total_incl_tax_jpy"]), 2
+    ),
+    "orders_completed_total_excl_tax_jpy": round(
+        float(ord_stats["orders_completed_total_excl_tax_jpy"]), 2
+    ),
     "rain16_store_days": int(rain16_stats["store_days"]),
     "rain16_days_with_post_close_orders": int(rain16_stats["days_with_orders"]),
     "rain16_post_close_order_sum": int(rain16_stats["order_sum"]),
@@ -816,41 +847,63 @@ fabric_metrics = {
 }
 
 mismatches: list[str] = []
-for key in [
-    "orders_total_rows",
-    "orders_completed_rows",
-    "orders_completed_total_incl_tax_jpy",
-    "orders_completed_total_excl_tax_jpy",
-    "rain16_store_days",
-    "rain16_days_with_post_close_orders",
-    "rain16_post_close_order_sum",
-    "nye17_store_days",
-    "nye17_days_with_post_close_orders",
-    "nye17_post_close_order_sum",
-    "cl0040_post_close_orders",
-    "rst02_recall_lots",
-    "rst02_recall_qty",
-    "text_entity_link_rows",
-    "jma_daily_observations_rows",
-    "weather_residual_rows",
-]:
-    if fabric_metrics[key] != local_baseline[key]:
-        mismatches.append(f"{key}: fabric={fabric_metrics[key]} != local={local_baseline[key]}")
+parity_warnings: list[str] = []
+parity_skipped = not baseline_found
 
-if top_pos_rows != local_baseline["weather_residual_top_pos"]:
-    mismatches.append(
-        f"weather_residual_top_pos mismatch: {top_pos_rows} vs "
-        f"{local_baseline['weather_residual_top_pos']}"
+if local_baseline is not None:
+    for key in [
+        "orders_total_rows",
+        "orders_completed_rows",
+        "orders_completed_total_incl_tax_jpy",
+        "orders_completed_total_excl_tax_jpy",
+        "rain16_store_days",
+        "rain16_days_with_post_close_orders",
+        "rain16_post_close_order_sum",
+        "nye17_store_days",
+        "nye17_days_with_post_close_orders",
+        "nye17_post_close_order_sum",
+        "cl0040_post_close_orders",
+        "rst02_recall_lots",
+        "rst02_recall_qty",
+        "text_entity_link_rows",
+        "jma_daily_observations_rows",
+        "weather_residual_rows",
+    ]:
+        if key not in local_baseline:
+            mismatches.append(f"{key}: missing in local_parity_baseline.json")
+        elif fabric_metrics[key] != local_baseline[key]:
+            mismatches.append(f"{key}: fabric={fabric_metrics[key]} != local={local_baseline[key]}")
+
+    if top_pos_rows != local_baseline.get("weather_residual_top_pos"):
+        mismatches.append(
+            f"weather_residual_top_pos mismatch: {top_pos_rows} vs "
+            f"{local_baseline.get('weather_residual_top_pos')}"
+        )
+    if top_neg_rows != local_baseline.get("weather_residual_top_neg"):
+        mismatches.append(
+            f"weather_residual_top_neg mismatch: {top_neg_rows} vs "
+            f"{local_baseline.get('weather_residual_top_neg')}"
+        )
+else:
+    parity_warnings.append(
+        "local_parity_baseline.json not found at "
+        f"{baseline_path}; skipped local numeric parity comparison."
     )
-if top_neg_rows != local_baseline["weather_residual_top_neg"]:
-    mismatches.append(
-        f"weather_residual_top_neg mismatch: {top_neg_rows} vs "
-        f"{local_baseline['weather_residual_top_neg']}"
-    )
+
+parity_passed: bool | None = (
+    None if parity_skipped else (len(mismatches) == 0 and len(col_mapping_violations) == 0)
+)
+parity_status = (
+    "skipped_missing_baseline" if parity_skipped else ("passed" if parity_passed else "failed")
+)
 
 parity_report = {
     "notebook": "nb_01_build_gold_a1",
-    "parity_passed": (len(mismatches) == 0 and len(col_mapping_violations) == 0),
+    "baseline_found": baseline_found,
+    "parity_skipped": parity_skipped,
+    "parity_status": parity_status,
+    "parity_passed": parity_passed,
+    "warnings": parity_warnings,
     "mismatches": mismatches,
     "column_mapping_violations": col_mapping_violations,
     "tables_written": len(table_counts),
@@ -866,8 +919,12 @@ out_dir.mkdir(parents=True, exist_ok=True)
     json.dumps(parity_report, ensure_ascii=False, indent=2) + "\n",
     encoding="utf-8",
 )
-print("A1 parity passed:", parity_report["parity_passed"])
-if not parity_report["parity_passed"]:
+print("A1 parity status:", parity_status, "| parity_passed:", parity_passed)
+if col_mapping_violations:
+    raise RuntimeError(
+        f"A1 column mapping check failed: col_mapping={col_mapping_violations}"
+    )
+if parity_passed is False:
     raise RuntimeError(
         f"A1 parity failed: mismatches={mismatches}, col_mapping={col_mapping_violations}"
     )
@@ -875,7 +932,9 @@ if not parity_report["parity_passed"]:
 notebookutils.notebook.exit(
     json.dumps(
         {
-            "parity_passed": True,
+            "parity_status": parity_status,
+            "parity_passed": parity_passed,
+            "parity_skipped": parity_skipped,
             "tables_written": len(table_counts),
             "elapsed_sec": parity_report["elapsed_sec"],
         },

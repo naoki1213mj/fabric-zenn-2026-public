@@ -1,0 +1,182 @@
+table fact_pos_orders
+	lineageTag: 719f51be-2523-5965-a586-481c6fcaa138
+
+	measure 'Total Completed Sales Incl Tax' = CALCULATE(SUM(fact_pos_orders[total_incl_tax]), fact_pos_orders[is_completed] = TRUE())
+		formatString: #,##0
+		lineageTag: 65e45c02-8491-5389-bfaa-da7a3ac974b5
+
+	measure 'Total Completed Sales Excl Tax' = CALCULATE(SUM(fact_pos_orders[subtotal_excl_tax]), fact_pos_orders[is_completed] = TRUE())
+		formatString: #,##0
+		lineageTag: 7f9243c5-b96a-5150-8026-ae874058998f
+
+	measure 'Completed Order Count' = CALCULATE(COUNTROWS(fact_pos_orders), fact_pos_orders[is_completed] = TRUE())
+		formatString: #,##0
+		lineageTag: 01a87245-640f-5945-87cf-f23cdfd464f2
+
+	measure 'Total Order Count' = COUNTROWS(fact_pos_orders)
+		formatString: #,##0
+		lineageTag: 2859772c-14bb-538d-8681-fe8405f746c6
+
+	column order_id
+		dataType: string
+		lineageTag: 4770617b-e628-5975-9ce6-c4f749730cc6
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_datetime
+		dataType: string
+		lineageTag: 5fde1c7e-c485-5868-b273-de3bb1c0d562
+		summarizeBy: none
+		sourceColumn: order_datetime
+
+	column order_date
+		dataType: string
+		lineageTag: f3c3d361-1da7-5d30-80a9-0e719ccac892
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column year_month
+		dataType: string
+		lineageTag: d763ad79-cd32-5c10-92c6-23785644998d
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column channel
+		dataType: string
+		lineageTag: dd850f46-89fd-5714-83fc-e49d1c617199
+		summarizeBy: none
+		sourceColumn: channel
+
+	column store_id
+		dataType: string
+		lineageTag: 5082657a-cd40-5016-8cfd-18ae39dd2a3d
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column customer_id
+		dataType: string
+		lineageTag: 5ca56576-e8ec-549a-a58f-2e41167a79c9
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column device
+		dataType: string
+		lineageTag: 4e9bda64-af4b-5df3-8d79-b3b6b1f18c01
+		summarizeBy: none
+		sourceColumn: device
+
+	column eat_in
+		dataType: boolean
+		lineageTag: c3d04b65-8352-55d9-b882-2f1df2c5adcd
+		summarizeBy: none
+		sourceColumn: eat_in
+
+	column payment_method
+		dataType: string
+		lineageTag: 6922886f-e512-568f-b299-468944404e6d
+		summarizeBy: none
+		sourceColumn: payment_method
+
+	column item_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 96256d47-5c1f-501e-84a0-a9a47d17125d
+		summarizeBy: none
+		sourceColumn: item_count
+
+	column subtotal_excl_tax
+		dataType: double
+		lineageTag: 3faf0167-d4e1-56e8-8db8-7a18941eef0f
+		summarizeBy: none
+		sourceColumn: subtotal_excl_tax
+
+	column discount_total
+		dataType: double
+		lineageTag: 2a06a440-4e3a-5c3b-be68-c2e95d919cc1
+		summarizeBy: none
+		sourceColumn: discount_total
+
+	column tax_total
+		dataType: double
+		lineageTag: 1def585b-8b25-547b-8f02-db37650c3c2b
+		summarizeBy: none
+		sourceColumn: tax_total
+
+	column shipping_fee
+		dataType: double
+		lineageTag: 30e7d143-ee4f-5448-8be6-9621cb5fee0a
+		summarizeBy: none
+		sourceColumn: shipping_fee
+
+	column total_incl_tax
+		dataType: double
+		lineageTag: 055dcdb7-1263-54f7-a9f3-6cc4f10dbfa3
+		summarizeBy: none
+		sourceColumn: total_incl_tax
+
+	column coupon_code
+		dataType: string
+		lineageTag: 227090fa-c467-5d39-b811-4862cfb10401
+		summarizeBy: none
+		sourceColumn: coupon_code
+
+	column promotion_code
+		dataType: string
+		lineageTag: 129c6039-a4ee-546c-9119-3f8b2328f0ef
+		summarizeBy: none
+		sourceColumn: promotion_code
+
+	column order_status
+		dataType: string
+		lineageTag: 301bf3f1-9478-5d50-aff3-3c4da69fb5b7
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column is_completed
+		dataType: boolean
+		lineageTag: 9f47dbb5-a23d-521a-836c-771c766e13d5
+		summarizeBy: none
+		sourceColumn: is_completed
+
+	column shipping_prefecture
+		dataType: string
+		lineageTag: 366a6102-8f8b-5aa3-af77-89deb03eeb1f
+		summarizeBy: none
+		sourceColumn: shipping_prefecture
+
+	column shipped_date
+		dataType: string
+		lineageTag: 24930638-45c4-5add-9505-00c5f09f199b
+		summarizeBy: none
+		sourceColumn: shipped_date
+
+	column promised_delivery_date
+		dataType: string
+		lineageTag: a67cbb8c-0779-59bd-b1c2-7532825dbefd
+		summarizeBy: none
+		sourceColumn: promised_delivery_date
+
+	column delivered_date
+		dataType: string
+		lineageTag: 286e8183-c29d-5b45-a19e-60d610a2b9db
+		summarizeBy: none
+		sourceColumn: delivered_date
+
+	column returned_date
+		dataType: string
+		lineageTag: 9123dda6-a0e1-5363-9a99-1713abccd62d
+		summarizeBy: none
+		sourceColumn: returned_date
+
+	column is_delivery_delayed
+		dataType: boolean
+		lineageTag: 3f6d91c3-8ace-548d-a342-b72532f1283b
+		summarizeBy: none
+		sourceColumn: is_delivery_delayed
+
+	partition fact_pos_orders = entity
+		mode: directLake
+		source
+			entityName: fact_pos_orders
+			schemaName: dbo
+			expressionSource: DatabaseQuery

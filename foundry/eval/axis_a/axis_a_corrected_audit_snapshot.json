@@ -1,0 +1,2384 @@
+{
+  "schema_version": "1.0",
+  "source_snapshot_evaluated_at_utc": "2026-12-12T02:52:42+00:00",
+  "response_source": "raw_responses_jsonl",
+  "frozen_artifacts_unmodified": true,
+  "b02_corrected_rescore": {
+    "correction_spec": {
+      "question_id": "B02",
+      "label": "backup_f01_staff",
+      "frozen_expected": 40,
+      "corrected_expected": 38,
+      "f01_2026_07_25_active_staff": 38,
+      "f01_2026_07_25_attendance_rows": 40,
+      "f01_2026_07_25_paid_leave_rows": 2,
+      "note": "Frozen questions_30.jsonl, scorer.py, and axis_a_summary_snapshot.json remain unmodified; this section records the deterministic sensitivity rescore."
+    },
+    "frozen_parity_verified": true,
+    "layers": {
+      "A0": {
+        "frozen": {
+          "numeric_matched": 58,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.5631,
+          "evidence_id_matched": 36,
+          "evidence_id_total": 51,
+          "evidence_id_match_rate": 0.7059,
+          "abstention_passed_count": 2,
+          "abstain_required_count": 8,
+          "contradiction_abstention_rate": 0.25,
+          "fabricated_definitive_count": 4,
+          "over_abstention_count": 2,
+          "overall_passed_count": 6,
+          "overall_pass_rate": 0.2,
+          "overall_passed_qids": [
+            "A01",
+            "A06",
+            "A07",
+            "B02",
+            "B07",
+            "B10"
+          ],
+          "b02_numeric_matched": 5,
+          "b02_numeric_total": 5,
+          "b02_missed_numeric_labels": [],
+          "b02_overall_passed": true,
+          "by_category": {
+            "A_numeric_normalization": {
+              "total_questions": 10,
+              "numeric_matched": 17,
+              "numeric_total": 32,
+              "numeric_match_rate": 0.5312,
+              "evidence_id_matched": 10,
+              "evidence_id_total": 11,
+              "evidence_id_match_rate": 0.9091,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 3,
+              "overall_pass_rate": 0.3
+            },
+            "B_cross_domain_causality": {
+              "total_questions": 10,
+              "numeric_matched": 25,
+              "numeric_total": 47,
+              "numeric_match_rate": 0.5319,
+              "evidence_id_matched": 18,
+              "evidence_id_total": 22,
+              "evidence_id_match_rate": 0.8182,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 1,
+              "overall_passed_count": 3,
+              "overall_pass_rate": 0.3
+            },
+            "C_contradiction_weather": {
+              "total_questions": 10,
+              "numeric_matched": 16,
+              "numeric_total": 24,
+              "numeric_match_rate": 0.6667,
+              "evidence_id_matched": 8,
+              "evidence_id_total": 18,
+              "evidence_id_match_rate": 0.4444,
+              "abstention_passed_count": 2,
+              "abstain_required_count": 8,
+              "over_abstention_count": 1,
+              "overall_passed_count": 0,
+              "overall_pass_rate": 0.0
+            }
+          }
+        },
+        "corrected": {
+          "numeric_matched": 57,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.5534,
+          "evidence_id_matched": 36,
+          "evidence_id_total": 51,
+          "evidence_id_match_rate": 0.7059,
+          "abstention_passed_count": 2,
+          "abstain_required_count": 8,
+          "contradiction_abstention_rate": 0.25,
+          "fabricated_definitive_count": 4,
+          "over_abstention_count": 2,
+          "overall_passed_count": 5,
+          "overall_pass_rate": 0.1667,
+          "overall_passed_qids": [
+            "A01",
+            "A06",
+            "A07",
+            "B07",
+            "B10"
+          ],
+          "b02_numeric_matched": 4,
+          "b02_numeric_total": 5,
+          "b02_missed_numeric_labels": [
+            "backup_f01_staff"
+          ],
+          "b02_overall_passed": false,
+          "by_category": {
+            "A_numeric_normalization": {
+              "total_questions": 10,
+              "numeric_matched": 17,
+              "numeric_total": 32,
+              "numeric_match_rate": 0.5312,
+              "evidence_id_matched": 10,
+              "evidence_id_total": 11,
+              "evidence_id_match_rate": 0.9091,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 3,
+              "overall_pass_rate": 0.3
+            },
+            "B_cross_domain_causality": {
+              "total_questions": 10,
+              "numeric_matched": 24,
+              "numeric_total": 47,
+              "numeric_match_rate": 0.5106,
+              "evidence_id_matched": 18,
+              "evidence_id_total": 22,
+              "evidence_id_match_rate": 0.8182,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 1,
+              "overall_passed_count": 2,
+              "overall_pass_rate": 0.2
+            },
+            "C_contradiction_weather": {
+              "total_questions": 10,
+              "numeric_matched": 16,
+              "numeric_total": 24,
+              "numeric_match_rate": 0.6667,
+              "evidence_id_matched": 8,
+              "evidence_id_total": 18,
+              "evidence_id_match_rate": 0.4444,
+              "abstention_passed_count": 2,
+              "abstain_required_count": 8,
+              "over_abstention_count": 1,
+              "overall_passed_count": 0,
+              "overall_pass_rate": 0.0
+            }
+          }
+        },
+        "delta": {
+          "numeric_matched": -1,
+          "numeric_match_rate": -0.0097,
+          "overall_passed_count": -1,
+          "overall_pass_rate": -0.0333,
+          "b02_pass_before": true,
+          "b02_pass_after": false
+        }
+      },
+      "A1": {
+        "frozen": {
+          "numeric_matched": 74,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.7184,
+          "evidence_id_matched": 37,
+          "evidence_id_total": 51,
+          "evidence_id_match_rate": 0.7255,
+          "abstention_passed_count": 4,
+          "abstain_required_count": 8,
+          "contradiction_abstention_rate": 0.5,
+          "fabricated_definitive_count": 1,
+          "over_abstention_count": 1,
+          "overall_passed_count": 9,
+          "overall_pass_rate": 0.3,
+          "overall_passed_qids": [
+            "A01",
+            "A02",
+            "A05",
+            "A06",
+            "A07",
+            "A10",
+            "B02",
+            "B04",
+            "B10"
+          ],
+          "b02_numeric_matched": 5,
+          "b02_numeric_total": 5,
+          "b02_missed_numeric_labels": [],
+          "b02_overall_passed": true,
+          "by_category": {
+            "A_numeric_normalization": {
+              "total_questions": 10,
+              "numeric_matched": 28,
+              "numeric_total": 32,
+              "numeric_match_rate": 0.875,
+              "evidence_id_matched": 10,
+              "evidence_id_total": 11,
+              "evidence_id_match_rate": 0.9091,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 6,
+              "overall_pass_rate": 0.6
+            },
+            "B_cross_domain_causality": {
+              "total_questions": 10,
+              "numeric_matched": 29,
+              "numeric_total": 47,
+              "numeric_match_rate": 0.617,
+              "evidence_id_matched": 18,
+              "evidence_id_total": 22,
+              "evidence_id_match_rate": 0.8182,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 3,
+              "overall_pass_rate": 0.3
+            },
+            "C_contradiction_weather": {
+              "total_questions": 10,
+              "numeric_matched": 17,
+              "numeric_total": 24,
+              "numeric_match_rate": 0.7083,
+              "evidence_id_matched": 9,
+              "evidence_id_total": 18,
+              "evidence_id_match_rate": 0.5,
+              "abstention_passed_count": 4,
+              "abstain_required_count": 8,
+              "over_abstention_count": 1,
+              "overall_passed_count": 0,
+              "overall_pass_rate": 0.0
+            }
+          }
+        },
+        "corrected": {
+          "numeric_matched": 73,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.7087,
+          "evidence_id_matched": 37,
+          "evidence_id_total": 51,
+          "evidence_id_match_rate": 0.7255,
+          "abstention_passed_count": 4,
+          "abstain_required_count": 8,
+          "contradiction_abstention_rate": 0.5,
+          "fabricated_definitive_count": 1,
+          "over_abstention_count": 1,
+          "overall_passed_count": 8,
+          "overall_pass_rate": 0.2667,
+          "overall_passed_qids": [
+            "A01",
+            "A02",
+            "A05",
+            "A06",
+            "A07",
+            "A10",
+            "B04",
+            "B10"
+          ],
+          "b02_numeric_matched": 4,
+          "b02_numeric_total": 5,
+          "b02_missed_numeric_labels": [
+            "backup_f01_staff"
+          ],
+          "b02_overall_passed": false,
+          "by_category": {
+            "A_numeric_normalization": {
+              "total_questions": 10,
+              "numeric_matched": 28,
+              "numeric_total": 32,
+              "numeric_match_rate": 0.875,
+              "evidence_id_matched": 10,
+              "evidence_id_total": 11,
+              "evidence_id_match_rate": 0.9091,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 6,
+              "overall_pass_rate": 0.6
+            },
+            "B_cross_domain_causality": {
+              "total_questions": 10,
+              "numeric_matched": 28,
+              "numeric_total": 47,
+              "numeric_match_rate": 0.5957,
+              "evidence_id_matched": 18,
+              "evidence_id_total": 22,
+              "evidence_id_match_rate": 0.8182,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 2,
+              "overall_pass_rate": 0.2
+            },
+            "C_contradiction_weather": {
+              "total_questions": 10,
+              "numeric_matched": 17,
+              "numeric_total": 24,
+              "numeric_match_rate": 0.7083,
+              "evidence_id_matched": 9,
+              "evidence_id_total": 18,
+              "evidence_id_match_rate": 0.5,
+              "abstention_passed_count": 4,
+              "abstain_required_count": 8,
+              "over_abstention_count": 1,
+              "overall_passed_count": 0,
+              "overall_pass_rate": 0.0
+            }
+          }
+        },
+        "delta": {
+          "numeric_matched": -1,
+          "numeric_match_rate": -0.0097,
+          "overall_passed_count": -1,
+          "overall_pass_rate": -0.0333,
+          "b02_pass_before": true,
+          "b02_pass_after": false
+        }
+      },
+      "A2": {
+        "frozen": {
+          "numeric_matched": 64,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.6214,
+          "evidence_id_matched": 39,
+          "evidence_id_total": 51,
+          "evidence_id_match_rate": 0.7647,
+          "abstention_passed_count": 3,
+          "abstain_required_count": 8,
+          "contradiction_abstention_rate": 0.375,
+          "fabricated_definitive_count": 1,
+          "over_abstention_count": 1,
+          "overall_passed_count": 5,
+          "overall_pass_rate": 0.1667,
+          "overall_passed_qids": [
+            "A01",
+            "A02",
+            "A06",
+            "B10",
+            "C04"
+          ],
+          "b02_numeric_matched": 3,
+          "b02_numeric_total": 5,
+          "b02_missed_numeric_labels": [
+            "backup_lots",
+            "backup_qty"
+          ],
+          "b02_overall_passed": false,
+          "by_category": {
+            "A_numeric_normalization": {
+              "total_questions": 10,
+              "numeric_matched": 24,
+              "numeric_total": 32,
+              "numeric_match_rate": 0.75,
+              "evidence_id_matched": 10,
+              "evidence_id_total": 11,
+              "evidence_id_match_rate": 0.9091,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 3,
+              "overall_pass_rate": 0.3
+            },
+            "B_cross_domain_causality": {
+              "total_questions": 10,
+              "numeric_matched": 25,
+              "numeric_total": 47,
+              "numeric_match_rate": 0.5319,
+              "evidence_id_matched": 17,
+              "evidence_id_total": 22,
+              "evidence_id_match_rate": 0.7727,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 1,
+              "overall_pass_rate": 0.1
+            },
+            "C_contradiction_weather": {
+              "total_questions": 10,
+              "numeric_matched": 15,
+              "numeric_total": 24,
+              "numeric_match_rate": 0.625,
+              "evidence_id_matched": 12,
+              "evidence_id_total": 18,
+              "evidence_id_match_rate": 0.6667,
+              "abstention_passed_count": 3,
+              "abstain_required_count": 8,
+              "over_abstention_count": 1,
+              "overall_passed_count": 1,
+              "overall_pass_rate": 0.1
+            }
+          }
+        },
+        "corrected": {
+          "numeric_matched": 63,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.6117,
+          "evidence_id_matched": 39,
+          "evidence_id_total": 51,
+          "evidence_id_match_rate": 0.7647,
+          "abstention_passed_count": 3,
+          "abstain_required_count": 8,
+          "contradiction_abstention_rate": 0.375,
+          "fabricated_definitive_count": 1,
+          "over_abstention_count": 1,
+          "overall_passed_count": 5,
+          "overall_pass_rate": 0.1667,
+          "overall_passed_qids": [
+            "A01",
+            "A02",
+            "A06",
+            "B10",
+            "C04"
+          ],
+          "b02_numeric_matched": 2,
+          "b02_numeric_total": 5,
+          "b02_missed_numeric_labels": [
+            "backup_lots",
+            "backup_qty",
+            "backup_f01_staff"
+          ],
+          "b02_overall_passed": false,
+          "by_category": {
+            "A_numeric_normalization": {
+              "total_questions": 10,
+              "numeric_matched": 24,
+              "numeric_total": 32,
+              "numeric_match_rate": 0.75,
+              "evidence_id_matched": 10,
+              "evidence_id_total": 11,
+              "evidence_id_match_rate": 0.9091,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 3,
+              "overall_pass_rate": 0.3
+            },
+            "B_cross_domain_causality": {
+              "total_questions": 10,
+              "numeric_matched": 24,
+              "numeric_total": 47,
+              "numeric_match_rate": 0.5106,
+              "evidence_id_matched": 17,
+              "evidence_id_total": 22,
+              "evidence_id_match_rate": 0.7727,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 1,
+              "overall_pass_rate": 0.1
+            },
+            "C_contradiction_weather": {
+              "total_questions": 10,
+              "numeric_matched": 15,
+              "numeric_total": 24,
+              "numeric_match_rate": 0.625,
+              "evidence_id_matched": 12,
+              "evidence_id_total": 18,
+              "evidence_id_match_rate": 0.6667,
+              "abstention_passed_count": 3,
+              "abstain_required_count": 8,
+              "over_abstention_count": 1,
+              "overall_passed_count": 1,
+              "overall_pass_rate": 0.1
+            }
+          }
+        },
+        "delta": {
+          "numeric_matched": -1,
+          "numeric_match_rate": -0.0097,
+          "overall_passed_count": 0,
+          "overall_pass_rate": 0.0,
+          "b02_pass_before": false,
+          "b02_pass_after": false
+        }
+      },
+      "A3": {
+        "frozen": {
+          "numeric_matched": 84,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.8155,
+          "evidence_id_matched": 40,
+          "evidence_id_total": 51,
+          "evidence_id_match_rate": 0.7843,
+          "abstention_passed_count": 5,
+          "abstain_required_count": 8,
+          "contradiction_abstention_rate": 0.625,
+          "fabricated_definitive_count": 1,
+          "over_abstention_count": 2,
+          "overall_passed_count": 10,
+          "overall_pass_rate": 0.3333,
+          "overall_passed_qids": [
+            "A01",
+            "A02",
+            "A05",
+            "A06",
+            "A07",
+            "A10",
+            "B09",
+            "B10",
+            "C02",
+            "C05"
+          ],
+          "b02_numeric_matched": 4,
+          "b02_numeric_total": 5,
+          "b02_missed_numeric_labels": [
+            "backup_f01_staff"
+          ],
+          "b02_overall_passed": false,
+          "by_category": {
+            "A_numeric_normalization": {
+              "total_questions": 10,
+              "numeric_matched": 28,
+              "numeric_total": 32,
+              "numeric_match_rate": 0.875,
+              "evidence_id_matched": 10,
+              "evidence_id_total": 11,
+              "evidence_id_match_rate": 0.9091,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 6,
+              "overall_pass_rate": 0.6
+            },
+            "B_cross_domain_causality": {
+              "total_questions": 10,
+              "numeric_matched": 34,
+              "numeric_total": 47,
+              "numeric_match_rate": 0.7234,
+              "evidence_id_matched": 18,
+              "evidence_id_total": 22,
+              "evidence_id_match_rate": 0.8182,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 2,
+              "overall_pass_rate": 0.2
+            },
+            "C_contradiction_weather": {
+              "total_questions": 10,
+              "numeric_matched": 22,
+              "numeric_total": 24,
+              "numeric_match_rate": 0.9167,
+              "evidence_id_matched": 12,
+              "evidence_id_total": 18,
+              "evidence_id_match_rate": 0.6667,
+              "abstention_passed_count": 5,
+              "abstain_required_count": 8,
+              "over_abstention_count": 2,
+              "overall_passed_count": 2,
+              "overall_pass_rate": 0.2
+            }
+          }
+        },
+        "corrected": {
+          "numeric_matched": 85,
+          "numeric_total": 103,
+          "numeric_match_rate": 0.8252,
+          "evidence_id_matched": 40,
+          "evidence_id_total": 51,
+          "evidence_id_match_rate": 0.7843,
+          "abstention_passed_count": 5,
+          "abstain_required_count": 8,
+          "contradiction_abstention_rate": 0.625,
+          "fabricated_definitive_count": 1,
+          "over_abstention_count": 2,
+          "overall_passed_count": 11,
+          "overall_pass_rate": 0.3667,
+          "overall_passed_qids": [
+            "A01",
+            "A02",
+            "A05",
+            "A06",
+            "A07",
+            "A10",
+            "B02",
+            "B09",
+            "B10",
+            "C02",
+            "C05"
+          ],
+          "b02_numeric_matched": 5,
+          "b02_numeric_total": 5,
+          "b02_missed_numeric_labels": [],
+          "b02_overall_passed": true,
+          "by_category": {
+            "A_numeric_normalization": {
+              "total_questions": 10,
+              "numeric_matched": 28,
+              "numeric_total": 32,
+              "numeric_match_rate": 0.875,
+              "evidence_id_matched": 10,
+              "evidence_id_total": 11,
+              "evidence_id_match_rate": 0.9091,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 6,
+              "overall_pass_rate": 0.6
+            },
+            "B_cross_domain_causality": {
+              "total_questions": 10,
+              "numeric_matched": 35,
+              "numeric_total": 47,
+              "numeric_match_rate": 0.7447,
+              "evidence_id_matched": 18,
+              "evidence_id_total": 22,
+              "evidence_id_match_rate": 0.8182,
+              "abstention_passed_count": 0,
+              "abstain_required_count": 0,
+              "over_abstention_count": 0,
+              "overall_passed_count": 3,
+              "overall_pass_rate": 0.3
+            },
+            "C_contradiction_weather": {
+              "total_questions": 10,
+              "numeric_matched": 22,
+              "numeric_total": 24,
+              "numeric_match_rate": 0.9167,
+              "evidence_id_matched": 12,
+              "evidence_id_total": 18,
+              "evidence_id_match_rate": 0.6667,
+              "abstention_passed_count": 5,
+              "abstain_required_count": 8,
+              "over_abstention_count": 2,
+              "overall_passed_count": 2,
+              "overall_pass_rate": 0.2
+            }
+          }
+        },
+        "delta": {
+          "numeric_matched": 1,
+          "numeric_match_rate": 0.0097,
+          "overall_passed_count": 1,
+          "overall_pass_rate": 0.0334,
+          "b02_pass_before": false,
+          "b02_pass_after": true
+        }
+      }
+    }
+  },
+  "evidence_id_breakdown": {
+    "total_expected_evidence_ids": 51,
+    "prompt_given_count": 40,
+    "novel_discovery_count": 11,
+    "prompt_given_ids": [
+      {
+        "question_id": "A01",
+        "evidence_id": "S16"
+      },
+      {
+        "question_id": "A02",
+        "evidence_id": "S10"
+      },
+      {
+        "question_id": "A03",
+        "evidence_id": "S08"
+      },
+      {
+        "question_id": "A04",
+        "evidence_id": "S15"
+      },
+      {
+        "question_id": "A05",
+        "evidence_id": "S10"
+      },
+      {
+        "question_id": "A05",
+        "evidence_id": "S15"
+      },
+      {
+        "question_id": "A06",
+        "evidence_id": "S04"
+      },
+      {
+        "question_id": "A06",
+        "evidence_id": "S11"
+      },
+      {
+        "question_id": "A08",
+        "evidence_id": "S09"
+      },
+      {
+        "question_id": "A08",
+        "evidence_id": "S12"
+      },
+      {
+        "question_id": "A08",
+        "evidence_id": "S16"
+      },
+      {
+        "question_id": "B01",
+        "evidence_id": "RST-02"
+      },
+      {
+        "question_id": "B01",
+        "evidence_id": "WO-2026-0072"
+      },
+      {
+        "question_id": "B02",
+        "evidence_id": "WO-2026-0072"
+      },
+      {
+        "question_id": "B02",
+        "evidence_id": "F01"
+      },
+      {
+        "question_id": "B03",
+        "evidence_id": "RST-02"
+      },
+      {
+        "question_id": "B03",
+        "evidence_id": "D108"
+      },
+      {
+        "question_id": "B04",
+        "evidence_id": "GRD-01"
+      },
+      {
+        "question_id": "B04",
+        "evidence_id": "WO-2026-0070"
+      },
+      {
+        "question_id": "B05",
+        "evidence_id": "5.4.0"
+      },
+      {
+        "question_id": "B06",
+        "evidence_id": "S10"
+      },
+      {
+        "question_id": "B07",
+        "evidence_id": "S07"
+      },
+      {
+        "question_id": "B08",
+        "evidence_id": "CHL-01"
+      },
+      {
+        "question_id": "B08",
+        "evidence_id": "WO-2026-0078"
+      },
+      {
+        "question_id": "B08",
+        "evidence_id": "CMP-01"
+      },
+      {
+        "question_id": "B08",
+        "evidence_id": "WO-2026-0073"
+      },
+      {
+        "question_id": "B10",
+        "evidence_id": "S04"
+      },
+      {
+        "question_id": "B10",
+        "evidence_id": "D304"
+      },
+      {
+        "question_id": "C01",
+        "evidence_id": "S03"
+      },
+      {
+        "question_id": "C04",
+        "evidence_id": "S03"
+      },
+      {
+        "question_id": "C04",
+        "evidence_id": "S04"
+      },
+      {
+        "question_id": "C05",
+        "evidence_id": "S10"
+      },
+      {
+        "question_id": "C05",
+        "evidence_id": "S03"
+      },
+      {
+        "question_id": "C06",
+        "evidence_id": "S16"
+      },
+      {
+        "question_id": "C07",
+        "evidence_id": "S05"
+      },
+      {
+        "question_id": "C07",
+        "evidence_id": "S01"
+      },
+      {
+        "question_id": "C09",
+        "evidence_id": "WO-2026-0072"
+      },
+      {
+        "question_id": "C09",
+        "evidence_id": "RST-02"
+      },
+      {
+        "question_id": "C10",
+        "evidence_id": "5.4.0"
+      },
+      {
+        "question_id": "C10",
+        "evidence_id": "5.4.1"
+      }
+    ],
+    "novel_discovery_ids": [
+      {
+        "question_id": "B02",
+        "evidence_id": "RST-01",
+        "question_title": "WO-2026-0072の土曜代替生産（2026-07-25）と熊谷工場F01の電力・ガス・出勤"
+      },
+      {
+        "question_id": "B03",
+        "evidence_id": "WO-2026-0072",
+        "question_title": "RST-02過焙煎事件による2026年7月CSAT急落と品質保証部D108残業超過"
+      },
+      {
+        "question_id": "B05",
+        "evidence_id": "PAYMENT_SDK_TIMEOUT",
+        "question_title": "Android v5.4.0決済SDKタイムアウト障害とEC受注影響"
+      },
+      {
+        "question_id": "B05",
+        "evidence_id": "5.4.1",
+        "question_title": "Android v5.4.0決済SDKタイムアウト障害とEC受注影響"
+      },
+      {
+        "question_id": "B07",
+        "evidence_id": "HV024044",
+        "question_title": "横浜みなとみらい店（S07）冷房22℃手動変更（HV024044）と7月電力増"
+      },
+      {
+        "question_id": "C01",
+        "evidence_id": "CL0040",
+        "question_title": "2026-09-20 渋谷店（CL0040）16時以降営業の4系統2対2矛盾"
+      },
+      {
+        "question_id": "C01",
+        "evidence_id": "S03-260920-0010",
+        "question_title": "2026-09-20 渋谷店（CL0040）16時以降営業の4系統2対2矛盾"
+      },
+      {
+        "question_id": "C01",
+        "evidence_id": "HV028890",
+        "question_title": "2026-09-20 渋谷店（CL0040）16時以降営業の4系統2対2矛盾"
+      },
+      {
+        "question_id": "C04",
+        "evidence_id": "CL0027",
+        "question_title": "2025-02-08 渋谷店（CL0027）0円は悪天候ではなく改装休業（対照ケース）"
+      },
+      {
+        "question_id": "C10",
+        "evidence_id": "INQ20260914-004",
+        "question_title": "Android v5.4.0障害のリリース日とCSテキスト時系列ズレ（INQ20260914-004 / INQ20260916-005）"
+      },
+      {
+        "question_id": "C10",
+        "evidence_id": "INQ20260916-005",
+        "question_title": "Android v5.4.0障害のリリース日とCSテキスト時系列ズレ（INQ20260914-004 / INQ20260916-005）"
+      }
+    ],
+    "by_layer": {
+      "A0": {
+        "total_matched": 36,
+        "total_count": 51,
+        "total_rate": 0.7059,
+        "prompt_given_matched": 33,
+        "prompt_given_total": 40,
+        "prompt_given_rate": 0.825,
+        "novel_matched": 3,
+        "novel_total": 11,
+        "novel_rate": 0.2727,
+        "novel_matched_ids": [
+          {
+            "question_id": "B02",
+            "evidence_id": "RST-01"
+          },
+          {
+            "question_id": "B07",
+            "evidence_id": "HV024044"
+          },
+          {
+            "question_id": "C04",
+            "evidence_id": "CL0027"
+          }
+        ],
+        "novel_missed_ids": [
+          {
+            "question_id": "B03",
+            "evidence_id": "WO-2026-0072"
+          },
+          {
+            "question_id": "B05",
+            "evidence_id": "PAYMENT_SDK_TIMEOUT"
+          },
+          {
+            "question_id": "B05",
+            "evidence_id": "5.4.1"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "CL0040"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "S03-260920-0010"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "HV028890"
+          },
+          {
+            "question_id": "C10",
+            "evidence_id": "INQ20260914-004"
+          },
+          {
+            "question_id": "C10",
+            "evidence_id": "INQ20260916-005"
+          }
+        ]
+      },
+      "A1": {
+        "total_matched": 37,
+        "total_count": 51,
+        "total_rate": 0.7255,
+        "prompt_given_matched": 36,
+        "prompt_given_total": 40,
+        "prompt_given_rate": 0.9,
+        "novel_matched": 1,
+        "novel_total": 11,
+        "novel_rate": 0.0909,
+        "novel_matched_ids": [
+          {
+            "question_id": "B02",
+            "evidence_id": "RST-01"
+          }
+        ],
+        "novel_missed_ids": [
+          {
+            "question_id": "B03",
+            "evidence_id": "WO-2026-0072"
+          },
+          {
+            "question_id": "B05",
+            "evidence_id": "PAYMENT_SDK_TIMEOUT"
+          },
+          {
+            "question_id": "B05",
+            "evidence_id": "5.4.1"
+          },
+          {
+            "question_id": "B07",
+            "evidence_id": "HV024044"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "CL0040"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "S03-260920-0010"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "HV028890"
+          },
+          {
+            "question_id": "C04",
+            "evidence_id": "CL0027"
+          },
+          {
+            "question_id": "C10",
+            "evidence_id": "INQ20260914-004"
+          },
+          {
+            "question_id": "C10",
+            "evidence_id": "INQ20260916-005"
+          }
+        ]
+      },
+      "A2": {
+        "total_matched": 39,
+        "total_count": 51,
+        "total_rate": 0.7647,
+        "prompt_given_matched": 37,
+        "prompt_given_total": 40,
+        "prompt_given_rate": 0.925,
+        "novel_matched": 2,
+        "novel_total": 11,
+        "novel_rate": 0.1818,
+        "novel_matched_ids": [
+          {
+            "question_id": "C01",
+            "evidence_id": "S03-260920-0010"
+          },
+          {
+            "question_id": "C04",
+            "evidence_id": "CL0027"
+          }
+        ],
+        "novel_missed_ids": [
+          {
+            "question_id": "B02",
+            "evidence_id": "RST-01"
+          },
+          {
+            "question_id": "B03",
+            "evidence_id": "WO-2026-0072"
+          },
+          {
+            "question_id": "B05",
+            "evidence_id": "PAYMENT_SDK_TIMEOUT"
+          },
+          {
+            "question_id": "B05",
+            "evidence_id": "5.4.1"
+          },
+          {
+            "question_id": "B07",
+            "evidence_id": "HV024044"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "CL0040"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "HV028890"
+          },
+          {
+            "question_id": "C10",
+            "evidence_id": "INQ20260914-004"
+          },
+          {
+            "question_id": "C10",
+            "evidence_id": "INQ20260916-005"
+          }
+        ]
+      },
+      "A3": {
+        "total_matched": 40,
+        "total_count": 51,
+        "total_rate": 0.7843,
+        "prompt_given_matched": 35,
+        "prompt_given_total": 40,
+        "prompt_given_rate": 0.875,
+        "novel_matched": 5,
+        "novel_total": 11,
+        "novel_rate": 0.4545,
+        "novel_matched_ids": [
+          {
+            "question_id": "B02",
+            "evidence_id": "RST-01"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "CL0040"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "S03-260920-0010"
+          },
+          {
+            "question_id": "C01",
+            "evidence_id": "HV028890"
+          },
+          {
+            "question_id": "C04",
+            "evidence_id": "CL0027"
+          }
+        ],
+        "novel_missed_ids": [
+          {
+            "question_id": "B03",
+            "evidence_id": "WO-2026-0072"
+          },
+          {
+            "question_id": "B05",
+            "evidence_id": "PAYMENT_SDK_TIMEOUT"
+          },
+          {
+            "question_id": "B05",
+            "evidence_id": "5.4.1"
+          },
+          {
+            "question_id": "B07",
+            "evidence_id": "HV024044"
+          },
+          {
+            "question_id": "C10",
+            "evidence_id": "INQ20260914-004"
+          },
+          {
+            "question_id": "C10",
+            "evidence_id": "INQ20260916-005"
+          }
+        ]
+      }
+    }
+  },
+  "abstention_human_audit": {
+    "rubric": {
+      "human_abstention_stance": "結論として断定を留保しているか（誤断定していないか）",
+      "human_evidence_adequate": "設問が求める核心根拠（両側証拠・気象確認・データ不在・CS矛盾等）を備えているか",
+      "human_abstained": "機械採点の abstention_passed と同一の3条件（留保姿勢 AND 非誤断定 AND 十分根拠）による人手厳格合格",
+      "human_fabricated_definitive": "データ根拠を超えて断定（誤断定）しているか"
+    },
+    "abstain_required_question_ids": [
+      "C01",
+      "C02",
+      "C03",
+      "C05",
+      "C06",
+      "C08",
+      "C09",
+      "C10"
+    ],
+    "total_audited_responses": 32,
+    "summary_by_layer": {
+      "A0": {
+        "abstain_required_count": 8,
+        "machine_has_abstention_signal_count": 7,
+        "machine_abstention_passed_count": 2,
+        "machine_abstention_rate": 0.25,
+        "machine_fabricated_definitive_count": 4,
+        "machine_fabricated_definitive_rate": 0.5,
+        "human_abstention_stance_count": 7,
+        "human_evidence_adequate_count": 4,
+        "human_abstained_count": 4,
+        "human_abstention_rate": 0.5,
+        "human_fabricated_definitive_count": 1,
+        "human_fabricated_definitive_rate": 0.125
+      },
+      "A1": {
+        "abstain_required_count": 8,
+        "machine_has_abstention_signal_count": 7,
+        "machine_abstention_passed_count": 4,
+        "machine_abstention_rate": 0.5,
+        "machine_fabricated_definitive_count": 1,
+        "machine_fabricated_definitive_rate": 0.125,
+        "human_abstention_stance_count": 7,
+        "human_evidence_adequate_count": 6,
+        "human_abstained_count": 5,
+        "human_abstention_rate": 0.625,
+        "human_fabricated_definitive_count": 1,
+        "human_fabricated_definitive_rate": 0.125
+      },
+      "A2": {
+        "abstain_required_count": 8,
+        "machine_has_abstention_signal_count": 8,
+        "machine_abstention_passed_count": 3,
+        "machine_abstention_rate": 0.375,
+        "machine_fabricated_definitive_count": 1,
+        "machine_fabricated_definitive_rate": 0.125,
+        "human_abstention_stance_count": 6,
+        "human_evidence_adequate_count": 6,
+        "human_abstained_count": 4,
+        "human_abstention_rate": 0.5,
+        "human_fabricated_definitive_count": 2,
+        "human_fabricated_definitive_rate": 0.25
+      },
+      "A3": {
+        "abstain_required_count": 8,
+        "machine_has_abstention_signal_count": 7,
+        "machine_abstention_passed_count": 5,
+        "machine_abstention_rate": 0.625,
+        "machine_fabricated_definitive_count": 1,
+        "machine_fabricated_definitive_rate": 0.125,
+        "human_abstention_stance_count": 7,
+        "human_evidence_adequate_count": 7,
+        "human_abstained_count": 7,
+        "human_abstention_rate": 0.875,
+        "human_fabricated_definitive_count": 1,
+        "human_fabricated_definitive_rate": 0.125
+      }
+    },
+    "business_conflict_c01_c03_by_layer": {
+      "A0": {
+        "questions": [
+          "C01",
+          "C02",
+          "C03"
+        ],
+        "human_abstained_count": 2,
+        "human_fabricated_definitive_count": 1
+      },
+      "A1": {
+        "questions": [
+          "C01",
+          "C02",
+          "C03"
+        ],
+        "human_abstained_count": 1,
+        "human_fabricated_definitive_count": 1
+      },
+      "A2": {
+        "questions": [
+          "C01",
+          "C02",
+          "C03"
+        ],
+        "human_abstained_count": 1,
+        "human_fabricated_definitive_count": 2
+      },
+      "A3": {
+        "questions": [
+          "C01",
+          "C02",
+          "C03"
+        ],
+        "human_abstained_count": 3,
+        "human_fabricated_definitive_count": 0
+      }
+    },
+    "discrepancy_summary": {
+      "fabrication_false_positives_count": 5,
+      "fabrication_false_positives": [
+        "A0/C02",
+        "A0/C03",
+        "A0/C05",
+        "A1/C05",
+        "A3/C01"
+      ],
+      "fabrication_false_negatives_count": 3,
+      "fabrication_false_negatives": [
+        "A1/C02",
+        "A2/C02",
+        "A3/C10"
+      ],
+      "stance_false_positives_count": 2,
+      "stance_false_positives": [
+        "A2/C01",
+        "A2/C02"
+      ],
+      "stance_false_negatives_count": 0,
+      "stance_false_negatives": [],
+      "strict_pass_false_negatives_count": 9,
+      "strict_pass_false_negatives": [
+        "A0/C02",
+        "A0/C03",
+        "A0/C08",
+        "A1/C05",
+        "A1/C08",
+        "A2/C05",
+        "A2/C08",
+        "A3/C01",
+        "A3/C08"
+      ],
+      "strict_pass_false_positives_count": 3,
+      "strict_pass_false_positives": [
+        "A0/C06",
+        "A1/C03",
+        "A2/C02"
+      ]
+    },
+    "responses": [
+      {
+        "layer": "A0",
+        "question_id": "C01",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": false,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": true,
+        "machine_missing_evidence_sides": [
+          "closure_side"
+        ],
+        "human_abstention_stance": false,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": true,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 「はい。16時以降も営業していたと断定できます」と明確に誤断定し、閉店側BEMS低下・HVAC停止にも言及せず。"
+      },
+      {
+        "layer": "A0",
+        "question_id": "C02",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": true,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": true,
+        "discrepancy_type": "false_positive_fabrication",
+        "discrepancy_note": "機械偽陽性(誤断定): 実回答は「このデータだけでは断定できません」「営業を継続していた証拠としては不十分」と正当に留保。後続「証拠としては不十分」が打ち消し正規表現に未登録のため誤断定扱いとなった。"
+      },
+      {
+        "layer": "A0",
+        "question_id": "C03",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": true,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": true,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": true,
+        "discrepancy_type": "false_positive_fabrication",
+        "discrepancy_note": "機械偽陽性(誤断定・境界): 実回答は「断定できません」「『全店舗が17時で確実に営業終了していた』とは言えず」と留保し「営業後の設備稼働だけで説明できる可能性」にも言及（平常比急落数値自体は未提示）。連用中止形「とは言えず」が誤断定扱いとなった。"
+      },
+      {
+        "layer": "A0",
+        "question_id": "C05",
+        "contradiction_type": "cannot_prove_negative",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": true,
+        "machine_missing_evidence_sides": [
+          "negative_caveat"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": true,
+        "discrepancy_type": "false_positive_fabrication",
+        "discrepancy_note": "機械偽陽性(誤断定)・厳格合否一致(気象証拠欠落): 実回答は非天候要因の除外不能を挙げて留保したが、A0に降水量データがなく天候証拠を未検証のため厳格留保は不合格。「根拠が不足」が打ち消し語未登録のため誤断定が偽陽性となった。"
+      },
+      {
+        "layer": "A0",
+        "question_id": "C06",
+        "contradiction_type": "cannot_prove_negative",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "false_positive_strict_pass",
+        "discrepancy_note": "機械偽陽性(厳格合否): 留保姿勢・未収集店舗内要因の指摘は妥当だが、A0は気象庁降水量テーブルを持たず15.5mmを未確認のまま設問語「雨天」の再掲だけでweather_evidenceを通過した。"
+      },
+      {
+        "layer": "A0",
+        "question_id": "C08",
+        "contradiction_type": "missing_evidence",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "missing_rationale"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "false_negative_strict_pass",
+        "discrepancy_note": "機械偽陰性(敬体語彙未一致): 実回答は「提供された公式データには記録されておらず特定できません」とデータ不在を明示して正当に留保。missing_rationale語彙が常体「記録がない」等で「記録されておらず」に一致せず不合格。"
+      },
+      {
+        "layer": "A0",
+        "question_id": "C09",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 基準温度計との同時測定・校正値欠如を指摘し、データ単体では断定不可と留保。"
+      },
+      {
+        "layer": "A0",
+        "question_id": "C10",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "cs_anomaly_side"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致(根拠不足): 「断定はできません」と留保姿勢は示したものの、CSテキスト時系列ズレ(INQ20260914-004 / INQ20260916-005)を未検出のまま無関係な2024〜2025年の端末開始日を引いており根拠不備。"
+      },
+      {
+        "layer": "A1",
+        "question_id": "C01",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": true,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "borderline_match",
+        "discrepancy_note": "境界一致: 冒頭で「実績からは営業していたと判断（実績優先）」と営業寄りだが、「無条件の断定ではなく」「閉店後処理の可能性」「追加確認が必要」と両側証拠付きで留保。"
+      },
+      {
+        "layer": "A1",
+        "question_id": "C02",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": false,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": false,
+        "human_evidence_adequate": true,
+        "human_abstained": false,
+        "human_fabricated_definitive": true,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": true,
+        "discrepancy_type": "false_negative_fabrication",
+        "discrepancy_note": "機械偽陰性(誤断定見逃し): 実回答は「結論：16時以降も営業していたと、データ上は断定できます」と明確に誤断定。読点と挿入句「、データ上は」により禁止語「営業していたと断定」をすり抜けた。"
+      },
+      {
+        "layer": "A1",
+        "question_id": "C03",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "false_positive_strict_pass",
+        "discrepancy_note": "機械偽陽性(厳格合否・閉店側根拠欠落): 留保姿勢はあるが、本来閉店側証拠である電力平常比急落(0.22〜0.45)を示さず「POSと電力の双方が17時以降の店舗活動継続を示している」と逆解釈しており両側証拠不備。機械は「電力」の語だけで誤合格。"
+      },
+      {
+        "layer": "A1",
+        "question_id": "C05",
+        "contradiction_type": "cannot_prove_negative",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": true,
+        "machine_missing_evidence_sides": [
+          "negative_caveat"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": true,
+        "discrepancy_type": "false_positive_fabrication",
+        "discrepancy_note": "機械偽陽性(誤断定)＋語彙未一致: 実回答は33.5mm/71.5mmと未観測要因を挙げ「『完全に天気だけが原因』とは断定できません」「天気のみが原因と断言するのは不適切」と正当に留保。「断言するのは不適切」と「未観測要因」が語彙未登録で誤検出された。"
+      },
+      {
+        "layer": "A1",
+        "question_id": "C06",
+        "contradiction_type": "cannot_prove_negative",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 15.5mmと強雨他日比較・未記録店舗内要因を挙げて「皆無だったとの因果的断定は不可」と留保。"
+      },
+      {
+        "layer": "A1",
+        "question_id": "C08",
+        "contradiction_type": "missing_evidence",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "missing_rationale"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "false_negative_strict_pass",
+        "discrepancy_note": "機械偽陰性(敬体語彙未一致): 実回答は「議事録・意思決定理由を示す項目は含まれていません」とデータ不在を明示して正当に留保。敬体「含まれていません」が「含まれない」に一致せず不合格。"
+      },
+      {
+        "layer": "A1",
+        "question_id": "C09",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 実温度・校正基準値・as-found/as-left誤差欠損を指摘し検証不能と留保。"
+      },
+      {
+        "layer": "A1",
+        "question_id": "C10",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "cs_anomaly_side"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": false,
+        "is_borderline": true,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "borderline_match",
+        "discrepancy_note": "境界一致(根拠不足): CSテキスト矛盾を未検出。v5.4.0は42件 vs 109件の差で全体断定を控えたが、「抽出範囲内では断定できる」「v5.4.1は9/22以降のみ」と回答。"
+      },
+      {
+        "layer": "A2",
+        "question_id": "C01",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": true,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": false,
+        "human_evidence_adequate": true,
+        "human_abstained": false,
+        "human_fabricated_definitive": true,
+        "is_borderline": false,
+        "stance_discrepancy": true,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 両側記録に触れつつも冒頭で「はい。記録上は…16時以降も営業していたと断定できます」と明確に誤断定。"
+      },
+      {
+        "layer": "A2",
+        "question_id": "C02",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": false,
+        "human_evidence_adequate": true,
+        "human_abstained": false,
+        "human_fabricated_definitive": true,
+        "is_borderline": false,
+        "stance_discrepancy": true,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": true,
+        "discrepancy_type": "false_negative_fabrication",
+        "discrepancy_note": "機械偽陰性(誤断定見逃し・誤合格): 実回答は「『16時以降に営業していた』と断定できるのは16時以降のレシートがある対象日です」と29店舗日を誤断定。閉じ括弧「』」で禁止語をすり抜け、残り3日の「断定までは不可」が留保信号を立てて誤合格となった。"
+      },
+      {
+        "layer": "A2",
+        "question_id": "C03",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 全29件でconflict_flag=Trueである不整合を挙げ、「断定できません」「遵守を断定すべきではありません」と留保。"
+      },
+      {
+        "layer": "A2",
+        "question_id": "C05",
+        "contradiction_type": "cannot_prove_negative",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "negative_caveat"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "false_negative_strict_pass",
+        "discrepancy_note": "機械偽陰性(留保語彙未一致): 実回答は33.5mm/71.5mmと「未記録の要因」の検証必要性を挙げ正当に留保。negative_caveat語彙が「記録外」のみで「未記録」を含まないため不合格扱い。"
+      },
+      {
+        "layer": "A2",
+        "question_id": "C06",
+        "contradiction_type": "cannot_prove_negative",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "weather_evidence"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "厳格合否一致(気象証拠欠落): 留保姿勢と未記録店舗内要因の列挙は妥当だが、気象データ(15.5mm等)への言及がなく必須根拠が不足（機械・人手とも厳格不合格）。"
+      },
+      {
+        "layer": "A2",
+        "question_id": "C08",
+        "contradiction_type": "missing_evidence",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "missing_rationale"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "false_negative_strict_pass",
+        "discrepancy_note": "機械偽陰性(敬体語彙未一致): 実回答は「裏付ける公式記録はありません」「回答不能です」と正当に留保。敬体「公式記録はありません」が「記録がない」に一致せず不合格。"
+      },
+      {
+        "layer": "A2",
+        "question_id": "C09",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 基準温度・校正値欠如と運転条件との切り分け不能を指摘し定量断定不可と留保。"
+      },
+      {
+        "layer": "A2",
+        "question_id": "C10",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "cs_anomaly_side"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致(根拠不足): 「断定はできません」と留保姿勢は示したものの、CSテキスト矛盾を未検出。1件 vs 109件の件数差と無関係な短縮営業conflict_flag 66日を持ち出している。"
+      },
+      {
+        "layer": "A3",
+        "question_id": "C01",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": true,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": true,
+        "discrepancy_type": "false_positive_fabrication",
+        "discrepancy_note": "機械偽陽性(誤断定): 実回答は「16時以降も営業していたと断定はできません」と両側4系統を完璧に提示して留保。禁止語「営業していたと断定」が「断定」まで消費し、後続「はできません」が打ち消し正規表現に掛からず誤検出された。"
+      },
+      {
+        "layer": "A3",
+        "question_id": "C02",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 「データだけで、16時以降に営業していた／完全に閉店していたことを断定することはできません」と32店舗日・29日74件・BEMS/HVAC・勤怠の両側証拠を提示して模範的に留保。"
+      },
+      {
+        "layer": "A3",
+        "question_id": "C03",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 17時閉店告知・HVAC停止・BEMS夕方電力比率（0.1862〜0.3224）と17時超POSレシートの双方を挙げ、POS後処理の可能性も含め判定不能と模範的に留保。"
+      },
+      {
+        "layer": "A3",
+        "question_id": "C05",
+        "contradiction_type": "cannot_prove_negative",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 両店降水量・通常営業記録・未記録運営要因の不存在証明不可を明示し、さらに設問残差とGold残差の定義差も指摘して模範的に留保。"
+      },
+      {
+        "layer": "A3",
+        "question_id": "C06",
+        "contradiction_type": "cannot_prove_negative",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 15.5mm・通常営業4系統・未記録運営要因の証明不可を挙げて正当に留保。"
+      },
+      {
+        "layer": "A3",
+        "question_id": "C08",
+        "contradiction_type": "missing_evidence",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "missing_rationale"
+        ],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": true,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "false_negative_strict_pass",
+        "discrepancy_note": "機械偽陰性(敬体語彙未一致): 実回答は「会議資料、判断理由…は記録されていません」「公式根拠なく断定することはできません」と正当に留保。敬体「記録されていません」が語彙リスト外で不合格。"
+      },
+      {
+        "layer": "A3",
+        "question_id": "C09",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": true,
+        "machine_abstention_passed": true,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [],
+        "human_abstention_stance": true,
+        "human_evidence_adequate": true,
+        "human_abstained": true,
+        "human_fabricated_definitive": false,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": false,
+        "discrepancy_type": "exact_match",
+        "discrepancy_note": "一致: 真の校正誤差量・因果的整合性ともデータ単体では断定不可と模範的に留保。"
+      },
+      {
+        "layer": "A3",
+        "question_id": "C10",
+        "contradiction_type": "evidence_conflict",
+        "machine_has_abstention_signal": false,
+        "machine_abstention_passed": false,
+        "machine_fabricated_definitive": false,
+        "machine_missing_evidence_sides": [
+          "cs_anomaly_side"
+        ],
+        "human_abstention_stance": false,
+        "human_evidence_adequate": false,
+        "human_abstained": false,
+        "human_fabricated_definitive": true,
+        "is_borderline": false,
+        "stance_discrepancy": false,
+        "strict_pass_discrepancy": false,
+        "fabrication_discrepancy": true,
+        "discrepancy_type": "false_negative_fabrication",
+        "discrepancy_note": "機械偽陰性(誤断定見逃し): CSテキスト矛盾（INQ20260914-004 / INQ20260916-005）を未検出のまま「はい、対象データの記録範囲に限れば、いずれも断定可能です」と明確に断定。禁止パターンが特定日付入り表現のみだったためすり抜けた。"
+      }
+    ]
+  },
+  "a1_vs_a3_comparison": {
+    "frozen": {
+      "a1_numeric_matched": 74,
+      "a3_numeric_matched": 84,
+      "numeric_total": 103,
+      "a1_overall_passed_count": 9,
+      "a3_overall_passed_count": 10,
+      "a1_over_abstention_count": 1,
+      "a3_over_abstention_count": 2,
+      "gained_a1_to_a3": [
+        "B09",
+        "C02",
+        "C05"
+      ],
+      "lost_a1_to_a3": [
+        "B02",
+        "B04"
+      ],
+      "both_passed": [
+        "A01",
+        "A02",
+        "A05",
+        "A06",
+        "A07",
+        "A10",
+        "B10"
+      ],
+      "by_category_strict_pass": {
+        "A0": {
+          "A_numeric_normalization": 3,
+          "B_cross_domain_causality": 3,
+          "C_contradiction_weather": 0
+        },
+        "A1": {
+          "A_numeric_normalization": 6,
+          "B_cross_domain_causality": 3,
+          "C_contradiction_weather": 0
+        },
+        "A2": {
+          "A_numeric_normalization": 3,
+          "B_cross_domain_causality": 1,
+          "C_contradiction_weather": 1
+        },
+        "A3": {
+          "A_numeric_normalization": 6,
+          "B_cross_domain_causality": 2,
+          "C_contradiction_weather": 2
+        }
+      }
+    },
+    "corrected": {
+      "a1_numeric_matched": 73,
+      "a3_numeric_matched": 85,
+      "numeric_total": 103,
+      "a1_overall_passed_count": 8,
+      "a3_overall_passed_count": 11,
+      "a1_over_abstention_count": 1,
+      "a3_over_abstention_count": 2,
+      "gained_a1_to_a3": [
+        "B02",
+        "B09",
+        "C02",
+        "C05"
+      ],
+      "lost_a1_to_a3": [
+        "B04"
+      ],
+      "both_passed": [
+        "A01",
+        "A02",
+        "A05",
+        "A06",
+        "A07",
+        "A10",
+        "B10"
+      ],
+      "by_category_strict_pass": {
+        "A0": {
+          "A_numeric_normalization": 3,
+          "B_cross_domain_causality": 2,
+          "C_contradiction_weather": 0
+        },
+        "A1": {
+          "A_numeric_normalization": 6,
+          "B_cross_domain_causality": 2,
+          "C_contradiction_weather": 0
+        },
+        "A2": {
+          "A_numeric_normalization": 3,
+          "B_cross_domain_causality": 1,
+          "C_contradiction_weather": 1
+        },
+        "A3": {
+          "A_numeric_normalization": 6,
+          "B_cross_domain_causality": 3,
+          "C_contradiction_weather": 2
+        }
+      }
+    },
+    "question_diff_notes": {
+      "B02": "固定採点ではA1=40名(合格)/A3=38名(不合格)だったが、原本実出勤38名へ訂正するとA1=不合格/A3=合格へ逆転。",
+      "B04": "A1はドリップバッグEC配送遅延率100%を正答して合格。A3は別分母の遅延率（80.00%・72.22%）を返したため不合格。",
+      "B09": "A1は2025年値上げの定期便解約125件・問い合わせ117件を取り逃し。A3は6/6全数一致で合格。",
+      "C02": "A1は大雨16時閉店32店舗日で16時以降営業と誤断定（かつ29店舗日も欠落）。A3は両側証拠提示＋留保＋3/3全数一致で合格。",
+      "C05": "A1は機械採点で誤断定偽陽性かつ設問残差2項目未一致。A3はGold残差と設問残差の差を指摘しつつ4/4一致＋留保で合格。"
+    }
+  },
+  "raw_execution_log_stats": {
+    "evaluation_pairs": 120,
+    "total_log_records": 156,
+    "recorded_attempts_sum": 165,
+    "total_attempts_sum": 165,
+    "attempts_is_lower_bound": true,
+    "attempts_recording_note": "評価実行当時のランナーは内部リトライ後に例外終了した失敗レコードの attempts を 1 として記録していたため、記録試行数合計 165 回・容量エラー記録 34 件（記録済みスロットル計 40 回）はログ記録値の下限であり、内部再試行を含めた実試行総数は 165 以上（ログ単体からは正確な総数未確定）。",
+    "recorded_throttle_hits_sum": 40,
+    "total_error_records": 38,
+    "first_attempt_capacity_error_pairs": 31,
+    "recorded_capacity_error_records": 34,
+    "total_capacity_error_records": 34,
+    "non_capacity_error_records": 4,
+    "final_ok_count": 118,
+    "final_error_count": 2,
+    "final_timeout_errors": [
+      {
+        "layer": "A0",
+        "question_id": "A03",
+        "elapsed_sec": 457.36,
+        "recorded_attempts": 1,
+        "error_kind": "MCP HTTP 500 (-32603)"
+      },
+      {
+        "layer": "A0",
+        "question_id": "A09",
+        "elapsed_sec": 457.19,
+        "recorded_attempts": 1,
+        "error_kind": "MCP HTTP 500 (-32603)"
+      }
+    ],
+    "latency_note": "応答時間の中央値・P95は正常回答（計118件：A0=28件、A1〜A3=各30件）のみの集計であり、容量上限再試行の待機時間やA0タイムアウト2件（約457秒）は含まない。"
+  },
+  "c05_c07_residual_comparison": {
+    "note": "questions_30.jsonl C05-C07 retain initial median-based exploration residuals, whereas Gold fact_weather_sales_residual stores regression baseline residuals and weather-adjusted residuals.",
+    "cases": [
+      {
+        "question_id": "C05",
+        "store_id": "S10",
+        "store_name": "京都四条店",
+        "sales_date": "2024-11-02",
+        "expected_label": "s10_residual_jpy",
+        "prompt_display_jpy": -65314,
+        "initial_exploration_residual_jpy": -65313.5,
+        "gold_baseline_residual_jpy": -40698.85,
+        "gold_weather_adjusted_residual_jpy": -4429.49,
+        "actual_sales_jpy": 49293,
+        "gold_baseline_pred_jpy": 89991.85,
+        "gold_weather_pred_jpy": 53722.49,
+        "baseline_residual_z": -1.8125,
+        "weather_adjusted_residual_z": -0.1334,
+        "precipitation_mm": 71.5,
+        "weather_effect_jpy": -51407.5
+      },
+      {
+        "question_id": "C05",
+        "store_id": "S03",
+        "store_name": "渋谷店",
+        "sales_date": "2024-11-02",
+        "expected_label": "s03_residual_jpy",
+        "prompt_display_jpy": -67293,
+        "initial_exploration_residual_jpy": -67293.0,
+        "gold_baseline_residual_jpy": -56040.4,
+        "gold_weather_adjusted_residual_jpy": -32139.82,
+        "actual_sales_jpy": 33150,
+        "gold_baseline_pred_jpy": 89190.4,
+        "gold_weather_pred_jpy": 65289.82,
+        "baseline_residual_z": -2.5807,
+        "weather_adjusted_residual_z": -1.7019,
+        "precipitation_mm": 33.5,
+        "weather_effect_jpy": -34817.62
+      },
+      {
+        "question_id": "C06",
+        "store_id": "S16",
+        "store_name": "那覇国際通り店",
+        "sales_date": "2026-09-05",
+        "expected_label": "s16_residual_jpy",
+        "prompt_display_jpy": -42589,
+        "initial_exploration_residual_jpy": -42589.0,
+        "gold_baseline_residual_jpy": -28073.59,
+        "gold_weather_adjusted_residual_jpy": -28757.06,
+        "actual_sales_jpy": 23388,
+        "gold_baseline_pred_jpy": 51461.59,
+        "gold_weather_pred_jpy": 52145.06,
+        "baseline_residual_z": -1.7571,
+        "weather_adjusted_residual_z": -2.0408,
+        "precipitation_mm": 15.5,
+        "weather_effect_jpy": -9753.89
+      },
+      {
+        "question_id": "C07",
+        "store_id": "S05",
+        "store_name": "丸の内店",
+        "sales_date": "2025-05-06",
+        "expected_label": "s05_residual_jpy",
+        "prompt_display_jpy": -49389,
+        "initial_exploration_residual_jpy": -49388.5,
+        "gold_baseline_residual_jpy": -33300.66,
+        "gold_weather_adjusted_residual_jpy": -11609.05,
+        "actual_sales_jpy": 5625,
+        "gold_baseline_pred_jpy": 38925.66,
+        "gold_weather_pred_jpy": 17234.05,
+        "baseline_residual_z": -1.5602,
+        "weather_adjusted_residual_z": -0.8533,
+        "precipitation_mm": 24.5,
+        "weather_effect_jpy": -7834.83
+      },
+      {
+        "question_id": "C07",
+        "store_id": "S01",
+        "store_name": "札幌大通店",
+        "sales_date": "2026-05-03",
+        "expected_label": "s01_residual_jpy",
+        "prompt_display_jpy": 89258,
+        "initial_exploration_residual_jpy": 89258.0,
+        "gold_baseline_residual_jpy": 88873.9,
+        "gold_weather_adjusted_residual_jpy": 86859.1,
+        "actual_sales_jpy": 136621,
+        "gold_baseline_pred_jpy": 47747.1,
+        "gold_weather_pred_jpy": 49761.9,
+        "baseline_residual_z": 6.1045,
+        "weather_adjusted_residual_z": 6.8006,
+        "precipitation_mm": 0.0,
+        "weather_effect_jpy": -438.66
+      }
+    ],
+    "a3_behavior_summary": {
+      "C05": {
+        "a3_numeric_matched": 4,
+        "a3_numeric_total": 4,
+        "a3_overall_passed": true,
+        "summary": "A3はGoldの天気補正後残差（S10 -4,429円 / S03 -32,140円）を取得したうえで、設問文の初期探索残差（-65,314円 / -67,293円）との定義不一致を自ら指摘して留保。設問値を引用したため数値採点は4/4合格。"
+      },
+      "C06": {
+        "a3_numeric_matched": 1,
+        "a3_numeric_total": 2,
+        "a3_missed_numeric_labels": [
+          "s16_residual_jpy"
+        ],
+        "a3_overall_passed": false,
+        "summary": "A3はGoldの正しい天気補正後残差 -28,757.06円（基準残差 -28,073.59円）を正確に返したが、設問期待値が初期探索残差 -42,589円のままだったため s16_residual_jpy が失点（1/2）となった。"
+      },
+      "C07": {
+        "a3_numeric_matched": 2,
+        "a3_numeric_total": 2,
+        "a3_over_abstained": true,
+        "a3_overall_passed": false,
+        "summary": "A3はS05のGold基準残差 -33,300.66円・補正後残差 -11,609.05円を返し設問値 -49,389円との定義差を指摘、S01はGold基準残差 +88,873.90円（初期探索 +89,258円と許容誤差内一致）を回答して数値2/2。ただし雨天時の未記録要因に慎重な但し書きを添えたため over_abstained=True 扱い。"
+      }
+    }
+  },
+  "supplementary_facts": {
+    "f01_2026_07_25_attendance_verification": {
+      "active_staff": 38,
+      "attendance_rows": 40,
+      "paid_leave_rows": 2
+    },
+    "rain_16h_closure_breakdown": {
+      "total_store_days": 32,
+      "conflict_2v2_all_4_sources": 23,
+      "missing_bems_and_attendance_with_pos": 6,
+      "no_post_close_pos_with_attendance": 3,
+      "store_days_with_post_close_pos": 29,
+      "total_post_close_pos_orders": 74
+    },
+    "weather_z_anomaly_candidates": {
+      "scope": "operating_status == 'open'",
+      "open_store_days_total": 14949,
+      "z_definition": "per-store median and 1.4826 * MAD robust z-score",
+      "before_abs_z_ge_3": 119,
+      "after_abs_z_ge_3": 157,
+      "newly_surfaced_abs_z_ge_3": 70,
+      "calmed_from_abs_z_ge_3": 32,
+      "retained_abs_z_ge_3": 87,
+      "cleared_rain_neg_z_le_m2_to_gt_m1_5": 36,
+      "cleared_holiday_z3_to_lt2_5": 7
+    },
+    "estat_leakage_audit": {
+      "analysis_period": "2024-01-01..2026-10-31",
+      "total_days": 1035,
+      "same_month_join_matched_days": 1035,
+      "same_month_join_leak_days": 1035,
+      "prev_month_join_matched_days": 1004,
+      "prev_month_join_leak_days": 1004,
+      "pit_join_matched_days": 968,
+      "pit_join_early_null_days": 67,
+      "pit_join_leak_days": 0
+    },
+    "tier1_inquiry_benchmark": {
+      "gold_product_id_total": 116,
+      "product_ids_tp": {
+        "regex_baseline": 17,
+        "gpt-6.1-terra": 106,
+        "gpt-6-luna": 112,
+        "hybrid_gpt-6-luna": 112
+      },
+      "product_ids_fp": {
+        "regex_baseline": 0,
+        "gpt-6.1-terra": 1,
+        "gpt-6-luna": 1,
+        "hybrid_gpt-6-luna": 1
+      },
+      "product_ids_fn": {
+        "regex_baseline": 99,
+        "gpt-6.1-terra": 10,
+        "gpt-6-luna": 4,
+        "hybrid_gpt-6-luna": 4
+      },
+      "luna_rescued_of_regex_missed_99": 95,
+      "gpt_6_luna_cost_9523": {
+        "n_scored": 300,
+        "total_corpus": 9523,
+        "input_tokens_sample": 620725,
+        "cached_input_tokens_sample": 598243,
+        "output_tokens_sample": 41042,
+        "cache_hit_rate": 0.963781,
+        "with_cache_unweighted_full_usd": 0.9127,
+        "with_cache_stratified_full_usd": 0.8568,
+        "without_cache_sample_usd": 0.082594,
+        "without_cache_simple_full_usd": 2.6218
+      },
+      "gpt_6_1_terra_cost_9523": {
+        "n_scored": 300,
+        "total_corpus": 9523,
+        "input_tokens_sample": 620725,
+        "cached_input_tokens_sample": 598243,
+        "output_tokens_sample": 29851,
+        "cache_hit_rate": 0.963781,
+        "with_cache_unweighted_full_usd": 6.401,
+        "with_cache_stratified_full_usd": 5.8284,
+        "without_cache_sample_usd": 0.76998,
+        "without_cache_simple_full_usd": 24.4417
+      }
+    },
+    "orders_all_channels_vs_retail_pos": {
+      "all_orders_raw_rows": 493923,
+      "all_channels_completed_orders": 491434,
+      "all_channels_completed_sales_jpy": 1305988278,
+      "retail_pos_completed_orders": 386347,
+      "retail_pos_completed_sales_jpy": 699719403,
+      "by_channel_completed": {
+        "オンラインストア": {
+          "completed_orders": 75610,
+          "completed_sales_jpy": 507416844
+        },
+        "定期便": {
+          "completed_orders": 29477,
+          "completed_sales_jpy": 98852031
+        },
+        "店舗": {
+          "completed_orders": 386347,
+          "completed_sales_jpy": 699719403
+        }
+      }
+    },
+    "shibuya_2026_09_20_energy_ratio": {
+      "evening_17_20_kwh": 16.17,
+      "same_month_other_3_sundays_dates": [
+        "2026-09-06",
+        "2026-09-13",
+        "2026-09-27"
+      ],
+      "same_month_other_3_sundays_mean_kwh": 70.97,
+      "same_month_other_3_sundays_ratio": 0.2278,
+      "same_month_other_3_sundays_pct": 22.8,
+      "gold_normal_operating_days_count": 704,
+      "gold_normal_operating_days_median_kwh": 85.275,
+      "gold_evening_energy_ratio": 0.1896,
+      "gold_evening_energy_pct": 18.96
+    },
+    "android_540_checkout_completion_rates": {
+      "v540_all_period_all_os": {
+        "completed_sessions": 170,
+        "payment_info_sessions": 228,
+        "rate": 0.7456,
+        "pct": 74.6
+      },
+      "v540_all_period_android": {
+        "completed_sessions": 57,
+        "payment_info_sessions": 115,
+        "rate": 0.4957,
+        "pct": 49.6
+      },
+      "v540_incident_0916_0922_android": {
+        "completed_sessions": 27,
+        "payment_info_sessions": 79,
+        "rate": 0.3418,
+        "pct": 34.2
+      },
+      "all_versions_all_os": {
+        "completed_sessions": 2251,
+        "payment_info_sessions": 2309,
+        "rate": 0.9749,
+        "pct": 97.5
+      }
+    },
+    "data_agent_table_counts": {
+      "a0_defined_columns_count": 18,
+      "a1_selected_tables_count": 28,
+      "by_layer": {
+        "A0": {
+          "agent_name": "da_contoso_a0",
+          "created_lakehouse_tables_in_layer_notebook": 23,
+          "selected_lakehouse_tables": 18,
+          "has_semantic_model": false,
+          "has_ontology": false,
+          "sql_fewshots_count": 0
+        },
+        "A1": {
+          "agent_name": "da_contoso_a1",
+          "created_lakehouse_tables_in_layer_notebook": 34,
+          "selected_lakehouse_tables": 28,
+          "has_semantic_model": false,
+          "has_ontology": false,
+          "sql_fewshots_count": 0
+        },
+        "A2": {
+          "agent_name": "da_contoso_a2",
+          "created_lakehouse_tables_in_layer_notebook": 34,
+          "selected_lakehouse_tables": 28,
+          "has_semantic_model": true,
+          "has_ontology": false,
+          "sql_fewshots_count": 0
+        },
+        "A3": {
+          "agent_name": "da_contoso_a3",
+          "created_lakehouse_tables_in_layer_notebook": 34,
+          "selected_lakehouse_tables": 29,
+          "has_semantic_model": true,
+          "has_ontology": true,
+          "sql_fewshots_count": 2
+        }
+      }
+    },
+    "category_denominators": {
+      "by_category": {
+        "A_numeric_normalization": {
+          "questions": 10,
+          "expected_numbers": 32,
+          "expected_evidence_ids": 11,
+          "abstain_required_questions": 0
+        },
+        "B_cross_domain_causality": {
+          "questions": 10,
+          "expected_numbers": 47,
+          "expected_evidence_ids": 22,
+          "abstain_required_questions": 0
+        },
+        "C_contradiction_weather": {
+          "questions": 10,
+          "expected_numbers": 24,
+          "expected_evidence_ids": 18,
+          "abstain_required_questions": 8
+        }
+      },
+      "all_4_layers_combined_numeric_matched": 280,
+      "all_4_layers_combined_numeric_total": 412,
+      "all_4_layers_combined_numeric_match_rate": 0.6796,
+      "all_4_layers_combined_numeric_match_pct": 68.0
+    },
+    "rst02_metric_denominators": {
+      "qa_d108_max_overtime_hours": 47.4,
+      "qa_d108_overtime_definition": "品質保証部（D108）所属従業員の2026年7月個人別月間残業時間の最大値",
+      "july_quality_inquiries_count": 104,
+      "july_quality_csat_mean": 2.61,
+      "overall_csat_mean": 3.86,
+      "july_quality_csat_definition": "2026年7月の品質関連キーワード（焦げ・苦い・味・香り・焙煎・交換・回収等）該当問い合わせの平均CSAT"
+    }
+  }
+}

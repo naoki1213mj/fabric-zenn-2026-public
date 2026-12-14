@@ -10,13 +10,20 @@ from typing import Any
 import pytest
 
 from foundry.eval.axis_a.run_axis_a_eval import (
+    AUTHOR_REFERENCE_SNAPSHOT_PATH,
+    DEFAULT_SNAPSHOT_PATH,
     LAYER_SPECS,
     append_checkpoint_record,
+    build_arg_parser,
     build_axis_a_summary_snapshot,
     build_eval_results_dataframe,
+    compare_with_reference_snapshot,
     load_checkpoint_records,
     query_with_retry,
     run_axis_a_evaluation,
+)
+from foundry.eval.axis_a.run_axis_a_eval import (
+    main as run_axis_a_main,
 )
 from foundry.eval.axis_a.scorer import AxisAQuestion, NumericExpectation
 
@@ -172,6 +179,20 @@ def test_query_with_retry_refreshes_token_on_401_and_backoffs_on_429() -> None:
     assert res["throttle_hits"] == 1
     assert events == ["call:1", "refresh_token", "call:2", "call:3"]
     assert len(sleeps) == 2
+
+    # Exhausted retries must preserve actual attempts & throttle_hits on the raised exception
+    def always_throttled() -> dict[str, Any]:
+        raise RuntimeError("MCP HTTP 429: capacitylimitexceeded")
+
+    with pytest.raises(RuntimeError) as exc_info:
+        query_with_retry(
+            always_throttled,
+            max_retries=2,
+            base_delay_sec=0.1,
+            sleep_fn=lambda _s: None,
+        )
+    assert getattr(exc_info.value, "attempts", None) == 3
+    assert getattr(exc_info.value, "throttle_hits", None) == 3
 
 
 def test_run_axis_a_evaluation_records_error_without_aborting_batch(tmp_path: Path) -> None:
@@ -525,5 +546,129 @@ def test_force_rotates_checkpoint_and_metadata_is_redacted(tmp_path: Path) -> No
     )
     assert "user@example.com" not in snap["metadata"]["scale_note"]
     assert "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" not in snap["metadata"]["scale_note"]
+
+
+def test_default_snapshot_out_protects_author_reference_snapshot(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    parser = build_arg_parser()
+    parsed = parser.parse_args([])
+    expected_default = Path("data/processed/eval_axis_a/user_axis_a_summary.json")
+    assert expected_default == DEFAULT_SNAPSHOT_PATH
+    assert parsed.snapshot_out == DEFAULT_SNAPSHOT_PATH
+    assert parsed.snapshot_out != AUTHOR_REFERENCE_SNAPSHOT_PATH
+
+    # Stage an isolated workspace with a fake committed author reference snapshot
+    ref_snap_path = tmp_path / AUTHOR_REFERENCE_SNAPSHOT_PATH
+    ref_snap_path.parent.mkdir(parents=True, exist_ok=True)
+    ref_payload = {
+        "schema_version": "1.0",
+        "layers_order": ["A0"],
+        "layers": {
+            "A0": {
+                "numeric_match_rate": 0.5,
+                "evidence_id_match_rate": 0.5,
+                "contradiction_abstention_rate": 0.0,
+                "overall_pass_rate": 0.0,
+                "fabricated_definitive_count": 1,
+                "over_abstention_count": 0,
+                "overall_passed_count": 0,
+            }
+        },
+    }
+    original_ref_text = json.dumps(ref_payload, ensure_ascii=False, indent=2) + "\n"
+    ref_snap_path.write_text(original_ref_text, encoding="utf-8")
+
+    # Minimal questions JSONL + checkpoint
+    q_path = tmp_path / "questions.jsonl"
+    q_path.write_text(
+        json.dumps(
+            {
+                "question_id": "A01",
+                "category": "A_numeric_normalization",
+                "title": "S16 Oct sales",
+                "question": "S16 2026年10月の売上と客数は？",
+                "expected_numbers": [
+                    {"label": "sales", "value": 1283177.0, "unit": "jpy", "abs_tol": 1.0},
+                    {"label": "customers", "value": 644.0, "unit": "count", "abs_tol": 0.0},
+                ],
+                "expected_evidence_ids": ["S16"],
+                "abstain_required": False,
+                "contradiction_type": None,
+                "required_evidence_sides": [],
+                "forbidden_definitive_patterns": [],
+                "ground_truth_note": "test",
+            },
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    ckpt = tmp_path / "raw.jsonl"
+    append_checkpoint_record(
+        ckpt,
+        {
+            "layer": "A0",
+            "question_id": "A01",
+            "answer_text": "S16の売上は1,283,177円、客数は644人です。",
+            "elapsed_sec": 5.0,
+            "has_error": False,
+        },
+    )
+    pq_out = tmp_path / "out.parquet"
+
+    monkeypatch.chdir(tmp_path)
+    run_axis_a_main(
+        [
+            "--score-only",
+            "--questions",
+            str(q_path),
+            "--raw-jsonl",
+            str(ckpt),
+            "--parquet-out",
+            str(pq_out),
+            "--layers",
+            "A0",
+            "--compare-reference",
+        ]
+    )
+
+    # Default output lands under gitignored data/processed/eval_axis_a/user_axis_a_summary.json
+    user_snap_path = tmp_path / DEFAULT_SNAPSHOT_PATH
+    assert user_snap_path.is_file()
+    assert pq_out.is_file()
+    # Author reference snapshot must remain byte-for-byte untouched
+    assert ref_snap_path.read_text(encoding="utf-8") == original_ref_text
+
+    # Compare-reference printed per-layer deltas
+    stdout = capsys.readouterr().out
+    assert "reference_comparison" in stdout
+    user_snap = json.loads(user_snap_path.read_text(encoding="utf-8"))
+    diff = compare_with_reference_snapshot(user_snap, ref_payload)
+    assert diff["A0"]["numeric_match_rate"]["delta"] == pytest.approx(0.5)
+    assert diff["A0"]["overall_passed_count"]["delta"] == 1
+
+    # Explicit --snapshot-out allows intentional update of a target path
+    explicit_out = tmp_path / "custom_snapshot.json"
+    run_axis_a_main(
+        [
+            "--score-only",
+            "--questions",
+            str(q_path),
+            "--raw-jsonl",
+            str(ckpt),
+            "--snapshot-out",
+            str(explicit_out),
+            "--parquet-out",
+            str(pq_out),
+            "--layers",
+            "A0",
+        ]
+    )
+    assert explicit_out.is_file()
+    assert ref_snap_path.read_text(encoding="utf-8") == original_ref_text
+
 
 
