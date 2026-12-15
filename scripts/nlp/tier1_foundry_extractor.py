@@ -5,7 +5,7 @@ third-party dependencies so external readers can run Tier 1 extraction out of
 the box against Microsoft Foundry (Azure OpenAI Responses API or Chat
 Completions compatibility mode).
 
-Default model policy (2026-12-12):
+Default model policy (2026-12-20):
 - Default lightweight extractor: ``gpt-6.1-terra``
 - Ultra-light alternative: ``gpt-6-luna``
 - Primary agent reference: ``gpt-6.2-sol``
@@ -31,7 +31,7 @@ PRIMARY_AGENT_MODEL = "gpt-6.2-sol"
 DEFAULT_CHAT_API_VERSION = "2025-04-01-preview"
 
 # Global Standard Short Context list prices (USD per 1M tokens),
-# verified 2026-12-12 against Azure OpenAI Service pricing page:
+# baseline 2026-12-20 against Azure OpenAI Service pricing page:
 # https://azure.microsoft.com/en-us/pricing/details/azure-openai/
 MODEL_PRICING_USD_PER_1M: dict[str, dict[str, float]] = {
     "gpt-6.1-terra": {"input": 1.00, "cached_input": 0.05, "output": 5.00},
@@ -292,13 +292,13 @@ def _resolve_pricing_key(model: str) -> str:
     if resolved is not None:
         return resolved
     raise ValueError(
-        f"No 2026-12-12 pricing table entry for model {model!r}. "
+        f"No 2026-12-20 pricing table entry for model {model!r}. "
         f"Known models: {sorted(MODEL_PRICING_USD_PER_1M)}"
     )
 
 
 def estimate_cost_usd(model: str, usage: TokenUsage) -> float:
-    """Estimate request cost in USD using 2026-12-12 Global Standard list rates."""
+    """Estimate request cost in USD using 2026-12-20 Global Standard list rates."""
     rates = MODEL_PRICING_USD_PER_1M[_resolve_pricing_key(model)]
     cached = min(max(usage.cached_input_tokens, 0), max(usage.input_tokens, 0))
     uncached = max(usage.input_tokens - cached, 0)

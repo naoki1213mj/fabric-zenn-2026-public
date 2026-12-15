@@ -1,7 +1,7 @@
 """Static compatibility verifier for Fabric Trial (Tier 0), Tier 1, and Tier 2.
 
-Verifies against Microsoft Learn (English official documentation, verified
-2026-12-12) that:
+Verifies against Microsoft Learn (English official documentation, baseline
+2026-12-20) that:
 1. All Tier 0 local Python modules and Fabric Notebooks
    (``nb_00_load_bronze_a0``, ``nb_01_build_gold_a1``) have ZERO AST-level
    dependencies on paid-capacity-only APIs (Fabric AI Functions
@@ -29,7 +29,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-DOCS_VERIFIED_DATE = "2026-12-12"
+DOCS_VERIFIED_DATE = "2026-12-20"
 
 TIER_DOC_REFERENCES: dict[str, dict[str, str]] = {
     "fabric_trial": {

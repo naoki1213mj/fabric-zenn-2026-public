@@ -166,7 +166,7 @@ def build_ai_functions_benchmark_rows(
         for r in summary_raw.get("runs", []):
             run_meta_by_name[str(r["run_name"])] = r
 
-    # Microsoft Foundry Global Standard pricing verified 2026-12-12 (USD per 1M tokens)
+    # Microsoft Foundry Global Standard pricing baseline 2026-12-20 (USD per 1M tokens)
     pricing_per_m: dict[str, tuple[float, float, float]] = {
         "gpt-6.1-terra": (1.00, 0.05, 5.00),
         "gpt-6-luna": (0.10, 0.01, 0.50),

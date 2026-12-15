@@ -32,7 +32,7 @@ ESTAT_SURVEY_ATTRIBUTION = (
     "（https://www.stat.go.jp/data/kakei/）を加工して作成"
 )
 
-# Official monthly release dates (two-or-more-person households) verified on 2026-12-12
+# Official monthly release dates (two-or-more-person households), baseline 2026-12-20
 # from Statistics Bureau of Japan:
 # - 2024-01..2026-09: actual release dates from https://www.stat.go.jp/data/kakei/whatsnew.htm
 # - 2026-10: scheduled release date from https://www.stat.go.jp/data/kakei/family/06.html

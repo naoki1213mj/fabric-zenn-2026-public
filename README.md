@@ -23,7 +23,7 @@ Zenn × Microsoft Fabric 記事投稿コンテスト 2026 向けの再現コー�
 | **Tier 1** | Tier 0 ＋ 自前 Microsoft Foundry モデル（Azure） | 問い合わせ 300 件ゴールドに対する Microsoft Foundry（`gpt-6.1-terra` / `gpt-6-luna`）直接呼出ベンチマーク（Entra ID キーレス認証・`store=false`） |
 | **Tier 2** | 有償 Fabric Capacity（F2 以上） | Fabric IQ Ontology（`ont_spike_g0` / `ont_contoso_coffee`）・Fabric Data Agent（`da_contoso_a0`〜`a3`）・30 問 × 4 段階（120 評価ケース）自動評価・レポート用 17 表 Semantic Model（`sm_contoso_coffee`）＆ Power BI PBIR 3 ページ・任意の Fabric AI Functions（`nb_02_ai_functions_300`）・`fabric-cicd` 展開 |
 
-*Microsoft Learn 公式ドキュメント確認日: `2026-12-12`*
+*Microsoft Learn 公式ドキュメント確認基準日: `2026-12-20`*
 
 - [Fabric trial capacity](https://learn.microsoft.com/en-us/fabric/fundamentals/fabric-trial)
 - [Fabric features by SKU](https://learn.microsoft.com/en-us/fabric/enterprise/fabric-features)
