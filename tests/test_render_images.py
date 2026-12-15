@@ -902,9 +902,9 @@ def test_rendered_fig01_to_fig06_pngs_match_fresh_renders_and_safe_chunks(
         assert pos == len(raw)
         digests.add(hashlib.sha256(raw).hexdigest())
 
-    assert len(digests) == len(CHART_SPECS), "All 6 figure PNGs must have unique visual content"
+    assert len(digests) == len(CHART_SPECS), "All figure PNGs must have unique visual content"
 
-    # When a local Chromium binary is available, verify committed PNGs match fresh renders exactly
+    # When a local Chromium binary is available, verify committed PNGs match fresh renders
     try:
         browser = find_chromium_browser()
     except FileNotFoundError:
@@ -916,9 +916,18 @@ def test_rendered_fig01_to_fig06_pngs_match_fresh_renders_and_safe_chunks(
         browser_exe=browser,
         only="charts",
     )
+    from scripts.charts.render_article1_images import _resolve_icons_dir
+
+    has_local_icons = _resolve_icons_dir() is not None
     for cspec in CHART_SPECS:
         committed = (out_dir / cspec.output_filename).read_bytes()
         fresh = (tmp_path / cspec.output_filename).read_bytes()
+        if cspec.chart_id == "fig00" and not has_local_icons:
+            # Official Microsoft Fabric/Azure SVG icons are not redistributed in Git;
+            # without FABRIC_ARCH_ICONS_DIR, verify fallback geometry and clean chunks.
+            assert read_png_dimensions(fresh) == read_png_dimensions(committed)
+            assert strip_png_metadata(fresh) == fresh
+            continue
         assert committed == fresh, f"Committed {cspec.output_filename} drifted from fresh render"
 
 
