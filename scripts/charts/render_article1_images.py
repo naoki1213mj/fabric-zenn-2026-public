@@ -58,6 +58,7 @@ DEFAULT_AXIS_A_CORRECTED_SNAPSHOT = Path(
 )
 DEFAULT_OUTPUT_DIR = Path("articles/article-1/images")
 DEFAULT_RAW_SUBDIR = Path("captures/raw")
+DEFAULT_ICONS_SUBDIR = Path("captures/icons")
 DEFAULT_CARD_CSS_WIDTH = 1200
 DEFAULT_SCALE_FACTOR = 2.0
 
@@ -280,6 +281,7 @@ SCREENSHOT_SPECS: tuple[ScreenshotSpec, ...] = (
 )
 
 CHART_SPECS: tuple[ChartSpec, ...] = (
+    ChartSpec("fig00", "", "fig00-architecture-4stages.png"),
     ChartSpec("fig01", "fig01_shibuya_0920_conflict.svg", "fig01-shibuya-0920-conflict.png"),
     ChartSpec("fig02", "fig02_weather_residual_effect.svg", "fig02-weather-residual-effect.png"),
     ChartSpec("fig03", "fig03_rst02_6systems_graph.svg", "fig03-rst02-6systems-graph.png"),
@@ -3130,6 +3132,343 @@ def _build_fig06_html(
     )
 
 
+def _resolve_icons_dir(icons_dir: Path | None = None) -> Path | None:
+    """Locate optional local Microsoft Fabric/Azure SVG icon cache (gitignored captures/icons)."""
+    candidates: list[Path] = []
+    if icons_dir is not None:
+        candidates.append(icons_dir)
+    env_dir = os.environ.get("FABRIC_ARCH_ICONS_DIR")
+    if env_dir:
+        candidates.append(Path(env_dir))
+    cwd = Path.cwd().resolve()
+    candidates.append(cwd / DEFAULT_ICONS_SUBDIR)
+    for anc in cwd.parents:
+        candidates.append(anc / DEFAULT_ICONS_SUBDIR)
+    for cand in candidates:
+        if cand.is_dir() and any(cand.glob("*.svg")):
+            return cand
+    return None
+
+
+def _load_svg_icon_data_uris(icons_dir: Path | None = None) -> dict[str, str]:
+    """Load official Microsoft SVG icons as base64 data URIs when local cache is available."""
+    resolved = _resolve_icons_dir(icons_dir)
+    if resolved is None:
+        return {}
+    uris: dict[str, str] = {}
+    for svg_path in sorted(resolved.glob("*.svg")):
+        b64 = base64.b64encode(svg_path.read_bytes()).decode("ascii")
+        uris[svg_path.stem] = f"data:image/svg+xml;base64,{b64}"
+    return uris
+
+
+def _build_fig00_html(icons_dir: Path | None = None) -> tuple[str, int, int]:
+    """Fig 00: Microsoft Fabric 4-stage verification architecture (orthogonal editorial layout)."""
+    p = _EDITORIAL_PALETTE
+    mono = "Cascadia Mono, Consolas, ui-monospace, monospace"
+    icons = _load_svg_icon_data_uris(icons_dir)
+
+    def _icon_img(key: str, x: int, y: int, size: int) -> str:
+        uri = icons.get(key)
+        if not uri:
+            return ""
+        return (
+            f'<image x="{x}" y="{y}" width="{size}" height="{size}" '
+            f'href="{uri}" preserveAspectRatio="xMidYMid meet" />'
+        )
+
+    # 4 aligned columns on a strict 4px grid inside 1120px inner canvas
+    # col0: 24..268 (cx=146), col1: 300..544 (cx=422),
+    # col2: 576..820 (cx=698), col3: 852..1096 (cx=974); 32px gutters (544..576, 820..852)
+    c0, c1, c2, c3 = 24, 300, 576, 852
+    cw = 244
+    cx0, cx1, cx2, cx3 = 146, 422, 698, 974
+
+    has_fab = "fabric" in icons
+    pill_x = 612 if has_fab else 636
+    pill_w = 484 if has_fab else 460
+    pill_text_x = pill_x + (46 if has_fab else 18)
+
+    svg: list[str] = [
+        '<svg viewBox="0 0 1120 908" width="1120" height="908" '
+        'xmlns="http://www.w3.org/2000/svg" role="img" '
+        'aria-labelledby="fig00-title fig00-desc">',
+        '<title id="fig00-title">Microsoft Fabric 上の検証構成と 4 つの Data Agent</title>',
+        '<desc id="fig00-desc">Contoso Coffee 原本と気象庁データを OneLake に格納し、'
+        "生データ・Gold 整備・集計モデル・Ontology の 4 段階の Data Agent と "
+        "Power BI レポートでコピーなし共有する構成図、および下段に別枠の独立検証 2 本。</desc>",
+        "<defs>"
+        '<marker id="f0-arr-muted" markerWidth="9" markerHeight="7" '
+        'refX="8" refY="3.5" orient="auto">'
+        f'<polygon points="0 0, 9 3.5, 0 7" fill="{p["muted"]}" /></marker>'
+        '<marker id="f0-arr-sec" markerWidth="9" markerHeight="7" '
+        'refX="8" refY="3.5" orient="auto">'
+        f'<polygon points="0 0, 9 3.5, 0 7" fill="{p["secondary"]}" /></marker>'
+        '<marker id="f0-arr-acc" markerWidth="9" markerHeight="7" '
+        'refX="8" refY="3.5" orient="auto">'
+        f'<polygon points="0 0, 9 3.5, 0 7" fill="{p["accent"]}" /></marker>'
+        "</defs>",
+        # 1. Outer zone frames (drawn BEFORE connectors and nodes)
+        '<rect x="0" y="140" width="1120" height="600" rx="8" '
+        f'fill="{p["band"]}" stroke="{p["rule_strong"]}" stroke-width="1.5" />',
+        f'<rect x="{pill_x}" y="122" width="{pill_w}" height="36" rx="6" '
+        f'fill="{p["paper"]}" stroke="{p["rule_strong"]}" stroke-width="1.2" />',
+        _icon_img("fabric", pill_x + 12, 128, 24),
+        f'<text x="{pill_text_x}" y="146" fill="{p["secondary"]}" '
+        'font-size="17" font-weight="700">'
+        "Microsoft Fabric ワークスペース（OneLake 共有）</text>",
+        # Separate experiments dashed zone
+        '<rect x="0" y="776" width="1120" height="124" rx="8" '
+        f'fill="{p["paper"]}" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6 4" />',
+        '<rect x="20" y="762" width="520" height="28" rx="4" '
+        f'fill="{p["paper"]}" />',
+        f'<text x="28" y="782" fill="{p["muted"]}" font-size="17" font-weight="700">'
+        "別枠の独立検証（上の 4 構成には実数値を入れていない実験）</text>",
+        # 2. Orthogonal connectors (drawn BEFORE node boxes; zero crossings / zero transit)
+        # Source 1 -> Bronze (x=146) and Gold (x=422)
+        f'<line x1="{cx0}" y1="96" x2="{cx0}" y2="177" '
+        f'stroke="{p["muted"]}" stroke-width="2" marker-end="url(#f0-arr-muted)" />',
+        f'<line x1="{cx1}" y1="96" x2="{cx1}" y2="177" '
+        f'stroke="{p["secondary"]}" stroke-width="2.2" marker-end="url(#f0-arr-sec)" />',
+        # Source 2 (JMA) -> Gold (x=592, cleanly left of Fabric pill [612..1096])
+        '<line x1="592" y1="96" x2="592" y2="177" '
+        f'stroke="{p["secondary"]}" stroke-width="2.2" marker-end="url(#f0-arr-sec)" />',
+        # Gold -> TextEntityLink (horizontal across 32px gutter 820..852)
+        '<line x1="820" y1="232" x2="849" y2="232" '
+        f'stroke="{p["secondary"]}" stroke-width="2.2" marker-end="url(#f0-arr-sec)" />',
+        # Bronze -> Stage 1 Data Agent (straight vertical x=146)
+        f'<line x1="{cx0}" y1="284" x2="{cx0}" y2="509" '
+        f'stroke="{p["muted"]}" stroke-width="2" marker-end="url(#f0-arr-muted)" />',
+        # Gold -> Stage 2 Data Agent (straight vertical x=422)
+        f'<line x1="{cx1}" y1="284" x2="{cx1}" y2="509" '
+        f'stroke="{p["secondary"]}" stroke-width="2.2" marker-end="url(#f0-arr-sec)" />',
+        # Gold -> Semantic Model (straight vertical x=698)
+        f'<line x1="{cx2}" y1="284" x2="{cx2}" y2="341" '
+        f'stroke="{p["secondary"]}" stroke-width="2.2" marker-end="url(#f0-arr-sec)" />',
+        # Gold -> Ontology (orthogonal elbow in y=284..344 corridor, x=768 -> x=916)
+        '<path d="M 768,284 V 306 Q 768,314 776,314 H 908 Q 916,314 916,322 V 341" '
+        f'fill="none" stroke="{p["secondary"]}" stroke-width="2" marker-end="url(#f0-arr-sec)" />',
+        # TextEntityLink -> Ontology (straight vertical x=974)
+        f'<line x1="{cx3}" y1="284" x2="{cx3}" y2="341" '
+        f'stroke="{p["secondary"]}" stroke-width="2" marker-end="url(#f0-arr-sec)" />',
+        # Semantic Model -> Stage 3 Data Agent (straight vertical x=698)
+        f'<line x1="{cx2}" y1="448" x2="{cx2}" y2="509" '
+        f'stroke="{p["secondary"]}" stroke-width="2.2" marker-end="url(#f0-arr-sec)" />',
+        # Semantic Model -> Stage 4 Data Agent (orthogonal elbow x=768 -> x=916)
+        '<path d="M 768,448 V 470 Q 768,478 776,478 H 908 Q 916,478 916,486 V 509" '
+        f'fill="none" stroke="{p["accent"]}" stroke-width="2" marker-end="url(#f0-arr-acc)" />',
+        # Ontology -> Stage 4 Data Agent (straight vertical x=974)
+        f'<line x1="{cx3}" y1="448" x2="{cx3}" y2="509" '
+        f'stroke="{p["accent"]}" stroke-width="2.4" marker-end="url(#f0-arr-acc)" />',
+        # Semantic Model -> Power BI shared bar via clean 32px gutter x=560 (16px clear both sides)
+        '<path d="M 576,396 H 568 Q 560,396 560,404 V 661" '
+        f'fill="none" stroke="{p["secondary"]}" stroke-width="2" marker-end="url(#f0-arr-sec)" />',
+    ]
+
+    def _box(
+        x: int,
+        y: int,
+        w: int,
+        h: int,
+        *,
+        tag: str,
+        title: str,
+        line1: str,
+        line2: str | None = None,
+        variant: str = "default",
+        icon: str | None = None,
+        icon2: str | None = None,
+    ) -> None:
+        if variant == "focal":
+            fill_c, stroke_c, sw = "#FDF4F1", p["accent"], "1.8"
+            tag_c, title_c, sub_c, sub2_c = p["accent"], p["accent"], p["ink"], p["accent"]
+        elif variant == "core":
+            fill_c, stroke_c, sw = "#EFF5FB", p["secondary"], "1.6"
+            tag_c, title_c, sub_c, sub2_c = p["secondary"], p["secondary"], p["muted"], p["muted"]
+        elif variant == "secondary":
+            fill_c, stroke_c, sw = p["surface"], p["secondary"], "1.4"
+            tag_c, title_c, sub_c, sub2_c = p["secondary"], p["ink"], p["muted"], p["soft_text"]
+        else:
+            fill_c, stroke_c, sw = p["surface"], p["rule_strong"], "1.2"
+            tag_c, title_c, sub_c, sub2_c = p["soft_text"], p["ink"], p["muted"], p["soft_text"]
+
+        pad = 14
+        svg.extend(
+            [
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{p["paper"]}" />',
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" '
+                f'fill="{fill_c}" stroke="{stroke_c}" stroke-width="{sw}" />',
+            ]
+        )
+        if icon and icon in icons:
+            ic_sz = 28
+            svg.append(_icon_img(icon, x + w - pad - ic_sz, y + 12, ic_sz))
+            if icon2 and icon2 in icons:
+                svg.append(_icon_img(icon2, x + w - pad - ic_sz * 2 - 8, y + 12, ic_sz))
+        svg.extend(
+            [
+                f'<text x="{x + pad}" y="{y + 26}" fill="{tag_c}" '
+                f'font-size="16" font-weight="700">{_esc(tag)}</text>',
+                f'<text x="{x + pad}" y="{y + 56}" fill="{title_c}" '
+                f'font-size="20" font-weight="700">{_esc(title)}</text>',
+                f'<text x="{x + pad}" y="{y + 84}" fill="{sub_c}" '
+                f'font-size="16" font-weight="500">{_esc(line1)}</text>',
+            ]
+        )
+        if line2:
+            svg.append(
+                f'<text x="{x + pad}" y="{y + 108}" fill="{sub2_c}" '
+                f'font-size="16" font-weight="600">{_esc(line2)}</text>'
+            )
+
+    # 3. Top band: Source cards
+    _box(
+        c0, 4, 520, 92,
+        tag="原本データ",
+        title="Contoso Coffee v1.0.0",
+        line1="360 ファイル / 378 MiB（POS・工場・日報・問い合わせ等）",
+    )
+    _box(
+        c2, 4, 520, 92,
+        tag="外部データ",
+        title="気象庁 過去データ（14 観測所）",
+        line1="14,490 行（2024-01〜2026-10・降水 / 気温 / 日照）",
+    )
+
+    # 4. Row A inside Fabric: OneLake Delta tables
+    _box(
+        c0, 180, cw, 104,
+        tag="OneLake（生データ）",
+        title="生データ表",
+        line1="元 CSV そのまま・23 表",
+        icon="lakehouse",
+    )
+    _box(
+        c1, 180, 520, 104,
+        tag="OneLake（BI と AI の共有コア）",
+        title="整備済みテーブル Gold（34 表）",
+        line1="Notebook 加工・異常フラグ保持（日報・天気・4 系統矛盾）",
+        variant="core",
+        icon="onelake",
+        icon2="notebook",
+    )
+    _box(
+        c3, 180, cw, 104,
+        tag="OneLake（本文抽出）",
+        title="本文 ID 抽出表",
+        line1="text_entity_link・3,019 行",
+        icon="notebook",
+    )
+
+    # 5. Row B inside Fabric: Semantic Model & Ontology
+    _box(
+        c2, 344, cw, 104,
+        tag="Semantic Model",
+        title="集計モデル",
+        line1="評価 16 表 / レポート 17 表",
+        variant="secondary",
+        icon="semantic_model",
+    )
+    _box(
+        c3, 344, cw, 104,
+        tag="Fabric IQ Ontology",
+        title="業務ルール定義",
+        line1="12 種・10 関係・2 ルール",
+        variant="secondary",
+        icon="ontology_graph_intel",
+    )
+
+    # 6. Row C inside Fabric: 4 Data Agents compared
+    _box(
+        c0, 512, cw, 124,
+        tag="段階 1 · A0",
+        title="① 生データ",
+        line1="生 CSV 18 表のみ",
+        line2="最小限の参照指示",
+        icon="data_agent",
+    )
+    _box(
+        c1, 512, cw, 124,
+        tag="段階 2 · A1",
+        title="② Gold 整備",
+        line1="整備済み 28 表",
+        line2="完了注文・表記統一",
+        icon="data_agent",
+    )
+    _box(
+        c2, 512, cw, 124,
+        tag="段階 3 · A2",
+        title="③ ＋集計モデル",
+        line1="28 表 ＋ 集計モデル",
+        line2="共通 KPI（DAX）優先",
+        icon="data_agent",
+    )
+    _box(
+        c3, 512, cw, 124,
+        tag="段階 4 · A3",
+        title="④ ＋Ontology",
+        line1="29 表＋モデル＋Ontology",
+        line2="矛盾時保留＋SQL 例 2 本",
+        variant="focal",
+        icon="data_agent",
+    )
+
+    # 7. Row D inside Fabric: Shared Power BI bar
+    has_pbi = "power_bi" in icons
+    pbi_badge_x = 76 if has_pbi else 40
+    pbi_title_x = 204 if has_pbi else 168
+    svg.extend(
+        [
+            f'<rect x="{c0}" y="664" width="1072" height="56" rx="6" fill="{p["paper"]}" />',
+            f'<rect x="{c0}" y="664" width="1072" height="56" rx="6" '
+            f'fill="{p["surface"]}" stroke="{p["secondary"]}" stroke-width="1.3" />',
+            _icon_img("power_bi", 40, 678, 28),
+            f'<rect x="{pbi_badge_x}" y="678" width="114" height="28" rx="4" fill="#EFF5FB" />',
+            f'<text x="{pbi_badge_x + 57}" y="698" text-anchor="middle" fill="{p["secondary"]}" '
+            f'font-family="{mono}" font-size="16" font-weight="700">POWER BI</text>',
+            f'<text x="{pbi_title_x}" y="699" fill="{p["ink"]}" font-size="19" font-weight="700">'
+            "事件簿レポート（3 ページ・32 ビジュアル）</text>",
+            f'<text x="1076" y="699" text-anchor="end" fill="{p["muted"]}" '
+            'font-size="16" font-weight="500">'
+            "Direct Lake で同じ集計モデルをコピーなしで共有</text>",
+        ]
+    )
+
+    # 8. Bottom band: Separate independent verification cards
+    has_foundry = "foundry" in icons
+    fnd_text_x = c2 + (58 if has_foundry else 18)
+    svg.extend(
+        [
+            f'<rect x="{c0}" y="804" width="520" height="80" rx="6" '
+            f'fill="{p["band"]}" stroke="{p["rule_strong"]}" stroke-width="1.2" />',
+            f'<text x="{c0 + 18}" y="834" fill="{p["ink"]}" font-size="18.5" font-weight="700">'
+            "e-Stat 家計調査（発表日のズレ確認のみ）</text>",
+            f'<text x="{c0 + 18}" y="864" fill="{p["muted"]}" font-size="16">'
+            "月末から 34〜42 日遅れる統計で未来データの混入 0 日を検証</text>",
+            f'<rect x="{c2}" y="804" width="520" height="80" rx="6" '
+            f'fill="{p["band"]}" stroke="{p["rule_strong"]}" stroke-width="1.2" />',
+            _icon_img("foundry", c2 + 16, 828, 32),
+            f'<text x="{fnd_text_x}" y="834" fill="{p["ink"]}" font-size="18.5" font-weight="700">'
+            "問い合わせ 300 件の LLM 比較</text>",
+            f'<text x="{fnd_text_x}" y="864" fill="{p["muted"]}" font-size="16">'
+            "Microsoft Foundry / Fabric AI Functions の精度・料金を比較</text>",
+        ]
+    )
+
+    svg.append("</svg>")
+    body_html = f'      <div class="arch-wrap">{"".join(svg)}</div>'
+    return _editorial_document(
+        title="Microsoft Fabric 上の検証構成と 4 つの Data Agent",
+        body_html=body_html,
+        footer_left=(
+            "※ 4 本の Data Agent は同じ 30 問（計 120 回）を独立セッションで評価\n"
+            "※ 各カードの A0〜A3 は、後続の評価グラフおよび Power BI 画面の表記と対応"
+        ),
+        footer_right="環境: Microsoft Fabric F2 (Japan East)",
+        canvas_height_css=1124,
+    )
+
+
 def build_modern_chart_html(
     chart_id: str,
     chart_snapshot: dict[str, Any],
@@ -3137,7 +3476,9 @@ def build_modern_chart_html(
     axis_a_snapshot: dict[str, Any] | None = None,
     axis_a_corrected_snapshot: dict[str, Any] | None = None,
 ) -> tuple[str, int, int]:
-    """Build a data-driven modern editorial HTML figure for ``fig01`` .. ``fig06``."""
+    """Build a data-driven modern editorial HTML figure for ``fig00`` .. ``fig06``."""
+    if chart_id == "fig00":
+        return _build_fig00_html()
     if chart_id == "fig01":
         return _build_fig01_html(chart_snapshot["fig01"])
     if chart_id == "fig02":

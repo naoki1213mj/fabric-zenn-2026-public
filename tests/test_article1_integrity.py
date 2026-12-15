@@ -24,6 +24,7 @@ AXIS_A_CORRECTED_SNAPSHOT_PATH = (
 )
 
 REQUIRED_CHART_LINKS: tuple[str, ...] = (
+    "./images/fig00-architecture-4stages.png",
     "./images/fig01-shibuya-0920-conflict.png",
     "./images/fig02-weather-residual-effect.png",
     "./images/fig03-rst02-6systems-graph.png",
@@ -93,22 +94,24 @@ def test_article1_zenn_frontmatter_and_structure() -> None:
     assert 1 <= len(topics) <= 5
     assert "microsoftfabric" in topics
 
-    # Architecture Mermaid block and core narrative sections
-    assert "```mermaid" in text
+    # Architecture diagram image and core narrative sections
+    assert "./images/fig00-architecture-4stages.png" in text
+    assert "```mermaid" not in text, "Tiny Mermaid embed should stay replaced by crisp HiDPI PNG"
     for heading_token in (
         "## TL;DR",
         "## 4 つのエージェント構成と検証の全体像",
-        "## 先に見る 4 段階の評価結果",
-        "### 固定採点の裏側で見えた 3 つの発見",
-        "### A2 の精度低下と A1 対 A3 の投資判断",
-        "### 営業矛盾の 5 層責務と実定義",
+        "## 4 段階の評価結果",
+        "### 自動採点だけでは見えなかった 2 つの差",
+        "### 集計モデルを足したのにスコアが下がった理由と、どこまで組むかの判断",
+        "### 矛盾したデータへの対応を 5 層で分担する",
         "## 各段階のデータ整備とモデル設計",
-        "### A0 から A1 への現場データ整備",
-        "### 天気ノイズ補正と外部統計の公表遅延監査",
-        "### 品質事故の追跡と LLM 比較・意味層設計",
+        "### 生データから分析用テーブル（Gold）への現場データ整備",
+        "### 天気の影響を取り除く予測モデルと、統計データ発表日の落とし穴",
+        "### 焙煎機トラブルの追跡と、問い合わせ文からの LLM 抽出比較",
+        "### Semantic Model・Ontology と Power BI レポートの構築",
         "## 再現ガイドと F2 運用メモ",
-        "### 有償 F2 の稼働範囲と概算コスト",
-        "## 3 つの実務判断と検証の振り返り",
+        "### 最小サイズ（F2）でどこまで動いたかと概算コスト",
+        "## 自分の現場で Fabric と Data Agent を試すなら",
         "## 公式リファレンス",
         "## データライセンス・出典クレジット",
     ):
@@ -341,14 +344,16 @@ def test_article1_numbers_match_chart_and_axis_a_snapshots() -> None:
         if len(cells) < 4:
             continue
         first_plain = cells[0].replace("**", "").strip()
-        if first_plain not in axis_snap["layers_order"]:
+        layer_m = re.search(r"\b(A[0-3])\b", first_plain)
+        if layer_m is None or layer_m.group(1) not in axis_snap["layers_order"]:
             continue
+        layer_code = layer_m.group(1)
         if len(cells) == 5 and "/103" in cells[1] and "/51" in cells[2] and "/8" in cells[3]:
-            summary_rows[first_plain] = cells
+            summary_rows[layer_code] = cells
         elif len(cells) == 4 and "/103" in cells[1] and "/103" in cells[2] and "→" in cells[3]:
-            b02_rows[first_plain] = cells
+            b02_rows[layer_code] = cells
         elif len(cells) == 5 and "/8" in cells[1] and "/8" in cells[2] and "→" in cells[3]:
-            human_audit_rows[first_plain] = cells
+            human_audit_rows[layer_code] = cells
 
     assert set(summary_rows.keys()) == set(axis_snap["layers_order"]), (
         f"Missing Axis A summary table rows: {sorted(summary_rows.keys())}"
@@ -406,7 +411,10 @@ def test_article1_numbers_match_chart_and_axis_a_snapshots() -> None:
 
         ev = audit_snap["evidence_id_breakdown"]["by_layer"][layer_key]
         ev_pct = f"{(ev['novel_matched'] / ev['novel_total']) * 100:.1f}%"
-        assert f"{layer_key} が {ev['novel_matched']}/{ev['novel_total']}（{ev_pct}）" in text
+        assert re.search(
+            rf"{layer_key}）?が {ev['novel_matched']}/{ev['novel_total']}（{re.escape(ev_pct)}）",
+            text,
+        ), f"Missing novel evidence ID match bullet for {layer_key}"
 
         hu = audit_snap["abstention_human_audit"]["summary_by_layer"][layer_key]
         bc = audit_snap["abstention_human_audit"]["business_conflict_c01_c03_by_layer"][layer_key]
@@ -429,7 +437,7 @@ def test_article1_numbers_match_chart_and_axis_a_snapshots() -> None:
             in h_cells[3]
         )
         assert (
-            f"{bc['human_abstained_count']}/3 / 誤断定 {bc['human_fabricated_definitive_count']}"
+            f"{bc['human_abstained_count']}/3 / 言い切り {bc['human_fabricated_definitive_count']}"
             in h_cells[4]
         )
 

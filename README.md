@@ -19,7 +19,7 @@ Zenn × Microsoft Fabric 記事投稿コンテスト 2026 向けの再現コー�
 
 | Tier | 必要な環境 | 再現できる範囲 |
 |---|---|---|
-| **Tier 0** | ローカル Python または Fabric 試用版のみ（有償容量不要） | Contoso Coffee 取得・営業時間矛盾検証・Excel 8 書式正規化・気象庁全 14 観測所結合＆天気補正売上残差・e-Stat point-in-time 公表日監査・正規表現 `text_entity_link`・`local_parity_baseline.json` 生成・記事用図版 6 枚再生成・`nb_00_load_bronze_a0` / `nb_01_build_gold_a1`・Direct Lake Semantic Model（評価用 16 表 `sm_contoso_coffee_eval`） |
+| **Tier 0** | ローカル Python または Fabric 試用版のみ（有償容量不要） | Contoso Coffee 取得・営業時間矛盾検証・Excel 8 書式正規化・気象庁全 14 観測所結合＆天気補正売上残差・e-Stat point-in-time 公表日監査・正規表現 `text_entity_link`・`local_parity_baseline.json` 生成・記事用図版 7 枚再生成・`nb_00_load_bronze_a0` / `nb_01_build_gold_a1`・Direct Lake Semantic Model（評価用 16 表 `sm_contoso_coffee_eval`） |
 | **Tier 1** | Tier 0 ＋ 自前 Microsoft Foundry モデル（Azure） | 問い合わせ 300 件ゴールドに対する Microsoft Foundry（`gpt-6.1-terra` / `gpt-6-luna`）直接呼出ベンチマーク（Entra ID キーレス認証・`store=false`） |
 | **Tier 2** | 有償 Fabric Capacity（F2 以上） | Fabric IQ Ontology（`ont_spike_g0` / `ont_contoso_coffee`）・Fabric Data Agent（`da_contoso_a0`〜`a3`）・30 問 × 4 段階（120 評価ケース）自動評価・レポート用 17 表 Semantic Model（`sm_contoso_coffee`）＆ Power BI PBIR 3 ページ・任意の Fabric AI Functions（`nb_02_ai_functions_300`）・`fabric-cicd` 展開 |
 
@@ -65,13 +65,13 @@ uv run python -m scripts.fabric.upload_to_onelake --generate-baseline \
   --raw-data-root data/raw/contoso-coffee-dummy-data/contoso-coffee-dummy-data/data
 ```
 
-### 記事用図版 6 枚の再生成とスクリーンショットの扱い
+### 記事用図版 7 枚の再生成とスクリーンショットの扱い
 
-データ可視化図版 6 枚（`fig01`〜`fig06`）は配布済みスナップショットからローカル再生成できます（HTML/SVG の PNG ラスタライズにローカルの Google Chrome または Microsoft Edge を使用します）:
+記事用図版 7 枚（構成図 `fig00`＋データ可視化 `fig01`〜`fig06`）は配布済みスナップショットからローカル再生成できます（HTML/SVG の PNG ラスタライズにローカルの Google Chrome または Microsoft Edge を使用します。`fig00` 内の公式 Microsoft Fabric / Azure アイコン原本 SVG は再配布を避けるため未収録で、任意で `FABRIC_ARCH_ICONS_DIR` へ配置すると反映されます）:
 
 ```bash
 uv run python -m scripts.charts.render_article1_images --only charts
-# （`--figs-only` でも同等に fig01..fig06 のみを出力します）
+# （`--figs-only` でも同等に fig00..fig06 のみを出力します）
 ```
 
 > **ポータル画面スクリーンショット（`slot01`〜`slot05`）について**: `articles/article-1/images/` に収録しているポータル画面 5 枚は、機微情報をマスキング済みの配布画像のみです。マスキング前の元キャプチャはプライバシー保護のため公開リポジトリには含めていません。
@@ -201,4 +201,4 @@ uv run python -m fabric.cicd.deploy_with_fabric_cicd --engine fabric-cicd --use-
 | ② Contoso Coffee ダミーデータおよび派生評価データ | Contoso Coffee v1.0.0 原本・`foundry/eval/axis_a/*.jsonl` 等の加工評価データ | **CC BY 4.0**（出典: Zenn × Microsoft Fabric 記事投稿コンテスト ダミーデータ v1.0.0、日本マイクロソフト株式会社） |
 | ③ 気象庁データ（全 14 観測所・2024-01〜2026-10） | `scripts/external/jma_fetcher.py` による取得・加工データ | **公共データ利用規約（第 1.0 版）**（出典: 気象庁ホームページ「過去の気象データ検索」https://www.data.jma.go.jp/stats/etrn/index.php を加工。過去の気象実測値分析であり気象予報業務とは無関係） |
 | ④ 政府統計の総合窓口（e-Stat 家計調査） | `scripts/external/estat_loader.py` の公表日監査・API 連携 | **政府統計クレジット**（総務省統計局「家計調査（家計収支編・二人以上の世帯）」公表履歴・予定参照。「このサービスは、政府統計総合窓口(e-Stat)のAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。」） |
-| ⑤ 記事用スクリーンショット・図版 | `articles/article-1/images/`・`articles/article-1/charts/` | **記事検証資料**（図版 6 枚 `fig01`〜`fig06` は本リポジトリのスクリプトで再生成可能。ポータル画面 5 枚 `slot01`〜`slot05` はマスキング済み配布画像のみで元キャプチャは非公開） |
+| ⑤ 記事用スクリーンショット・図版 | `articles/article-1/images/`・`articles/article-1/charts/` | **記事検証資料**（図版 7 枚 `fig00`〜`fig06` は本リポジトリのスクリプトで再生成可能。`fig00` の公式 Microsoft Fabric / Azure アイコンおよびポータル画面 5 枚 `slot01`〜`slot05` の製品 UI 権利は Microsoft に帰属し、元キャプチャ・アイコン原本 SVG は非公開） |

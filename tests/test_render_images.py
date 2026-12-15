@@ -117,11 +117,11 @@ def test_parse_svg_dimensions_reads_root_element_only() -> None:
 
 def test_all_screenshot_and_chart_specs_have_valid_geometry_and_unique_outputs() -> None:
     assert len(SCREENSHOT_SPECS) == 5
-    assert len(CHART_SPECS) == 6
+    assert len(CHART_SPECS) == 7
     outputs = [s.output_filename for s in SCREENSHOT_SPECS] + [
         c.output_filename for c in CHART_SPECS
     ]
-    assert len(outputs) == len(set(outputs)) == 11
+    assert len(outputs) == len(set(outputs)) == 12
 
     for spec in SCREENSHOT_SPECS:
         # Must exclude top global bar (y >= 48) and left Fabric rail (x >= 68)
@@ -254,6 +254,19 @@ def test_modern_editorial_figures_match_snapshots_and_ban_ai_slop_and_jargon() -
         "#C2410C",
     )
     expected_tokens: dict[str, tuple[str, ...]] = {
+        "fig00": (
+            "Microsoft Fabric ワークスペース",
+            "Contoso Coffee v1.0.0",
+            "気象庁 過去データ",
+            "整備済みテーブル Gold",
+            "① 生データ",
+            "② Gold 整備",
+            "③ ＋集計モデル",
+            "④ ＋Ontology",
+            "事件簿レポート",
+            "e-Stat 家計調査",
+            "問い合わせ 300 件の LLM 比較",
+        ),
         "fig01": (
             "103.5 mm",
             "16.17 kWh",
