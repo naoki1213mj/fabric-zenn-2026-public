@@ -41,7 +41,13 @@ REQUIRED_SCREENSHOT_LINKS: tuple[str, ...] = (
     "./images/slot05-pbi-page3-axis-a-dark.png",
 )
 
-REQUIRED_ALL_IMAGE_LINKS: tuple[str, ...] = REQUIRED_CHART_LINKS + REQUIRED_SCREENSHOT_LINKS
+REQUIRED_SLIDE_LINKS: tuple[str, ...] = (
+    "./images/slide01-fabric-overview.png",
+    "./images/slide02-fabric-data-agents.png",
+)
+
+REQUIRED_GENERATED_IMAGE_LINKS: tuple[str, ...] = REQUIRED_CHART_LINKS + REQUIRED_SCREENSHOT_LINKS
+REQUIRED_ALL_IMAGE_LINKS: tuple[str, ...] = REQUIRED_GENERATED_IMAGE_LINKS + REQUIRED_SLIDE_LINKS
 
 SOURCE_CHART_SVGS: tuple[str, ...] = (
     "fig01_shibuya_0920_conflict.svg",
@@ -172,7 +178,7 @@ def _inspect_png_chunks(path: Path) -> tuple[int, int, set[bytes]]:
 
 def test_article1_images_all_11_pngs_valid_and_metadata_free() -> None:
     assert IMAGES_DIR.is_dir(), f"Missing Article 1 images directory: {IMAGES_DIR}"
-    for rel_link in REQUIRED_ALL_IMAGE_LINKS:
+    for rel_link in REQUIRED_GENERATED_IMAGE_LINKS:
         img_path = (ARTICLE_PATH.parent / rel_link).resolve()
         assert img_path.is_file(), f"Missing rendered PNG asset: {rel_link}"
         width, height, chunk_types = _inspect_png_chunks(img_path)
@@ -182,6 +188,19 @@ def test_article1_images_all_11_pngs_valid_and_metadata_free() -> None:
         assert not disallowed, (
             f"PNG {img_path.name} contains unexpected/ancillary chunks: {disallowed}"
         )
+
+    if ARTICLE_PATH.is_file():
+        for rel_link in REQUIRED_SLIDE_LINKS:
+            img_path = (ARTICLE_PATH.parent / rel_link).resolve()
+            assert img_path.is_file(), f"Missing overview slide PNG asset: {rel_link}"
+            width, height, chunk_types = _inspect_png_chunks(img_path)
+            assert width >= 1200 and height >= 700, (
+                f"Unexpectedly small slide PNG {img_path.name}: {width}x{height}"
+            )
+            disallowed = chunk_types - _ALLOWED_PNG_CHUNKS
+            assert not disallowed, (
+                f"Slide PNG {img_path.name} contains unexpected/ancillary chunks: {disallowed}"
+            )
 
     for svg_name in SOURCE_CHART_SVGS:
         assert (CHARTS_DIR / svg_name).is_file(), f"Missing source SVG chart: {svg_name}"
