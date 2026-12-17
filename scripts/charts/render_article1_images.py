@@ -3195,7 +3195,7 @@ def _build_fig00_html(icons_dir: Path | None = None) -> tuple[str, int, int]:
         'aria-labelledby="fig00-title fig00-desc">',
         '<title id="fig00-title">Microsoft Fabric 上の検証構成と 4 つの Data Agent</title>',
         '<desc id="fig00-desc">Contoso Coffee 原本と気象庁データを OneLake に格納し、'
-        "生データ・Gold 整備・集計モデル・Ontology の 4 段階の Data Agent と "
+        "生データ・Gold 整備・Semantic Model・Ontology の 4 段階の Data Agent と "
         "Power BI レポートでコピーなし共有する構成図、および下段に別枠の独立検証 2 本。</desc>",
         "<defs>"
         '<marker id="f0-arr-muted" markerWidth="9" markerHeight="7" '
@@ -3363,8 +3363,8 @@ def _build_fig00_html(icons_dir: Path | None = None) -> tuple[str, int, int]:
     # 5. Row B inside Fabric: Semantic Model & Ontology
     _box(
         c2, 344, cw, 104,
-        tag="Semantic Model",
-        title="集計モデル",
+        tag="Direct Lake（コピーなし）",
+        title="Semantic Model",
         line1="評価 16 表 / レポート 17 表",
         variant="secondary",
         icon="semantic_model",
@@ -3398,8 +3398,8 @@ def _build_fig00_html(icons_dir: Path | None = None) -> tuple[str, int, int]:
     _box(
         c2, 512, cw, 124,
         tag="段階 3 · A2",
-        title="③ ＋集計モデル",
-        line1="28 表 ＋ 集計モデル",
+        title="③ ＋Semantic Model",
+        line1="28 表 ＋ Semantic Model",
         line2="共通 KPI（DAX）優先",
         icon="data_agent",
     )
@@ -3407,7 +3407,7 @@ def _build_fig00_html(icons_dir: Path | None = None) -> tuple[str, int, int]:
         c3, 512, cw, 124,
         tag="段階 4 · A3",
         title="④ ＋Ontology",
-        line1="29 表＋モデル＋Ontology",
+        line1="③＋本文 ID 表＋Ontology",
         line2="矛盾時保留＋SQL 例 2 本",
         variant="focal",
         icon="data_agent",
@@ -3430,7 +3430,7 @@ def _build_fig00_html(icons_dir: Path | None = None) -> tuple[str, int, int]:
             "事件簿レポート（3 ページ・32 ビジュアル）</text>",
             f'<text x="1076" y="699" text-anchor="end" fill="{p["muted"]}" '
             'font-size="16" font-weight="500">'
-            "Direct Lake で同じ集計モデルをコピーなしで共有</text>",
+            "Direct Lake で同じ Semantic Model をコピーなしで共有</text>",
         ]
     )
 

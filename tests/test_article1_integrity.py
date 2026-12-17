@@ -102,7 +102,7 @@ def test_article1_zenn_frontmatter_and_structure() -> None:
         "## 4 つのエージェント構成と検証の全体像",
         "## 4 段階の評価結果",
         "### 自動採点だけでは見えなかった 2 つの差",
-        "### 集計モデルを足したのにスコアが下がった理由と、どこまで組むかの判断",
+        "### Semantic Model を足したのにスコアが下がった理由と、どこまで組むかの判断",
         "### 矛盾したデータへの対応を 5 層で分担する",
         "## 各段階のデータ整備とモデル設計",
         "### 生データから分析用テーブル（Gold）への現場データ整備",
@@ -130,6 +130,7 @@ def test_article1_zenn_frontmatter_and_structure() -> None:
         "誠実",
         "POS 0 円一致",
         "英語版 Microsoft Learn",
+        "集計モデル",
     ):
         assert banned_jargon not in text, (
             f"Internal project jargon or disallowed phrasing should not appear in article.md: "

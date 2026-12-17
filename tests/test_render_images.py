@@ -261,7 +261,7 @@ def test_modern_editorial_figures_match_snapshots_and_ban_ai_slop_and_jargon() -
             "整備済みテーブル Gold",
             "① 生データ",
             "② Gold 整備",
-            "③ ＋集計モデル",
+            "③ ＋Semantic Model",
             "④ ＋Ontology",
             "事件簿レポート",
             "e-Stat 家計調査",
