@@ -1,5 +1,8 @@
 # fabric-zenn-2026-public
 
+- **公開記事（Zenn）**: [生データ〜Ontology ４段階で精度はどう変わる？Fabric Data Agent で試してみた](https://zenn.dev/microsoft/articles/f4ca05a29434d5)
+- **対象コンテスト**: [Zenn × Microsoft Fabric 記事投稿コンテスト 2026](https://zenn.dev/contests/microsoft-fabric-2026)
+
 Zenn × Microsoft Fabric 記事投稿コンテスト 2026 向けの再現コード・Fabric アイテム定義（Lakehouse / Notebooks / 評価用・レポート用分離 Direct Lake Semantic Model / Fabric IQ Ontology / Fabric Data Agent / Power BI PBIR / `fabric-cicd`）・評価ハーネス一式です。
 
 > **位置づけ・データ境界の明記**: 本リポジトリは Microsoft 社員による個人検証の成果物です。公式配布ダミーデータ（Contoso Coffee）・公開オープンデータ（気象庁・e-Stat）と、本検証で自作した正規化・評価・再現スクリプトの境界を明確に分離しています。
