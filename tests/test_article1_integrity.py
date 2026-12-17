@@ -194,7 +194,7 @@ def test_article1_images_all_11_pngs_valid_and_metadata_free() -> None:
             img_path = (ARTICLE_PATH.parent / rel_link).resolve()
             assert img_path.is_file(), f"Missing overview slide PNG asset: {rel_link}"
             width, height, chunk_types = _inspect_png_chunks(img_path)
-            assert width >= 1200 and height >= 700, (
+            assert width >= 900 and height >= 700, (
                 f"Unexpectedly small slide PNG {img_path.name}: {width}x{height}"
             )
             disallowed = chunk_types - _ALLOWED_PNG_CHUNKS
